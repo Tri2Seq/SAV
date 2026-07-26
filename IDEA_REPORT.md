@@ -448,6 +448,20 @@ view-dependent non-multiplicative reflection as the main unresolved mechanism.
 Full-core adaptation trains 9.39M parameters and shows strong checkpoint- and
 sequence-dependent forgetting. A Vector-LoRA control now adapts only the VDA
 spatial and temporal attention plus the depth-feature bridge and correlation
-MLP (0.444M trainable parameters, 4.7% of full-core FT). It is evaluated both
-with and without the radiance-field augmentation; LoRA itself is a controlled
-adaptation baseline, not the claimed novelty.
+MLP (0.444M trainable parameters, 4.7% of full-core FT). On validation, its
+EPE-selected `3e-4`/75-step checkpoint reaches 6.143 px EPE, 55.67% bad-2,
+4.836 mm MAE, and 0.878 mm DTCE. This is parameter-efficient and close to
+ordinary full-core FT, but worse than radiance-field FT. Adding the radiance
+field to LoRA improves bad-2 and MAE at the corresponding step but worsens EPE,
+so the two are not simply additive under the small adaptation budget.
+
+The validation-selected LoRA checkpoint does not transfer to SCARED 8–9:
+
+| model | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| zero-shot SAV | **1.616 px** | **20.87%** | **1.536 mm** | **0.02345** | **0.774 mm** |
+| VDA Vector-LoRA | 1.634 px | 21.49% | 1.602 mm | 0.02408 | 0.779 mm |
+
+DARES-style adaptation of the monocular branch therefore does not repair the
+stereo-video transport failure. LoRA remains an efficiency control, not the
+claimed novelty.
