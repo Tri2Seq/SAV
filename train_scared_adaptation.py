@@ -70,6 +70,13 @@ def load_checkpoint(model: StereoAnyVideo, path: Path) -> None:
     model.load_state_dict(state, strict=True)
 
 
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
 def make_loader(args: argparse.Namespace) -> DataLoader:
     augmentation = {
         "crop_size": args.crop_size,
@@ -95,6 +102,7 @@ def make_loader(args: argparse.Namespace) -> DataLoader:
         num_workers=args.num_workers,
         pin_memory=True,
         drop_last=True,
+        generator=torch.Generator().manual_seed(args.seed),
     )
 
 
@@ -224,10 +232,7 @@ def save_checkpoint(
 
 def main() -> None:
     args = parse_args()
-    random.seed(args.seed)
-    np.random.seed(args.seed)
-    torch.manual_seed(args.seed)
-    torch.cuda.manual_seed_all(args.seed)
+    seed_everything(args.seed)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "config.json").write_text(
         json.dumps(vars(args), indent=2, default=str) + "\n"
@@ -256,6 +261,9 @@ def main() -> None:
         f"clips={len(loader.dataset)}"
     )
 
+    # Keep data order and stochastic radiometric fields independent of optional
+    # module initialization.
+    seed_everything(args.seed)
     data_iterator = iter(loader)
     for step in range(1, args.steps + 1):
         try:
