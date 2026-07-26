@@ -1,0 +1,232 @@
+# Gate 1 — Endoscopic stereo video: measured diagnosis and candidate directions
+
+Date: 2026-07-25. Base: StereoAnyVideo (ICCV 2025), ckpt `StereoAnyVideo_MIX.pth`,
+zero-shot, half resolution (640x512), `LAS` env, 4x A100-40GB.
+
+Everything below is measured on this machine, not quoted from papers. Reproduction
+commands are in `docs/ENDO_DATA_NOTES.md`.
+
+---
+
+## 1. What the measurements say
+
+### 1.1 The private set cannot carry quantitative claims
+
+Its `disp/*.npy` labels do not describe the images they ship with (warping with them
+improves photometric L1 by 0.2-10% versus 78% on SCARED; correlation with measured
+disparity 0.05 versus 0.99). The renders themselves are fine — SGBM recovers real
+disparity from them (+34-62%). Seven recovery transforms were tried and all scored
+worse than not warping at all. Full evidence in `docs/ENDO_DATA_NOTES.md`.
+**Agreed with the user: qualitative use only in stage 1.**
+
+### 1.2 SCARED's video ground truth decays with distance from the keyframe
+
+The GT for video frames is the keyframe's structured-light scan warped by
+kinematics. Measured over the full test set (291 clips, 5,820 frames):
+
+| clip index within keyframe | EPE | bad-2px | valid GT | depth MAE |
+|---|---|---|---|---|
+| 0-1 | 0.829 | 5.7% | 44.6% | 1.57 mm |
+| 2-4 | 1.088 | 11.4% | 33.1% | 2.04 mm |
+| 5-9 | 1.405 | 20.7% | 25.1% | 2.63 mm |
+| 10-19 | 1.187 | 16.2% | 23.7% | 3.28 mm |
+| 20+ | 2.581 | 43.1% | 20.0% | 5.11 mm |
+
+Error triples and GT coverage halves. **A number computed over full SCARED
+sequences is substantially a measurement of GT decay.** This also explains why
+published SCARED numbers are irreconcilable: StereoMamba evaluates all 5,909 frames
+(EPE 2.64, MAE 2.55 mm), TiS-TSL uses 5-fold CV on the first 60 frames per video
+(EPE 1.89). They are not measuring the same thing.
+
+### 1.3 There is no systematic scale bias
+
+Robust fit over 24 clips: `pred = 0.985 * gt + 0.46`, r = **0.9907**. Signed error
+per disparity bin stays within [-1.7, +0.4] px. The model is not compressing or
+expanding disparity — so the residual is genuine matching error, not a domain/scale
+artifact that a simple recalibration would fix.
+
+### 1.4 On trustworthy GT, the foundation model barely beats SGBM — and they fail together
+
+Identical clips, identical pixels (GT valid AND SGBM committed), early clips only:
+
+| GT disp bin | n | StereoAnyVideo EPE | SGBM EPE | SAV bad-2px | SGBM bad-2px |
+|---|---|---|---|---|---|
+| [0,16) | 0.2M | 0.497 | 0.690 | 0.33% | 1.58% |
+| [16,32) | 15.3M | 0.586 | 0.646 | 2.43% | 3.11% |
+| [32,48) | 17.9M | 0.682 | 0.751 | 3.19% | 4.41% |
+| [48,64) | 2.3M | 1.701 | 1.824 | 17.13% | 18.11% |
+| [64,80) | 0.5M | 2.663 | 3.039 | 26.96% | 30.12% |
+| [80,128) | 0.2M | 0.934 | 1.043 | 6.66% | 9.85% |
+| **overall** | | **0.732** | **0.806** | | |
+
+Two things follow, and the second one killed my initial hypothesis:
+
+1. A 2025 video foundation model is only **9% better than 20-year-old SGBM** on
+   this data. SCARED as usually evaluated is close to its own noise floor.
+2. I expected large disparity (endoscopic close-range) to be a *model* failure.
+   It is not. Both methods degrade by the same factor at [48,80) — the ratio stays
+   ~1.1x throughout. When a classical matcher and a foundation model fail in the
+   same places by the same amount, the limit is in the data, not the model.
+
+### 1.5 Region breakdown does not support a texture-based story either
+
+Full test set: textureless EPE 1.748 / well-textured 1.620 / specular 1.516. The
+spread is small, and specular regions are only 12M of 460M pixels on SCARED (ex-vivo
+porcine, clean and evenly lit). The dramatic specular and textureless failures that
+motivate much endoscopy literature are **not visible on this benchmark**.
+
+### 1.6 Where headroom demonstrably remains
+
+- **Temporal consistency.** TCC 0.526, temporal EPE 0.392. Unlike accuracy, the
+  label-free temporal metrics (OPW / RTC, StereoAnyVideo's own) do not depend on GT
+  quality at all, so they stay measurable exactly where SCARED's GT falls apart.
+- **Better-GT datasets.** SERV-CT has CT-derived dense disparity *plus explicit
+  occlusion masks* (720x576, 2 ex-vivo experiments) — far more trustworthy than
+  SCARED's warped GT. C3VD has phantom-exact GT. Neither is saturated.
+- **In-vivo domain.** StereoMIS is real in-vivo stereo video (with poses, no dense
+  depth) containing the smoke/blood/deformation cases SCARED lacks.
+
+---
+
+## 2. Implication for the paper
+
+The original plan — "improve StereoAnyVideo on SCARED" — is not supportable as the
+headline claim. On reliable GT the model is at 0.73 px against a 0.81 px classical
+baseline, and most of the apparent error budget on full sequences is GT decay. A
+"significant improvement" measured there would largely be fitting label noise, and
+a reviewer running the keyframe-distance check in §1.2 would find it.
+
+That does not mean there is no paper. It means the contribution has to be aimed at
+an axis that is still measurable. Three candidates, ranked.
+
+---
+
+## 3. Candidate directions
+
+### A. Confidence-gated geometric memory for endoscopic stereo video  *(recommended)*
+
+**Grounded in:** §1.4 (both matchers fail in the same regions => those regions are
+intrinsically ambiguous per-frame) and §1.6 (temporal axis is unsaturated and
+label-free measurable).
+
+**Hypothesis.** A tissue point that is ambiguous *now* was often unambiguous
+*earlier*: as the scope advances, the same surface is seen at many disparities and
+many illumination angles. Per-frame stereo throws that away. StereoAnyVideo
+aggregates temporally only implicitly, inside a 3D GRU over a 20-frame window, with
+no notion of which pixels deserve to be remembered.
+
+**Mechanism.** Estimate per-pixel reliability from left-right consistency plus
+temporal photometric agreement; lift reliable disparities to metric depth using the
+known calibrated baseline; carry them forward through scope motion; and inject them
+into the cost volume as a prior at the coarse refinement levels where large
+disparities are decided. Explicitly *gated* — low-confidence history is not
+propagated, which is what separates this from generic temporal smoothing.
+
+**Falsification.** If confidence-gated propagation does not beat (a) no propagation
+and (b) ungated propagation on OPW/RTC/TCC at equal EPE, the idea is dead. Also
+required: it must not degrade EPE on SERV-CT.
+
+**Risk.** PPMStereo (Oct 2025) does memory construction for dynamic stereo — needs
+a careful novelty check before committing. The endoscopy-specific parts (calibrated
+metric baseline, co-located illumination as a confidence signal) are the defensible
+delta.
+
+### B. Illumination-physics prior for textureless tissue — **FALSIFIED, do not build**
+
+**Hypothesis.** In endoscopy the light source is co-located with and moves with the
+camera, so brightness carries a real depth cue (∝1/Z²) precisely where texture — and
+therefore correlation — is weakest. Taking logs, `log I = log ρ + log(n·v) − 2 log Z`,
+so in a locally uniform-albedo patch `∇log I ≈ −2 ∇log Z`. Elegant, because the very
+assumption that kills correlation (no texture ⇒ no albedo variation) is what makes
+the shading cue valid. LightNeuS uses this for NeRF; nothing folds it into a stereo
+cost volume.
+
+**This was tested before building anything, and it does not hold.**
+
+*Probe 1 — SCARED, global fit* (54 frames, 20 keyframes, GT depth, estimated normals):
+
+| test | slope (want ≈ −2) | Pearson r |
+|---|---|---|
+| log I vs log Z | −0.29 ± 1.49 | −0.116 |
+| corrected for (n·v) | −0.36 ± 1.92 | −0.042 |
+| + flat-albedo pixels only | **+0.35 ± 1.99** | −0.007 |
+
+Restricting to flat albedo should have *improved* the fit. It made it worse and
+flipped the sign. Per-frame slope std of ~1.5–2.0 is itself a signature of automatic
+gain control.
+
+*Probe 2 — SCARED, differential form with a shuffled control* (gamma-linearised,
+stratified by local texture). The control pairs each patch's intensity gradient with
+a **random** patch's depth gradient, so it measures what pure bias looks like:
+
+| texture quartile | slope | Pearson r |
+|---|---|---|
+| Q1 (flattest) | −0.079 | −0.0132 |
+| Q2 | −0.025 | −0.0021 |
+| Q3 | −0.038 | −0.0020 |
+| Q4 (most textured) | −0.306 | −0.0096 |
+| **SHUFFLED CONTROL** | **−0.089** | **−0.0045** |
+
+The flattest quartile — the regime the mechanism depends on — is
+**indistinguishable from randomly paired data**.
+
+*Probe 3 — C3VD, the most favourable possible test* (phantom colon, genuinely
+tip-mounted light, ships GT depth *and* GT normals so nothing is estimated;
+40 frames, 7.7M pixels):
+
+| test | slope | Pearson r |
+|---|---|---|
+| global, (n·v)-corrected | −0.000 | −0.0001 |
+| local gradient | +0.247 | +0.0116 |
+| shuffled control | +0.011 | +0.0005 |
+
+Zero globally, and the local term has the **wrong sign** (physics demands negative).
+
+> An earlier version of probe 3 appeared to confirm the cue (global r = −0.43,
+> slope −1.06). That was an artifact: C3VD normals are uint16-encoded and I decoded
+> them as 8-bit. With the correct decode the signal disappears. Recorded here because
+> it is exactly the false positive this direction would have been built on.
+
+**Why it fails.** Endoscopic video is heavily processed (auto-exposure, gain, tone
+curve, white balance), which destroys absolute photometric–depth relationships; wet
+tissue is strongly specular and subsurface-scattering, so far from Lambertian; and
+the illuminator is an extended/offset fibre bundle, not a point at the optical centre.
+
+**Secondary argument against a *learned* version.** One could drop the physics and
+learn a shading→depth module instead. But StereoAnyVideo already contains a frozen
+Video-Depth-Anything encoder, which is trained precisely to extract whatever
+monocular shading cues exist. A learned shading branch would largely duplicate it,
+and the probes show there is little signal left to extract.
+
+### C. Label-free test-time adaptation on the target surgical video
+
+**Hypothesis.** Photometric + left-right consistency losses computed on the actual
+surgical video close the domain gap without any labels — attractive precisely
+because endoscopic dense labels are near-impossible to obtain (TiS-TSL's own
+motivation).
+
+**Why it is ranked third.** Strong practical story, but the mechanism is well-trodden
+in adjacent fields and would be the hardest of the three to defend as novel at a
+top CV venue.
+
+---
+
+## 4. Open decision (needs the user)
+
+All three directions require re-basing the quantitative evaluation off full-sequence
+SCARED. My recommendation: **SERV-CT (reliable dense GT + occlusion masks) and
+SCARED early-clips as the accuracy benchmarks; label-free temporal metrics on
+SCARED, StereoMIS and the private set as the consistency benchmark**, with the
+keyframe-decay analysis in §1.2 published as a protocol contribution.
+
+Blocking item for the temporal metrics: `third_party/RAFT/models/raft-things.pth`
+is missing, so OPW/RTC cannot be computed yet.
+
+## 5. Status
+
+Done: eval harness, SCARED GT validation and decoding, private-set invalidation,
+zero-shot baselines, keyframe-decay analysis, bias analysis, SGBM control,
+disparity-binned head-to-head.
+
+Not yet done: SERV-CT loader, RAFT checkpoint, novelty check of A against
+PPMStereo/TiS-TSL, pilot implementation.

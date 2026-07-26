@@ -1,0 +1,6 @@
+/data
+/demo_output
+/checkpoints/*.pth__pycache__/
+*.pyc
+/logs
+/results
