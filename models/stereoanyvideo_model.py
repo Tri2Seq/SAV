@@ -3,6 +3,7 @@ from typing import ClassVar
 import torch
 import torch.nn.functional as F
 from pytorch3d.implicitron.tools.config import Configurable
+from stereoanyvideo.models.core.lora import inject_vda_attention_lora
 from stereoanyvideo.models.core.stereoanyvideo import StereoAnyVideo
 
 
@@ -10,12 +11,20 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
 
     MODEL_CONFIG_NAME: ClassVar[str] = "StereoAnyVideoModel"
     model_weights: str = "./checkpoints/StereoAnyVideo_MIX.pth"
+    vda_lora_rank: int = 0
+    vda_lora_alpha: float = 16.0
 
     def __post_init__(self):
         super().__init__()
 
         self.mixed_precision = False
         model = StereoAnyVideo(mixed_precision=self.mixed_precision)
+        if self.vda_lora_rank > 0:
+            inject_vda_attention_lora(
+                model.depthnet.depthanything,
+                rank=self.vda_lora_rank,
+                alpha=self.vda_lora_alpha,
+            )
 
         state_dict = torch.load(self.model_weights, map_location="cpu")
         if "model" in state_dict:

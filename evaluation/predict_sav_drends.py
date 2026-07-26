@@ -25,6 +25,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--input_height", type=int, default=512)
     parser.add_argument("--iters", type=int, default=20)
+    parser.add_argument("--vda_lora_rank", type=int, default=0)
+    parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     return parser.parse_args()
 
 
@@ -68,7 +70,11 @@ def main() -> None:
         align_corners=False,
     ).unflatten(0, (num_frames, 2))
 
-    model = StereoAnyVideoModel(model_weights=str(args.checkpoint))
+    model = StereoAnyVideoModel(
+        model_weights=str(args.checkpoint),
+        vda_lora_rank=args.vda_lora_rank,
+        vda_lora_alpha=args.vda_lora_alpha,
+    )
     model.eval()
     with torch.inference_mode():
         disparity = model(

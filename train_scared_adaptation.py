@@ -17,6 +17,10 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from stereoanyvideo.datasets.endo_datasets import SCAREDDataset
+from stereoanyvideo.models.core.lora import (
+    LoRALinear,
+    inject_vda_attention_lora,
+)
 from stereoanyvideo.models.core.stereoanyvideo import StereoAnyVideo
 from stereoanyvideo.train_utils.losses import sequence_loss
 
@@ -36,6 +40,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mixed_precision", action="store_true")
     parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
+    parser.add_argument(
+        "--adaptation_mode",
+        choices=("full_core", "vda_lora"),
+        default="full_core",
+    )
+    parser.add_argument("--vda_lora_rank", type=int, default=8)
+    parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument(
         "--split_file",
         type=Path,
@@ -97,7 +108,32 @@ def read_endodav_split(path: Path) -> set[tuple[int, int]]:
     return keys
 
 
-def trainable_parameters(model: StereoAnyVideo):
+def trainable_parameters(
+    model: StereoAnyVideo,
+    adaptation_mode: str,
+    vda_lora_rank: int,
+    vda_lora_alpha: float,
+):
+    if adaptation_mode == "vda_lora":
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+        names = inject_vda_attention_lora(
+            model.depthnet.depthanything,
+            rank=vda_lora_rank,
+            alpha=vda_lora_alpha,
+        )
+        if not names:
+            raise RuntimeError("No VDA attention layers were selected for LoRA")
+        for module in model.modules():
+            if isinstance(module, LoRALinear):
+                module.down.weight.requires_grad_(True)
+                module.up.weight.requires_grad_(True)
+        for module in (model.depthnet.conv, model.corr_mlp):
+            for parameter in module.parameters():
+                parameter.requires_grad_(True)
+        print(f"lora_layers={len(names)}", flush=True)
+        return [parameter for parameter in model.parameters() if parameter.requires_grad]
+
     for parameter in model.depthnet.depthanything.parameters():
         parameter.requires_grad_(False)
     return [parameter for parameter in model.parameters() if parameter.requires_grad]
@@ -199,10 +235,15 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
+    parameters = trainable_parameters(
+        model,
+        args.adaptation_mode,
+        args.vda_lora_rank,
+        args.vda_lora_alpha,
+    )
     model.cuda().train()
     model.freeze_bn()
     model.depthnet.depthanything.eval()
-    parameters = trainable_parameters(model)
     optimizer = torch.optim.AdamW(
         parameters, lr=args.lr, weight_decay=args.weight_decay
     )

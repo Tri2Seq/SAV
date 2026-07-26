@@ -24,6 +24,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_frames", type=int, default=30)
     parser.add_argument("--input_height", type=int, default=512)
     parser.add_argument("--iters", type=int, default=20)
+    parser.add_argument("--vda_lora_rank", type=int, default=0)
+    parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument(
         "--radiometric_correction",
         choices=("none", "global_gain", "local_gain"),
@@ -112,7 +114,11 @@ def main() -> None:
         align_corners=False,
     ).unflatten(0, (num_frames, 2))
 
-    model = StereoAnyVideoModel(model_weights=str(args.checkpoint)).eval()
+    model = StereoAnyVideoModel(
+        model_weights=str(args.checkpoint),
+        vda_lora_rank=args.vda_lora_rank,
+        vda_lora_alpha=args.vda_lora_alpha,
+    ).eval()
     with torch.inference_mode():
         disparity = model(
             {"stereo_video": resized}, iters=args.iters

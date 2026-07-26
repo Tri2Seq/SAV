@@ -407,3 +407,47 @@ and the eight dataset 8–9 keyframes for one-shot testing. Earlier pipeline smo
 tests that merged the three validation keyframes into training or inspected a
 test keyframe for hyperparameter selection are explicitly excluded from formal
 results.
+
+## Strict-split adaptation pilot
+
+The first direct intervention trains on the 24 EndoDAV training keyframes. Its
+endoscopy-specific augmentation applies a smooth multiplicative log-radiance
+field to the right view. The field varies spatially and slowly over time, which
+models the stereo- and time-dependent illumination changes induced by a
+scope-tip light without pretending that brightness is a monocular depth cue.
+
+Checkpoint selection used only the three EndoDAV validation keyframes. EPE was
+the primary metric and DTCE the secondary metric:
+
+| adaptation | step | EPE | bad-2px | depth MAE | DTCE |
+|---|---:|---:|---:|---:|---:|
+| zero-shot | 0 | 8.106 px | 61.16% | 6.201 mm | 1.097 mm |
+| ordinary full-core FT | 50 | 6.837 px | 62.08% | 4.106 mm | **0.829 mm** |
+| radiance-field FT | 50 | **5.201 px** | **53.17%** | **3.522 mm** | 0.871 mm |
+
+The radiance-field model was therefore frozen at step 50 before datasets 8–9
+were evaluated. On the eight one-shot test keyframes it gives:
+
+| model | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| zero-shot SAV | 1.616 px | 20.87% | 1.536 mm | 0.02345 | 0.774 mm |
+| radiance-field FT | **1.579 px** | **20.27%** | **1.532 mm** | **0.02319** | **0.772 mm** |
+
+The test improvement is positive but modest: five keyframes improve and three
+regress. This is evidence for keeping the radiometric training component, not a
+paper-level result by itself.
+
+The same frozen checkpoint was then transported to the three untrained DRENDS
+illumination sequences. Raw metric MAE changes from 21.038 to 21.004 mm and
+DTCE from 10.189 to 9.990 mm. Under DRENDS' official sequence-level depth
+alignment, MAE changes from 10.918 to 10.763 mm, AbsRel from 0.07509 to 0.07394,
+and DTCE from 7.559 to 7.453 mm. The consistent SCARED/DRENDS sign argues
+against a pure SCARED calibration shortcut, while the small effect leaves
+view-dependent non-multiplicative reflection as the main unresolved mechanism.
+
+Full-core adaptation trains 9.39M parameters and shows strong checkpoint- and
+sequence-dependent forgetting. A Vector-LoRA control now adapts only the VDA
+spatial and temporal attention plus the depth-feature bridge and correlation
+MLP (0.444M trainable parameters, 4.7% of full-core FT). It is evaluated both
+with and without the radiance-field augmentation; LoRA itself is a controlled
+adaptation baseline, not the claimed novelty.
