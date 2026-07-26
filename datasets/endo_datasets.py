@@ -70,9 +70,18 @@ class _EndoSequenceBase(data.Dataset):
     MIN_CLIP_LEN = 12
 
     @classmethod
-    def _clip_indices(cls, seq_len, sample_len, only_first_n, stride_clips=None):
+    def _clip_indices(
+        cls,
+        seq_len,
+        sample_len,
+        only_first_n,
+        stride_clips=None,
+        min_clip_len=None,
+    ):
         step = sample_len if 0 < sample_len < seq_len else seq_len
-        if step < cls.MIN_CLIP_LEN:
+        if min_clip_len is None:
+            min_clip_len = cls.MIN_CLIP_LEN
+        if step < min_clip_len:
             return []
         starts = []
         hop = stride_clips if stride_clips else step
@@ -102,10 +111,12 @@ class SCAREDDataset(_EndoSequenceBase):
         only_first_n_samples=-1,
         stride=1,
         clip_hop=None,
+        sequence_keys=None,
     ):
         super().__init__(aug_params)
         self.root = root
         self.split = split
+        sequence_keys = set(sequence_keys) if sequence_keys is not None else None
 
         if dataset_ids is None:
             dataset_ids = SCARED_TRAIN_IDS if split == "train" else SCARED_TEST_IDS
@@ -113,6 +124,12 @@ class SCAREDDataset(_EndoSequenceBase):
         for ds_id in dataset_ids:
             for kf_dir in sorted(glob(osp.join(root, f"dataset_{ds_id}", "keyframe_*"))):
                 seq_name = f"dataset_{ds_id}_{osp.basename(kf_dir)}"
+                keyframe_id = int(osp.basename(kf_dir).split("_")[-1])
+                if (
+                    sequence_keys is not None
+                    and (ds_id, keyframe_id) not in sequence_keys
+                ):
+                    continue
                 try:
                     with open(osp.join(kf_dir, "stereo_calib.json")) as f:
                         calib = json.load(f)
@@ -130,7 +147,11 @@ class SCAREDDataset(_EndoSequenceBase):
                     h, w = cv2.imread(left[0]).shape[:2]
 
                     for start, step in self._clip_indices(
-                        len(left), sample_len, only_first_n_samples, clip_hop
+                        len(left),
+                        sample_len,
+                        only_first_n_samples,
+                        clip_hop,
+                        min_clip_len=1 if split == "train" else self.MIN_CLIP_LEN,
                     ):
                         sl = slice(start, start + step)
                         self.samples.append({
@@ -157,8 +178,11 @@ class SCAREDDataset(_EndoSequenceBase):
             d = raw.astype(np.float32) / SCARED_DISP_SCALE
             v = d > 0
             imgs.append([l, r])
-            disps.append(np.stack([d, np.zeros_like(d)], axis=-1))
-            valids.append(v)
+            disps.append([
+                np.stack([d, np.zeros_like(d)], axis=-1),
+                np.zeros((*d.shape, 2), dtype=np.float32),
+            ])
+            valids.append([v, np.zeros_like(v)])
 
         if self.augmentor is not None:
             imgs, disps, valids = self.augmentor(imgs, disps, valids)
@@ -169,11 +193,14 @@ class SCAREDDataset(_EndoSequenceBase):
                          for c in imgs[i]]) for i in range(T)
         ])
         disp_t = torch.stack([
-            torch.from_numpy(np.ascontiguousarray(disps[i])).permute(2, 0, 1)[:1].float()[None]
+            torch.from_numpy(np.ascontiguousarray(disps[i][0]))
+            .permute(2, 0, 1)[:1]
+            .float()[None]
             for i in range(T)
         ])
         valid_t = torch.stack([
-            torch.from_numpy(np.ascontiguousarray(valids[i])).float()[None] for i in range(T)
+            torch.from_numpy(np.ascontiguousarray(valids[i][0])).float()[None]
+            for i in range(T)
         ])
         meta = [[[s["name"], s["hw"], s["scale"]] for _ in range(2)] for _ in range(T)]
         return {

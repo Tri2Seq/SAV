@@ -1,0 +1,251 @@
+"""Fine-tune StereoAnyVideo on the official SCARED training split."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from stereoanyvideo.datasets.endo_datasets import SCAREDDataset
+from stereoanyvideo.models.core.stereoanyvideo import StereoAnyVideo
+from stereoanyvideo.train_utils.losses import sequence_loss
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--output_dir", type=Path, required=True)
+    parser.add_argument("--steps", type=int, default=200)
+    parser.add_argument("--save_every", type=int, default=50)
+    parser.add_argument("--lr", type=float, default=3e-5)
+    parser.add_argument("--weight_decay", type=float, default=1e-5)
+    parser.add_argument("--sample_len", type=int, default=12)
+    parser.add_argument("--crop_size", type=int, nargs=2, default=[192, 320])
+    parser.add_argument("--train_iters", type=int, default=6)
+    parser.add_argument("--num_workers", type=int, default=2)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--mixed_precision", action="store_true")
+    parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
+    parser.add_argument(
+        "--split_file",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/repos/EndoDAV/"
+            "splits/scared_video/train_files.txt"
+        ),
+    )
+    return parser.parse_args()
+
+
+def load_checkpoint(model: StereoAnyVideo, path: Path) -> None:
+    state = torch.load(path, map_location="cpu")
+    if "model" in state:
+        state = state["model"]
+    if "state_dict" in state:
+        state = state["state_dict"]
+    if next(iter(state)).startswith("module."):
+        state = {key.removeprefix("module."): value for key, value in state.items()}
+    model.load_state_dict(state, strict=True)
+
+
+def make_loader(args: argparse.Namespace) -> DataLoader:
+    augmentation = {
+        "crop_size": args.crop_size,
+        "min_scale": -0.1,
+        "max_scale": 0.2,
+        "do_flip": False,
+        "yjitter": False,
+        "saturation_range": [0.8, 1.2],
+        "gamma": [0.9, 1.1],
+    }
+    dataset = SCAREDDataset(
+        aug_params=augmentation,
+        split="train",
+        dataset_ids=list(range(1, 8)),
+        sample_len=args.sample_len,
+        only_first_n_samples=1,
+        sequence_keys=read_endodav_split(args.split_file),
+    )
+    return DataLoader(
+        dataset,
+        batch_size=1,
+        shuffle=True,
+        num_workers=args.num_workers,
+        pin_memory=True,
+        drop_last=True,
+    )
+
+
+def read_endodav_split(path: Path) -> set[tuple[int, int]]:
+    keys = set()
+    for line in path.read_text().splitlines():
+        match = re.search(r"dataset(\d+)/keyframe(\d+)", line)
+        if match:
+            keys.add((int(match.group(1)), int(match.group(2))))
+    if not keys:
+        raise ValueError(f"No SCARED sequence keys found in {path}")
+    return keys
+
+
+def trainable_parameters(model: StereoAnyVideo):
+    for parameter in model.depthnet.depthanything.parameters():
+        parameter.requires_grad_(False)
+    return [parameter for parameter in model.parameters() if parameter.requires_grad]
+
+
+def batch_loss(
+    model: StereoAnyVideo,
+    batch: dict[str, torch.Tensor],
+    train_iters: int,
+    radiometric_aug_strength: float,
+) -> tuple[torch.Tensor, float, dict[str, float]]:
+    images = batch["img"].cuda(non_blocking=True)
+    if radiometric_aug_strength > 0:
+        images = apply_temporal_radiometric_field(
+            images, radiometric_aug_strength
+        )
+    target = batch["disp"].cuda(non_blocking=True)
+    valid = batch["valid_disp"].cuda(non_blocking=True)
+    predictions = model(
+        images[:, :, 0],
+        images[:, :, 1],
+        iters=train_iters,
+        test_mode=False,
+    )
+    loss = predictions.new_zeros(())
+    final_epes = []
+    for frame_index in range(images.shape[1]):
+        frame_loss, metrics = sequence_loss(
+            predictions[:, frame_index],
+            target[:, frame_index, 0],
+            valid[:, frame_index],
+        )
+        loss = loss + frame_loss / images.shape[1]
+        final_epes.append(metrics["epe"])
+    mask = valid[:, :, 0].bool()
+    final_prediction = predictions[-1].permute(1, 0, 2, 3, 4)[:, :, 0]
+    target_disparity = target[:, :, 0, 0]
+    stats = {
+        "prediction_median": float(final_prediction[mask].median()),
+        "target_median": float(target_disparity[mask].median()),
+    }
+    return loss, float(np.mean(final_epes)), stats
+
+
+def apply_temporal_radiometric_field(
+    images: torch.Tensor, strength: float
+) -> torch.Tensor:
+    """Apply a smooth, slowly varying right-view log-gain field."""
+    batch, frames, _, _, height, width = images.shape
+    endpoints = torch.randn(
+        batch, 2, 1, 4, 6, device=images.device, dtype=images.dtype
+    )
+    interpolation = torch.linspace(
+        0, 1, frames, device=images.device, dtype=images.dtype
+    ).view(1, frames, 1, 1, 1)
+    field = (
+        endpoints[:, :1] * (1 - interpolation)
+        + endpoints[:, 1:] * interpolation
+    )
+    field = F.interpolate(
+        field.flatten(0, 1),
+        size=(height, width),
+        mode="bicubic",
+        align_corners=False,
+    ).unflatten(0, (batch, frames))
+    gain = torch.exp(strength * torch.tanh(field))
+    output = images.clone()
+    output[:, :, 1] = (output[:, :, 1] * gain).clamp(0, 255)
+    return output
+
+
+def save_checkpoint(
+    model: StereoAnyVideo,
+    optimizer: torch.optim.Optimizer,
+    step: int,
+    output_dir: Path,
+) -> None:
+    torch.save(
+        {
+            "model": model.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "total_steps": step,
+        },
+        output_dir / f"model_{step:06d}.pth",
+    )
+
+
+def main() -> None:
+    args = parse_args()
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    (args.output_dir / "config.json").write_text(
+        json.dumps(vars(args), indent=2, default=str) + "\n"
+    )
+
+    loader = make_loader(args)
+    model = StereoAnyVideo(mixed_precision=args.mixed_precision)
+    load_checkpoint(model, args.checkpoint)
+    model.cuda().train()
+    model.freeze_bn()
+    model.depthnet.depthanything.eval()
+    parameters = trainable_parameters(model)
+    optimizer = torch.optim.AdamW(
+        parameters, lr=args.lr, weight_decay=args.weight_decay
+    )
+    scaler = torch.amp.GradScaler("cuda", enabled=args.mixed_precision)
+    print(
+        f"trainable_parameters={sum(parameter.numel() for parameter in parameters)} "
+        f"clips={len(loader.dataset)}"
+    )
+
+    data_iterator = iter(loader)
+    for step in range(1, args.steps + 1):
+        try:
+            batch = next(data_iterator)
+        except StopIteration:
+            data_iterator = iter(loader)
+            batch = next(data_iterator)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.amp.autocast("cuda", enabled=args.mixed_precision):
+            loss, epe, stats = batch_loss(
+                model,
+                batch,
+                args.train_iters,
+                args.radiometric_aug_strength,
+            )
+        scaler.scale(loss).backward()
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(parameters, 1.0)
+        scaler.step(optimizer)
+        scaler.update()
+        print(
+            json.dumps(
+                {
+                    "step": step,
+                    "loss": float(loss.detach()),
+                    "train_epe": epe,
+                    **stats,
+                }
+            ),
+            flush=True,
+        )
+        if step % args.save_every == 0 or step == args.steps:
+            save_checkpoint(model, optimizer, step, args.output_dir)
+
+
+if __name__ == "__main__":
+    main()

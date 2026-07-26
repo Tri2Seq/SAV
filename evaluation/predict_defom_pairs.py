@@ -25,6 +25,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--input_height", type=int, default=512)
+    parser.add_argument("--max_frames", type=int, default=0)
     parser.add_argument("--valid_iters", type=int, default=32)
     parser.add_argument("--scale_iters", type=int, default=8)
     parser.add_argument("--mixed_precision", action="store_true")
@@ -72,6 +73,9 @@ def main() -> None:
 
     left_paths = sorted(args.left_dir.glob("*.png"))
     right_paths = sorted(args.right_dir.glob("*.png"))
+    if args.max_frames > 0:
+        left_paths = left_paths[: args.max_frames]
+        right_paths = right_paths[: args.max_frames]
     if not left_paths or len(left_paths) != len(right_paths):
         raise RuntimeError(
             f"Pair count mismatch: left={len(left_paths)} right={len(right_paths)}"

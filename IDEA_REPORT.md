@@ -291,6 +291,7 @@ condition), raw metric predictions are:
 | StereoAnyVideo | 21.038 mm | 0.1450 | 10.189 mm |
 | DEFOM-Stereo (Middlebury) | 21.673 mm | 0.1501 | 10.858 mm |
 | MonSter (Mix-all) | 21.627 mm | 0.1501 | 10.934 mm |
+| BridgeDepth | 22.651 mm | 0.1573 | 11.075 mm |
 
 These numbers must not yet be interpreted as an algorithm ranking. Across the
 first ten external-light frames, the three independently executed predictions
@@ -311,10 +312,64 @@ alignment reproduced, the macro results become:
 | StereoAnyVideo | 10.918 mm | 0.0751 | 7.559 mm |
 | DEFOM-Stereo (Middlebury) | 10.777 mm | 0.0740 | 7.819 mm |
 | MonSter (Mix-all) | 10.764 mm | 0.0740 | 7.782 mm |
+| BridgeDepth | 10.753 mm | 0.0738 | 7.960 mm |
 
 The residual spatial accuracy is effectively tied, but the video model has a
-small temporal advantage. BridgeDepth is still running and must be added before
-this gate closes.
+small temporal advantage.
+
+The corresponding metric-stereo results on SCARED datasets 8–9, keyframes 0–3,
+offsets 0–19, are:
+
+| method | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| StereoAnyVideo | 1.616 px | 20.87% | 1.536 mm | 0.02345 | **0.774 mm** |
+| DEFOM-Stereo (Middlebury, FP32) | 1.635 px | 21.08% | **1.535 mm** | 0.02360 | 0.827 mm |
+| BridgeDepth | 1.644 px | 21.29% | 1.563 mm | 0.02377 | 0.830 mm |
+| MonSter (Mix-all) | 1.796 px | 23.11% | 1.625 mm | 0.02505 | 0.866 mm |
+
+DEFOM's initial mixed-precision predictions were non-finite; an FP32 rerun
+restored valid predictions and is the only DEFOM result reported. The four
+methods occupy a narrow spatial band. DEFOM is therefore a useful spatial
+component control, while SAV retains a small temporal advantage; this is not an
+overall image-versus-video ranking.
+
+DARES, using its released SCARED-adapted Vector-LoRA weights, gives 3.035 mm MAE,
+0.0464 AbsRel, and 1.023 mm DTCE after one inverse-depth affine gauge per
+20-frame clip. It improves substantially over zero-shot VDA-S spatially
+(4.853 mm, 0.0740) but is less temporally stable (1.023 versus 0.806 mm).
+Replacing the VDA branch blindly is therefore not supported; adaptation and
+temporal structure must be separated experimentally.
+
+## Stable SCARED failure and intervention tests
+
+At the GT correspondence, L/R brightness constancy is strongly violated:
+the median brightness difference is 11.8%, the 90th percentile is 45.8%, and
+97.3% of log-ratio variance remains after removing a per-frame global gain.
+
+The association with stereo error repeats across all four direct-code methods
+on 160 early SCARED frames and 98.95M shared valid pixels:
+
+| L/R absolute log-ratio | SAV EPE | DEFOM EPE | BridgeDepth EPE | MonSter EPE |
+|---|---:|---:|---:|---:|
+| [0.00, 0.05) | 1.155 | 1.162 | 1.166 | 1.217 |
+| [0.20, 0.35) | 1.615 | 1.630 | 1.660 | 1.759 |
+| [0.60, 1.00) | 2.971 | 3.029 | 3.077 | 3.225 |
+| [1.00, 10.00) | 7.266 | 7.439 | 7.445 | 7.553 |
+
+Excluding detected specular pixels leaves the curves essentially unchanged.
+This is a stable diagnostic association, not yet a causal claim: an erroneous
+SCARED GT correspondence could raise both measured log-ratio and EPE.
+
+Two inference-time interventions establish what is *not* sufficient:
+
+- a global right-to-left gain has no measurable effect on the hardest keyframe;
+- a spatial local-gain field reduces the eight-keyframe macro EPE only from
+  1.616 to 1.607 px (0.57%) and slightly worsens DTCE from 0.774 to 0.775 mm;
+- feature L2/ZNCC correlation normalization does not improve spatial EPE.
+
+The local-gain sign is consistent with the diagnostic, but the effect size is
+not paper-worthy. It may be retained as an augmentation or initialization, not
+claimed as the mechanism.
 
 ## DARES reference and what it does (and does not) justify
 
@@ -339,3 +394,16 @@ No bespoke method is authorized by the evidence yet. Gate 2 closes only after:
    DRENDS registration artefact;
 4. the selected failure is present on both SCARED and DRENDS, or the
    dataset-specific limitation is stated explicitly.
+
+Items 1–3 are now complete for the direct-code matrix on SCARED and DRENDS.
+The current remaining question is intervention: ordinary supervised SCARED
+fine-tuning is running first, so any later LoRA/radiometric contribution must
+beat that adaptation baseline at equal data and evaluation protocol.
+
+Training and selection follow EndoDAV's `scared_video` split exactly: 24
+keyframes from datasets 1–7 for training, three held-out keyframes
+(`dataset3/keyframe3`, `dataset4/keyframe3`, `dataset5/keyframe1`) for validation,
+and the eight dataset 8–9 keyframes for one-shot testing. Earlier pipeline smoke
+tests that merged the three validation keyframes into training or inspected a
+test keyframe for hyperparameter selection are explicitly excluded from formal
+results.
