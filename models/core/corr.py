@@ -33,16 +33,35 @@ class AAPC:
     """
     Implementation of All-in-All-Pair Correlation.
     """
-    def __init__(self, fmap1, fmap2, att=None):
+    def __init__(
+        self,
+        fmap1,
+        fmap2,
+        att=None,
+        invariant1=None,
+        invariant2=None,
+        invariant_weight=None,
+    ):
         self.fmap1 = fmap1
         self.fmap2 = fmap2
 
         self.att = att
+        self.invariant1 = invariant1
+        self.invariant2 = invariant2
+        self.invariant_weight = invariant_weight
         self.coords = coords_grid(fmap1.shape[0], fmap1.shape[2], fmap1.shape[3], fmap1.device)
 
     def __call__(self, flow, extra_offset, small_patch=False):
 
         corr = self.correlation(self.fmap1, self.fmap2, flow, small_patch)
+        if self.invariant1 is not None:
+            invariant_corr = self.correlation(
+                self.invariant1,
+                self.invariant2,
+                flow,
+                small_patch,
+            )
+            corr = corr + torch.tanh(self.invariant_weight) * invariant_corr
 
         return corr
 

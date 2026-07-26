@@ -12,6 +12,7 @@ import unfoldNd
 from stereoanyvideo.models.core.update import SequenceUpdateBlock3D
 from stereoanyvideo.models.core.extractor import BasicEncoder, MultiBasicEncoder, DepthExtractor
 from stereoanyvideo.models.core.corr import AAPC
+from stereoanyvideo.models.core.dichromatic import DichromaticFeatureExtractor
 from stereoanyvideo.models.core.utils.utils import InputPadder, interp
 
 autocast = torch.cuda.amp.autocast
@@ -88,6 +89,12 @@ class StereoAnyVideo(nn.Module):
         self.depthnet = DepthExtractor()
         self.corr_mlp = Mlp(in_features=4 * 9 * 9, hidden_features=256, out_features=128)
         self.update_block = SequenceUpdateBlock3D(hidden_dim=self.hidden_dim, cor_planes=128, mask_size=4)
+
+    def enable_dichromatic_correlation(self):
+        if hasattr(self, "dichromatic_feature"):
+            return
+        self.dichromatic_feature = DichromaticFeatureExtractor(output_dim=32)
+        self.dichromatic_mix = nn.Parameter(torch.zeros(3))
 
     @torch.jit.ignore
     def no_weight_decay(self):
@@ -207,6 +214,15 @@ class StereoAnyVideo(nn.Module):
 
         image1 = image1 / 255.0
         image2 = image2 / 255.0
+        if hasattr(self, "dichromatic_feature"):
+            invariant1 = self.dichromatic_feature(
+                image1.flatten(0, 1)
+            ).unflatten(0, (b, T))
+            invariant2 = self.dichromatic_feature(
+                image2.flatten(0, 1)
+            ).unflatten(0, (b, T))
+        else:
+            invariant1 = invariant2 = None
 
         # Normalize using mean and std for ImageNet pre-trained models
         mean = torch.tensor([0.485, 0.456, 0.406], device=image1.device).view(1, 1, 3, 1, 1)
@@ -250,10 +266,49 @@ class StereoAnyVideo(nn.Module):
             ss_net = F.avg_pool2d(net, 4, stride=4)
             ss_inp = F.avg_pool2d(inp, 4, stride=4)
 
+            if invariant1 is not None:
+                invariant1 = invariant1.flatten(0, 1)
+                invariant2 = invariant2.flatten(0, 1)
+                s_invariant1 = F.normalize(
+                    F.avg_pool2d(invariant1, 2, stride=2), dim=1
+                ) * invariant1.shape[1] ** 0.5
+                s_invariant2 = F.normalize(
+                    F.avg_pool2d(invariant2, 2, stride=2), dim=1
+                ) * invariant2.shape[1] ** 0.5
+                ss_invariant1 = F.normalize(
+                    F.avg_pool2d(invariant1, 4, stride=4), dim=1
+                ) * invariant1.shape[1] ** 0.5
+                ss_invariant2 = F.normalize(
+                    F.avg_pool2d(invariant2, 4, stride=4), dim=1
+                ) * invariant2.shape[1] ** 0.5
+
         # Correlation
-        corr_fn = AAPC(fmap1, fmap2)
-        s_corr_fn = AAPC(s_fmap1, s_fmap2)
-        ss_corr_fn = AAPC(ss_fmap1, ss_fmap2)
+        if invariant1 is None:
+            corr_fn = AAPC(fmap1, fmap2)
+            s_corr_fn = AAPC(s_fmap1, s_fmap2)
+            ss_corr_fn = AAPC(ss_fmap1, ss_fmap2)
+        else:
+            corr_fn = AAPC(
+                fmap1,
+                fmap2,
+                invariant1=invariant1,
+                invariant2=invariant2,
+                invariant_weight=self.dichromatic_mix[0],
+            )
+            s_corr_fn = AAPC(
+                s_fmap1,
+                s_fmap2,
+                invariant1=s_invariant1,
+                invariant2=s_invariant2,
+                invariant_weight=self.dichromatic_mix[1],
+            )
+            ss_corr_fn = AAPC(
+                ss_fmap1,
+                ss_fmap2,
+                invariant1=ss_invariant1,
+                invariant2=ss_invariant2,
+                invariant_weight=self.dichromatic_mix[2],
+            )
 
         # cascaded refinement (1/16 + 1/8 + 1/4)
         flow_predictions = []
@@ -337,5 +392,3 @@ class StereoAnyVideo(nn.Module):
             return flow_up
 
         return predictions
-
-

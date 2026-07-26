@@ -47,6 +47,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--vda_lora_rank", type=int, default=8)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
+    parser.add_argument("--dichromatic_correlation", action="store_true")
     parser.add_argument(
         "--split_file",
         type=Path,
@@ -235,6 +236,8 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
+    if args.dichromatic_correlation:
+        model.enable_dichromatic_correlation()
     parameters = trainable_parameters(
         model,
         args.adaptation_mode,

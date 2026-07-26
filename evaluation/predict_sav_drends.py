@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--iters", type=int, default=20)
     parser.add_argument("--vda_lora_rank", type=int, default=0)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
+    parser.add_argument("--dichromatic_correlation", action="store_true")
     return parser.parse_args()
 
 
@@ -74,6 +75,7 @@ def main() -> None:
         model_weights=str(args.checkpoint),
         vda_lora_rank=args.vda_lora_rank,
         vda_lora_alpha=args.vda_lora_alpha,
+        dichromatic_correlation=args.dichromatic_correlation,
     )
     model.eval()
     with torch.inference_mode():
