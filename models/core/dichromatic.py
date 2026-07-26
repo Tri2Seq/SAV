@@ -21,7 +21,11 @@ class DichromaticFeatureExtractor(nn.Module):
             nn.GELU(),
         )
 
-    def forward(self, rgb: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self,
+        rgb: torch.Tensor,
+        return_descriptor: bool = False,
+    ):
         rgb = rgb.clamp(1e-4, 1.0)
         log_rgb = rgb.log()
         log_chromaticity = log_rgb - log_rgb.mean(dim=1, keepdim=True)
@@ -58,4 +62,45 @@ class DichromaticFeatureExtractor(nn.Module):
             mode="area",
         ).clamp_min(0.1)
         features = F.normalize(features, dim=1) * features.shape[1] ** 0.5
-        return features * diffuse_confidence.sqrt()
+        features = features * diffuse_confidence.sqrt()
+        if not return_descriptor:
+            return features
+        descriptor = torch.cat(
+            (
+                log_chromaticity,
+                log_intensity.clamp(-6.0, 0.0) / 6.0,
+                specular_score,
+            ),
+            dim=1,
+        )
+        descriptor = F.interpolate(
+            descriptor,
+            size=features.shape[-2:],
+            mode="area",
+        )
+        return features, descriptor
+
+
+class RadiometricTransportGate(nn.Module):
+    """Predict where the current correspondence violates image formation."""
+
+    def __init__(self, descriptor_dim: int = 5) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(descriptor_dim * 3, 16, 3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(16, 1, 1),
+        )
+        nn.init.zeros_(self.network[-1].weight)
+        nn.init.zeros_(self.network[-1].bias)
+
+    def forward(
+        self,
+        left: torch.Tensor,
+        warped_right: torch.Tensor,
+    ) -> torch.Tensor:
+        inputs = torch.cat(
+            (left, warped_right, (left - warped_right).abs()),
+            dim=1,
+        )
+        return torch.sigmoid(self.network(inputs))

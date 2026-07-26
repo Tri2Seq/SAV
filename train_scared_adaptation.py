@@ -48,7 +48,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vda_lora_rank", type=int, default=8)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument("--dichromatic_correlation", action="store_true")
-    parser.add_argument("--mechanism_lr_multiplier", type=float, default=1.0)
+    parser.add_argument("--radiometric_transport_gate", action="store_true")
+    parser.add_argument("--one_cycle", action="store_true")
     parser.add_argument(
         "--split_file",
         type=Path,
@@ -231,36 +232,6 @@ def save_checkpoint(
     )
 
 
-def make_optimizer(
-    model: StereoAnyVideo,
-    parameters: list[torch.nn.Parameter],
-    args: argparse.Namespace,
-) -> torch.optim.Optimizer:
-    if not args.dichromatic_correlation or args.mechanism_lr_multiplier == 1.0:
-        return torch.optim.AdamW(
-            parameters,
-            lr=args.lr,
-            weight_decay=args.weight_decay,
-        )
-    mechanism_parameters = list(model.dichromatic_feature.parameters())
-    mechanism_parameters.append(model.dichromatic_mix)
-    mechanism_ids = {id(parameter) for parameter in mechanism_parameters}
-    base_parameters = [
-        parameter for parameter in parameters if id(parameter) not in mechanism_ids
-    ]
-    return torch.optim.AdamW(
-        [
-            {"params": base_parameters},
-            {
-                "params": mechanism_parameters,
-                "lr": args.lr * args.mechanism_lr_multiplier,
-            },
-        ],
-        lr=args.lr,
-        weight_decay=args.weight_decay,
-    )
-
-
 def main() -> None:
     args = parse_args()
     seed_everything(args.seed)
@@ -272,8 +243,10 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
-    if args.dichromatic_correlation:
-        model.enable_dichromatic_correlation()
+    if args.dichromatic_correlation or args.radiometric_transport_gate:
+        model.enable_dichromatic_correlation(
+            transport_gate=args.radiometric_transport_gate
+        )
     parameters = trainable_parameters(
         model,
         args.adaptation_mode,
@@ -283,7 +256,21 @@ def main() -> None:
     model.cuda().train()
     model.freeze_bn()
     model.depthnet.depthanything.eval()
-    optimizer = make_optimizer(model, parameters, args)
+    optimizer = torch.optim.AdamW(
+        parameters,
+        lr=args.lr,
+        weight_decay=args.weight_decay,
+    )
+    scheduler = None
+    if args.one_cycle:
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(
+            optimizer,
+            max_lr=args.lr,
+            total_steps=args.steps,
+            pct_start=0.01,
+            cycle_momentum=False,
+            anneal_strategy="linear",
+        )
     scaler = torch.amp.GradScaler("cuda", enabled=args.mixed_precision)
     print(
         f"trainable_parameters={sum(parameter.numel() for parameter in parameters)} "
@@ -313,12 +300,15 @@ def main() -> None:
         torch.nn.utils.clip_grad_norm_(parameters, 1.0)
         scaler.step(optimizer)
         scaler.update()
+        if scheduler is not None:
+            scheduler.step()
         print(
             json.dumps(
                 {
                     "step": step,
                     "loss": float(loss.detach()),
                     "train_epe": epe,
+                    "learning_rate": optimizer.param_groups[0]["lr"],
                     **stats,
                 }
             ),

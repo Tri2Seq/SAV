@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vda_lora_rank", type=int, default=0)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument("--dichromatic_correlation", action="store_true")
+    parser.add_argument("--radiometric_transport_gate", action="store_true")
     parser.add_argument(
         "--radiometric_correction",
         choices=("none", "global_gain", "local_gain"),
@@ -120,6 +121,7 @@ def main() -> None:
         vda_lora_rank=args.vda_lora_rank,
         vda_lora_alpha=args.vda_lora_alpha,
         dichromatic_correlation=args.dichromatic_correlation,
+        radiometric_transport_gate=args.radiometric_transport_gate,
     ).eval()
     with torch.inference_mode():
         disparity = model(

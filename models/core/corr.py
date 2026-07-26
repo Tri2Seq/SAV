@@ -41,6 +41,9 @@ class AAPC:
         invariant1=None,
         invariant2=None,
         invariant_weight=None,
+        descriptor1=None,
+        descriptor2=None,
+        transport_gate=None,
     ):
         self.fmap1 = fmap1
         self.fmap2 = fmap2
@@ -49,6 +52,9 @@ class AAPC:
         self.invariant1 = invariant1
         self.invariant2 = invariant2
         self.invariant_weight = invariant_weight
+        self.descriptor1 = descriptor1
+        self.descriptor2 = descriptor2
+        self.transport_gate = transport_gate
         self.coords = coords_grid(fmap1.shape[0], fmap1.shape[2], fmap1.shape[3], fmap1.device)
 
     def __call__(self, flow, extra_offset, small_patch=False):
@@ -61,7 +67,29 @@ class AAPC:
                 flow,
                 small_patch,
             )
-            corr = corr + torch.tanh(self.invariant_weight) * invariant_corr
+            raw_rms = corr.detach().square().mean(dim=1, keepdim=True).sqrt()
+            invariant_rms = (
+                invariant_corr.detach().square().mean(dim=1, keepdim=True).sqrt()
+            )
+            invariant_corr = invariant_corr * (
+                raw_rms / invariant_rms.clamp_min(1e-6)
+            ).clamp(0.1, 10.0)
+            if self.transport_gate is None:
+                gate = 1.0
+            else:
+                correspondence_flow = flow.clone()
+                correspondence_flow[:, 1:] = 0
+                coords = self.coords - correspondence_flow
+                warped_descriptor2 = bilinear_sampler(
+                    self.descriptor2,
+                    coords.permute(0, 2, 3, 1),
+                )
+                gate = self.transport_gate(
+                    self.descriptor1,
+                    warped_descriptor2,
+                )
+            mix = torch.tanh(10.0 * self.invariant_weight)
+            corr = corr + mix * gate * invariant_corr
 
         return corr
 

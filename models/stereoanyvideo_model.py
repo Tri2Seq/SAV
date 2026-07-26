@@ -14,6 +14,7 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
     vda_lora_rank: int = 0
     vda_lora_alpha: float = 16.0
     dichromatic_correlation: bool = False
+    radiometric_transport_gate: bool = False
 
     def __post_init__(self):
         super().__init__()
@@ -26,8 +27,10 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
                 rank=self.vda_lora_rank,
                 alpha=self.vda_lora_alpha,
             )
-        if self.dichromatic_correlation:
-            model.enable_dichromatic_correlation()
+        if self.dichromatic_correlation or self.radiometric_transport_gate:
+            model.enable_dichromatic_correlation(
+                transport_gate=self.radiometric_transport_gate
+            )
 
         state_dict = torch.load(self.model_weights, map_location="cpu")
         if "model" in state_dict:
