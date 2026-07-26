@@ -13,6 +13,7 @@ from stereoanyvideo.models.core.update import SequenceUpdateBlock3D
 from stereoanyvideo.models.core.extractor import BasicEncoder, MultiBasicEncoder, DepthExtractor
 from stereoanyvideo.models.core.corr import AAPC
 from stereoanyvideo.models.core.dichromatic import (
+    CandidateRadiometricTransport,
     DichromaticFeatureExtractor,
     RadiometricTransportGate,
 )
@@ -93,7 +94,11 @@ class StereoAnyVideo(nn.Module):
         self.corr_mlp = Mlp(in_features=4 * 9 * 9, hidden_features=256, out_features=128)
         self.update_block = SequenceUpdateBlock3D(hidden_dim=self.hidden_dim, cor_planes=128, mask_size=4)
 
-    def enable_dichromatic_correlation(self, transport_gate=False):
+    def enable_dichromatic_correlation(
+        self,
+        transport_gate=False,
+        candidate_transport=False,
+    ):
         if hasattr(self, "dichromatic_feature"):
             return
         self.dichromatic_feature = DichromaticFeatureExtractor(output_dim=32)
@@ -101,6 +106,10 @@ class StereoAnyVideo(nn.Module):
         if transport_gate:
             self.radiometric_transport_gate = nn.ModuleList(
                 [RadiometricTransportGate() for _ in range(3)]
+            )
+        if candidate_transport:
+            self.candidate_radiometric_transport = nn.ModuleList(
+                [CandidateRadiometricTransport() for _ in range(3)]
             )
 
     @torch.jit.ignore
@@ -309,6 +318,11 @@ class StereoAnyVideo(nn.Module):
                 "radiometric_transport_gate",
                 (None, None, None),
             )
+            candidate_transports = getattr(
+                self,
+                "candidate_radiometric_transport",
+                (None, None, None),
+            )
             corr_fn = AAPC(
                 fmap1,
                 fmap2,
@@ -318,6 +332,7 @@ class StereoAnyVideo(nn.Module):
                 descriptor1=descriptor1,
                 descriptor2=descriptor2,
                 transport_gate=gates[0],
+                candidate_transport=candidate_transports[0],
             )
             s_corr_fn = AAPC(
                 s_fmap1,
@@ -328,6 +343,7 @@ class StereoAnyVideo(nn.Module):
                 descriptor1=s_descriptor1,
                 descriptor2=s_descriptor2,
                 transport_gate=gates[1],
+                candidate_transport=candidate_transports[1],
             )
             ss_corr_fn = AAPC(
                 ss_fmap1,
@@ -338,6 +354,7 @@ class StereoAnyVideo(nn.Module):
                 descriptor1=ss_descriptor1,
                 descriptor2=ss_descriptor2,
                 transport_gate=gates[2],
+                candidate_transport=candidate_transports[2],
             )
 
         # cascaded refinement (1/16 + 1/8 + 1/4)

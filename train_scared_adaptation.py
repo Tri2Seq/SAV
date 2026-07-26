@@ -49,6 +49,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument("--dichromatic_correlation", action="store_true")
     parser.add_argument("--radiometric_transport_gate", action="store_true")
+    parser.add_argument(
+        "--candidate_radiometric_transport",
+        action="store_true",
+    )
     parser.add_argument("--one_cycle", action="store_true")
     parser.add_argument(
         "--split_file",
@@ -243,9 +247,14 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
-    if args.dichromatic_correlation or args.radiometric_transport_gate:
+    if (
+        args.dichromatic_correlation
+        or args.radiometric_transport_gate
+        or args.candidate_radiometric_transport
+    ):
         model.enable_dichromatic_correlation(
-            transport_gate=args.radiometric_transport_gate
+            transport_gate=args.radiometric_transport_gate,
+            candidate_transport=args.candidate_radiometric_transport,
         )
     parameters = trainable_parameters(
         model,
@@ -300,7 +309,7 @@ def main() -> None:
         torch.nn.utils.clip_grad_norm_(parameters, 1.0)
         scaler.step(optimizer)
         scaler.update()
-        if scheduler is not None:
+        if scheduler is not None and step < args.steps:
             scheduler.step()
         print(
             json.dumps(

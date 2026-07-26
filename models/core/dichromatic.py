@@ -104,3 +104,33 @@ class RadiometricTransportGate(nn.Module):
             dim=1,
         )
         return torch.sigmoid(self.network(inputs))
+
+
+class CandidateRadiometricTransport(nn.Module):
+    """Predict a residual for every candidate in a local correlation volume."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv3d(3, 16, 1),
+            nn.GELU(),
+            nn.Conv3d(16, 1, 1),
+        )
+        nn.init.zeros_(self.network[-1].weight)
+        nn.init.zeros_(self.network[-1].bias)
+
+    def forward(
+        self,
+        raw_correlation: torch.Tensor,
+        invariant_correlation: torch.Tensor,
+        descriptor_discrepancy: torch.Tensor,
+    ) -> torch.Tensor:
+        inputs = torch.stack(
+            (
+                raw_correlation,
+                invariant_correlation,
+                descriptor_discrepancy,
+            ),
+            dim=1,
+        )
+        return self.network(inputs).squeeze(1)
