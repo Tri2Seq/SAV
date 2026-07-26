@@ -1,6 +1,7 @@
 import os
 import copy
 import gzip
+import json
 import logging
 import torch
 import numpy as np
@@ -16,14 +17,18 @@ from collections import defaultdict
 from PIL import Image
 from dataclasses import dataclass
 from typing import List, Optional
-from pytorch3d.renderer.cameras import PerspectiveCameras
-from pytorch3d.implicitron.dataset.types import (
-    FrameAnnotation as ImplicitronFrameAnnotation,
-    load_dataclass,
-)
+try:
+    from pytorch3d.renderer.cameras import PerspectiveCameras
+    from pytorch3d.implicitron.dataset.types import (
+        FrameAnnotation as ImplicitronFrameAnnotation,
+        load_dataclass,
+    )
+except ImportError:
+    PerspectiveCameras = None
+    ImplicitronFrameAnnotation = object
+    load_dataclass = None
 
 from stereoanyvideo.datasets import frame_utils
-from stereoanyvideo.evaluation.utils.eval_utils import depth2disparity_scale
 from stereoanyvideo.datasets.augmentor import SequenceDispFlowAugmentor, SequenceDispSparseFlowAugmentor
 
 
@@ -257,6 +262,10 @@ class StereoSequenceDataset(data.Dataset):
             output_tensor[key] = [[] for _ in range(sample_size)]
 
         if "viewpoint" in sample:
+            from stereoanyvideo.evaluation.utils.eval_utils import (
+                depth2disparity_scale,
+            )
+
             viewpoint_left = self._get_pytorch3d_camera(
                 sample["viewpoint"]["left"][0],
                 sample["metadata"]["left"][0][1],
@@ -782,6 +791,8 @@ class DynamicReplicaDataset(StereoSequenceDataset):
         sample_len=-1,
         only_first_n_samples=-1,
     ):
+        if load_dataclass is None:
+            raise ImportError("DynamicReplicaDataset requires a working pytorch3d")
         super(DynamicReplicaDataset, self).__init__(aug_params)
         self.root = root
         self.sample_len = sample_len
@@ -1432,11 +1443,17 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
         add_things=True,
         add_monkaa=True,
         add_driving=True,
+        sequence_index=None,
     ):
         super(SequenceSceneFlowDataset, self).__init__(aug_params)
         self.root = root
         self.dstype = dstype
         self.sample_len = sample_len
+        self.selected_sequences = None
+        if sequence_index is not None:
+            with open(sequence_index, "r") as file:
+                index = json.load(file)
+            self.selected_sequences = set(index["selected_sequences"])
         if things_test:
             self._add_things("TEST")
         else:
@@ -1446,6 +1463,21 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
                 self._add_monkaa()
             if add_driving:
                 self._add_driving()
+
+    def _filter_sequence_dirs(self, image_paths, disparity_paths):
+        if self.selected_sequences is None:
+            return
+        keep = [
+            index
+            for index, path in enumerate(image_paths["left"])
+            if osp.relpath(path.rstrip(os.sep), self.root)
+            in self.selected_sequences
+        ]
+        for cam in ["left", "right"]:
+            image_paths[cam] = [image_paths[cam][index] for index in keep]
+            disparity_paths[cam] = [
+                disparity_paths[cam][index] for index in keep
+            ]
 
     def _add_things(self, split="TRAIN"):
         """Add FlyingThings3D data"""
@@ -1462,6 +1494,7 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
             disparity_paths[cam] = [
                 path.replace(self.dstype, "disparity") for path in image_paths[cam]
             ]
+        self._filter_sequence_dirs(image_paths, disparity_paths)
         # Choose a random subset of 400 images for validation
         # state = np.random.get_state()
         # np.random.seed(1000)
@@ -1506,6 +1539,7 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
             disparity_paths[cam] = [
                 path.replace(self.dstype, "disparity") for path in image_paths[cam]
             ]
+        self._filter_sequence_dirs(image_paths, disparity_paths)
 
         num_seq = len(image_paths["left"])
 
@@ -1542,6 +1576,7 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
             disparity_paths[cam] = [
                 path.replace(self.dstype, "disparity") for path in image_paths[cam]
             ]
+        self._filter_sequence_dirs(image_paths, disparity_paths)
 
         num_seq = len(image_paths["left"])
         for seq_idx in range(num_seq):
@@ -1563,6 +1598,11 @@ class SequenceSceneFlowDataset(StereoSequenceDataset):
         )
 
     def _append_sample(self, images, disparities):
+        if self.selected_sequences is not None:
+            sequence = osp.relpath(osp.dirname(images["left"][0]), self.root)
+            if sequence not in self.selected_sequences:
+                return
+
         seq_len = len(images["left"])
         for ref_idx in range(0, seq_len - self.sample_len):
             sample = defaultdict(lambda: defaultdict(list))
@@ -1687,11 +1727,13 @@ def fetch_dataloader(args):
 
         final_dataset = SequenceSceneFlowDataset(
             aug_params,
+            root=getattr(args, "sceneflow_root", "./data/datasets"),
             dstype="frames_finalpass",
             sample_len=args.sample_len,
             add_monkaa=add_monkaa,
             add_driving=add_driving,
             add_things=add_things,
+            sequence_index=getattr(args, "sceneflow_index", None),
         )
         # new_dataset = clean_dataset + final_dataset
 
@@ -1754,6 +1796,7 @@ def fetch_dataloader(args):
         shuffle=True,
         num_workers=args.num_workers,
         drop_last=True,
+        generator=torch.Generator().manual_seed(getattr(args, "seed", 0)),
     )
 
     logging.info("Training with %d image pairs" % len(train_dataset))
