@@ -465,3 +465,45 @@ The validation-selected LoRA checkpoint does not transfer to SCARED 8–9:
 DARES-style adaptation of the monocular branch therefore does not repair the
 stereo-video transport failure. LoRA remains an efficiency control, not the
 claimed novelty.
+
+## Long-training mechanism control
+
+The short pilots were subsequently replaced by 500-step FP32 runs with a
+OneCycle schedule. Model initialization, data order, and augmentation RNG were
+made identical across optional modules. This matters: before the RNG control,
+apparent differences between mechanisms were dominated by different minibatch
+orders rather than the proposed computation.
+
+On the three held-out EndoDAV validation keyframes, the stronger ordinary
+fine-tuning baseline reaches:
+
+| adaptation | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| ordinary FT, 75 steps | 4.758 px | 57.26% | 3.084 mm | -- | 0.813 mm |
+| ordinary FT, 500 steps | **4.184 px** | **48.00%** | **2.698 mm** | 0.04889 | 0.815 mm |
+
+Thus the longer run improves EPE by 12.1% and is the required adaptation
+baseline for later mechanisms. Under the same 500-step trajectory:
+
+| mechanism | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| ordinary FT | 4.184 px | 48.00% | 2.698 mm | 0.04889 | 0.815 mm |
+| global dichromatic correlation | 4.113 px | 48.02% | 2.692 mm | 0.04865 | 0.813 mm |
+| correspondence-level transport gate | 4.270 px | 48.98% | 2.783 mm | 0.05037 | 0.816 mm |
+| transport gate + radiance augmentation | 4.217 px | **46.44%** | 2.708 mm | 0.04901 | 0.819 mm |
+
+The global branch has only a 1.7% EPE advantage and does not improve bad-2;
+the correspondence-level gate is negative. Neither is retained as the paper
+mechanism. Inspection explains the failure: one scalar gate rescales the whole
+local correlation vector and therefore cannot change the ranking among
+disparity candidates.
+
+RRESM provides a useful structural control rather than a frame-accuracy
+competitor. Its static pipeline builds a full group-wise disparity volume,
+aggregates along disparity and image axes, and applies wavelet-domain boundary
+refinement. Its local `research_eso` experiments also show that specular or
+synthetic radiometric augmentation alone does not reliably beat real-only
+training. The transferable lesson is candidate-wise evidence aggregation.
+The next mechanism therefore assigns a radiometric-transport residual to every
+local disparity candidate before SAV's temporal update, while preserving the
+pretrained SAV output exactly at initialization.
