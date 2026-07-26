@@ -507,3 +507,49 @@ training. The transferable lesson is candidate-wise evidence aggregation.
 The next mechanism therefore assigns a radiometric-transport residual to every
 local disparity candidate before SAV's temporal update, while preserving the
 pretrained SAV output exactly at initialization.
+
+The candidate-conditioned implementation was then evaluated with matched
+500-step runs at two random data-order seeds:
+
+| seed | ordinary FT EPE | candidate EPE | relative change |
+|---:|---:|---:|---:|
+| 0 | 4.184 px | 4.164 px | +0.47% |
+| 1 | 3.523 px | 3.526 px | -0.06% |
+
+The mean paired effect is approximately +0.2%, so candidate-conditioned
+transport is also rejected as the core mechanism. Adding radiance augmentation
+at seed 0 improves bad-2 from 48.00% to 46.58%, but worsens EPE from 4.184 to
+4.193 px and DTCE from 0.815 to 0.817 mm. No datasets 8–9 test was opened for
+these validation-negative variants.
+
+## Distribution-aligned SceneFlow direction
+
+The next intervention moves upstream from small SCARED adaptation to the video
+training distribution. A local audit found that Middlebury 2014 is a
+particularly accurate geometric proxy for SCARED, even though it contains
+static stereo pairs. Median per-frame disparity quantiles are:
+
+| dataset | median disparity | p90 | p99 | median d/W | p90 d/W | p99 d/W |
+|---|---:|---:|---:|---:|---:|---:|
+| SCARED train | 70.24 px | 92.73 | 108.18 | 0.0549 | 0.0724 | 0.0845 |
+| Middlebury 2014 | 68.00 px | 96.24 | 114.81 | 0.0501 | 0.0711 | 0.0843 |
+| FlyingThings3D sample | 35.24 px | 71.24 | 98.71 | 0.0367 | 0.0742 | 0.1028 |
+| Monkaa sample | 14.74 px | 57.51 | 71.14 | 0.0154 | 0.0599 | 0.0741 |
+| Driving sample | 64.28 px | 215.61 | 264.51 | 0.0670 | 0.2246 | 0.2755 |
+
+Middlebury and SCARED nearly coincide across the normalized median and upper
+tail. SceneFlow's components instead mix far-biased Monkaa, lower-median
+FlyingThings, and an excessively heavy-tailed Driving distribution. At GT
+correspondences, median/p90 absolute log-luminance discrepancy is
+0.009/0.062 for the sampled FlyingThings sequence and 0.034/0.184 for
+Middlebury, compared with 0.118/0.458 on SCARED. Middlebury is therefore also
+closer photometrically, although it does not fully reproduce endoscopic
+radiometry.
+
+This motivates a division of roles rather than converting Middlebury into fake
+video: Middlebury defines the target spatial disparity distribution; SCARED
+train defines the target cross-view radiometric discrepancy; SceneFlow retains
+continuous-frame supervision and exact dense disparity. The first experiment
+will reweight and rescale SceneFlow clips toward the Middlebury/SCARED disparity
+band while preserving their temporal order, followed by a separately controlled
+temporally smooth asymmetric radiometric transform.
