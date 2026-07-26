@@ -230,3 +230,112 @@ disparity-binned head-to-head.
 
 Not yet done: SERV-CT loader, RAFT checkpoint, novelty check of A against
 PPMStereo/TiS-TSL, pilot implementation.
+
+---
+
+# Gate 2 — Direct-method-first pivot
+
+Date: 2026-07-26.
+
+The Gate-1 recommendation is no longer the active method proposal. Four attempted
+physics/temporal pilots did not survive their own controls:
+`probe_transport_set.py`, `pilot_ltmv_ranking.py`,
+`probe_temporal_transport_consensus.py`, and
+`pilot_dichromatic_plane_memory.py`. They remain as negative evidence, not paper
+components.
+
+The active workflow is now:
+
+1. run strong natural-image methods from their official code without changing the
+   model;
+2. identify an endoscopic failure that repeats across models, sequences, and
+   datasets;
+3. rule out calibration and evaluation artefacts;
+4. only then construct the smallest endoscopy-specific model and training change
+   that addresses that failure.
+
+This is also the intended paper narrative: **method used → measured problem
+encountered → endoscopy-specific modelling/training → improved result**.
+
+## Benchmark roles and fairness
+
+- StereoAnyVideo is the video-stereo baseline and must be judged on spatial and
+  temporal metrics.
+- DEFOM-Stereo, MonSter, and BridgeDepth are framewise spatial controls and
+  component sources. They are not ranked as inferior video models for lacking a
+  temporal objective.
+- Video-Depth-Anything and FlashDepth are monocular-video prior controls. Their
+  oracle affine fits diagnose shape and gauge stability only; they are not
+  deployable metric predictions.
+- Main evidence is SCARED plus DRENDS. SERV-CT's 16 static frames are relegated to
+  an independent-GT sanity check, not a headline benchmark.
+
+## Current direct-code results
+
+On the eight trustworthy SCARED test keyframes (datasets 8–9, offsets 0–19),
+one affine inverse-depth gauge per clip gives:
+
+| monocular video prior | MAE | AbsRel | DTCE |
+|---|---:|---:|---:|
+| VDA-S | 4.853 mm | 0.0740 | 0.806 mm |
+| FlashDepth-L | 5.447 mm | 0.0902 | 1.509 mm |
+
+FlashDepth-L is newer and larger but is not a better replacement here. VDA-S is
+better on all three macro metrics, especially temporal consistency.
+
+On DRENDS phantom colon (50 frames for each external/medium/high illumination
+condition), raw metric predictions are:
+
+| method | macro MAE | macro AbsRel | macro DTCE |
+|---|---:|---:|---:|
+| StereoAnyVideo | 21.038 mm | 0.1450 | 10.189 mm |
+| DEFOM-Stereo (Middlebury) | 21.673 mm | 0.1501 | 10.858 mm |
+| MonSter (Mix-all) | 21.627 mm | 0.1501 | 10.934 mm |
+
+These numbers must not yet be interpreted as an algorithm ranking. Across the
+first ten external-light frames, the three independently executed predictions
+have pairwise disparity correlations of 0.969–0.982 and differ by only
+1.5–2.4 px, while each predicts about 1.13–1.14 times the disparity obtained from
+the provided depth and calibration. Warping the right image with the predictions
+also gives a slightly lower image-gradient residual than warping with the
+depth-derived disparity; scanning the latter's scale minimizes the residual near
+1.125. Therefore the shared raw error contains a DRENDS depth/image calibration
+component and cannot be used as a model-failure story.
+
+The official DRENDS evaluation code reports both raw predictions and a single
+depth-space affine alignment per sequence, including for metric models. With that
+alignment reproduced, the macro results become:
+
+| method | aligned MAE | aligned AbsRel | aligned DTCE |
+|---|---:|---:|---:|
+| StereoAnyVideo | 10.918 mm | 0.0751 | 7.559 mm |
+| DEFOM-Stereo (Middlebury) | 10.777 mm | 0.0740 | 7.819 mm |
+| MonSter (Mix-all) | 10.764 mm | 0.0740 | 7.782 mm |
+
+The residual spatial accuracy is effectively tied, but the video model has a
+small temporal advantage. BridgeDepth is still running and must be added before
+this gate closes.
+
+## DARES reference and what it does (and does not) justify
+
+DARES directly measured a useful adaptation pattern on SCARED: zero-shot Depth
+Anything V2 scored 0.091 AbsRel, full fine-tuning scored 0.076, and Vector-LoRA
+plus multi-scale SSIM self-supervision scored 0.052. This supports parameter-
+efficient adaptation as an experiment, but not an automatic contribution.
+
+Before adding LoRA to the present model, we must measure where the endoscopic
+gradient/update demand lies and compare at equal trainable-parameter budgets.
+DARES does not address stereo metric scale, stereo-video consistency, or
+cross-dataset DRENDS generalization; those are the relevant open axes here.
+
+## Gate-2 exit condition
+
+No bespoke method is authorized by the evidence yet. Gate 2 closes only after:
+
+1. BridgeDepth completes on all three DRENDS illumination sequences;
+2. exact early-clip SCARED spatial/temporal results are obtained for the video
+   baseline without the current 20-frame trimming ambiguity;
+3. the common residual is localized by condition/region and shown not to be a
+   DRENDS registration artefact;
+4. the selected failure is present on both SCARED and DRENDS, or the
+   dataset-specific limitation is stated explicitly.
