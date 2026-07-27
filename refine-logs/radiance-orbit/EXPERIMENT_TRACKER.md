@@ -12,10 +12,10 @@
 | R014 | M1 | causal falsifier | shuffled surface transport | d1--5/d6--7 stats | statistic error/support | MUST | PASS | held error 0.343 |
 | R020 | M2 | matched baseline | rank-8 augmentation only | one SceneFlow clip | candidate misorder/EPE | MUST | PASS | worst EPE 0.191581 |
 | R021 | M2 | mechanism | rank-8 sampled SCR-DRO | one SceneFlow clip | candidate misorder/EPE | MUST | FAIL | 0.009% EPE gain; mechanism rejected |
-| R022 | M2b | environment intervention | full surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | RUNNING | seed 2, 500 steps |
-| R023 | M2b | transport falsifier | shuffled surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | RUNNING | seed 2, 500 steps |
-| R024 | M2b | symmetry ablation | shared-view surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | RUNNING | seed 2, 500 steps |
-| R025 | M2b | prior augmentation | image-plane field FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | RUNNING | seed 2, 500 steps |
+| R022 | M2b | environment intervention | full surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | FAIL | seed-2 positive; three-seed mean negative |
+| R023 | M2b | transport falsifier | shuffled surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | PASS | worse than correct transport at seed 2 |
+| R024 | M2b | symmetry ablation | shared-view surface orbit FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | FAIL | improves 2/3 seeds; fair soup loses all metrics |
+| R025 | M2b | prior augmentation | image-plane field FT | SCARED d1--7 | EPE/Bad2/DTCE | MUST | PASS | worse than correct transport at seed 2 |
 | R030 | M3 | adapter baseline s0 | adapter FT | d1--5/dev | EPE/Bad2/DTCE | MUST | BLOCKED | waits for M2 |
 | R031 | M3 | augmentation s0 | augmentation only | d1--5/dev | EPE/Bad2/DTCE | MUST | BLOCKED | |
 | R032 | M3 | method s0 | SCR-DRO | d1--5/dev | EPE/Bad2/DTCE | MUST | BLOCKED | |
