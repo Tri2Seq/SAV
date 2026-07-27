@@ -306,6 +306,14 @@ disparities, and calibration files. Their one-frame status is intrinsic, not a
 processing failure. They are excluded from video evaluation and will not be
 manufactured into video evidence by frame repetition.
 
+## 2026-07-28 — Surface strength gate
+
+Surface-gradient weights 0.0625, 0.125, 0.5, and 1.0 do not improve upon the
+selected 0.25 setting. Their held-development EPE values are respectively
+4.1428, 4.1616, 4.1502, and 4.2488, versus 4.1332 at 0.25. The non-monotonic
+response rejects further scalar tuning. The next gate changes surface
+coordinates and differential order rather than optimization hyperparameters.
+
 An isolated `scared_toolkit` re-extraction confirms this is source-data design,
 not preprocessing corruption. The raw k4 directories have no video or sequence
 GT archives, the toolkit explicitly handles the fifth keyframe as one frame,

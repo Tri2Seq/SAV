@@ -69,6 +69,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
     parser.add_argument("--photometric_hard_weight", type=float, default=0.0)
     parser.add_argument("--surface_gradient_weight", type=float, default=0.0)
+    parser.add_argument(
+        "--surface_gradient_mode",
+        choices=("disparity", "log_disparity", "inverse_disparity"),
+        default="disparity",
+    )
+    parser.add_argument(
+        "--surface_gradient_scales", type=int, nargs="+", default=[1]
+    )
+    parser.add_argument("--surface_curvature_weight", type=float, default=0.0)
     parser.add_argument("--task_direction_base", type=Path)
     parser.add_argument(
         "--task_direction_scope",
@@ -308,6 +317,9 @@ def batch_loss(
     disparity_tail_weight: float,
     photometric_hard_weight: float,
     surface_gradient_weight: float,
+    surface_gradient_mode: str,
+    surface_gradient_scales: list[int],
+    surface_curvature_weight: float,
     surface_radiance_strength: float | None,
     surface_radiance_mode: str,
     radiance_seed: int,
@@ -352,6 +364,7 @@ def batch_loss(
     disparity_tail_loss = final_prediction.new_zeros(())
     photometric_hard_loss = final_prediction.new_zeros(())
     surface_gradient_loss = final_prediction.new_zeros(())
+    surface_curvature_loss = final_prediction.new_zeros(())
     if teacher is not None:
         with torch.no_grad():
             teacher_prediction = teacher(
@@ -404,9 +417,18 @@ def batch_loss(
         loss = loss + photometric_hard_weight * photometric_hard_loss
     if surface_gradient_weight > 0:
         surface_gradient_loss = spatial_gradient_loss(
-            final_prediction, target_disparity, mask
+            final_prediction,
+            target_disparity,
+            mask,
+            mode=surface_gradient_mode,
+            scales=surface_gradient_scales,
         )
         loss = loss + surface_gradient_weight * surface_gradient_loss
+    if surface_curvature_weight > 0:
+        surface_curvature_loss = spatial_curvature_loss(
+            final_prediction, target_disparity, mask
+        )
+        loss = loss + surface_curvature_weight * surface_curvature_loss
     stats = {
         "prediction_median": float(final_prediction[mask].median()),
         "target_median": float(target_disparity[mask].median()),
@@ -416,6 +438,7 @@ def batch_loss(
         "disparity_tail_loss": float(disparity_tail_loss.detach()),
         "photometric_hard_loss": float(photometric_hard_loss.detach()),
         "surface_gradient_loss": float(surface_gradient_loss.detach()),
+        "surface_curvature_loss": float(surface_curvature_loss.detach()),
     }
     return loss, float(np.mean(final_epes)), stats
 
@@ -508,17 +531,75 @@ def spatial_gradient_loss(
     prediction: torch.Tensor,
     target: torch.Tensor,
     valid: torch.Tensor,
+    mode: str = "disparity",
+    scales: list[int] | tuple[int, ...] = (1,),
+) -> torch.Tensor:
+    if mode == "log_disparity":
+        prediction = prediction.clamp_min(1e-3).log()
+        target = target.clamp_min(1e-3).log()
+    elif mode == "inverse_disparity":
+        normalization = target[valid].median()
+        prediction = normalization / prediction.clamp_min(1e-3)
+        target = normalization / target.clamp_min(1e-3)
+    elif mode != "disparity":
+        raise ValueError(f"Unknown surface gradient mode: {mode}")
+    if not scales or any(scale < 1 for scale in scales):
+        raise ValueError("surface gradient scales must be positive")
+    losses = []
+    for scale in scales:
+        for dimension in (-1, -2):
+            size = valid.shape[dimension] - scale
+            if size <= 0:
+                raise ValueError(
+                    f"surface gradient scale {scale} exceeds spatial size"
+                )
+            current_prediction = torch.narrow(
+                prediction, dimension, scale, size
+            )
+            previous_prediction = torch.narrow(
+                prediction, dimension, 0, size
+            )
+            current_target = torch.narrow(target, dimension, scale, size)
+            previous_target = torch.narrow(target, dimension, 0, size)
+            current_valid = torch.narrow(valid, dimension, scale, size)
+            previous_valid = torch.narrow(valid, dimension, 0, size)
+            gradient_valid = current_valid & previous_valid
+            prediction_gradient = (
+                current_prediction - previous_prediction
+            ) / scale
+            target_gradient = (current_target - previous_target) / scale
+            losses.append(
+                (prediction_gradient - target_gradient)
+                .abs()[gradient_valid]
+                .mean()
+            )
+    return torch.stack(losses).mean()
+
+
+def spatial_curvature_loss(
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    valid: torch.Tensor,
 ) -> torch.Tensor:
     losses = []
     for dimension in (-1, -2):
-        prediction_gradient = torch.diff(prediction, dim=dimension)
-        target_gradient = torch.diff(target, dim=dimension)
-        current = torch.narrow(valid, dimension, 1, valid.shape[dimension] - 1)
-        previous = torch.narrow(valid, dimension, 0, valid.shape[dimension] - 1)
-        gradient_valid = current & previous
-        losses.append(
-            (prediction_gradient - target_gradient).abs()[gradient_valid].mean()
+        size = valid.shape[dimension] - 2
+        previous_prediction = torch.narrow(prediction, dimension, 0, size)
+        current_prediction = torch.narrow(prediction, dimension, 1, size)
+        next_prediction = torch.narrow(prediction, dimension, 2, size)
+        previous_target = torch.narrow(target, dimension, 0, size)
+        current_target = torch.narrow(target, dimension, 1, size)
+        next_target = torch.narrow(target, dimension, 2, size)
+        curvature_error = (
+            next_prediction - 2 * current_prediction + previous_prediction
+            - (next_target - 2 * current_target + previous_target)
+        ).abs()
+        curvature_valid = (
+            torch.narrow(valid, dimension, 0, size)
+            & torch.narrow(valid, dimension, 1, size)
+            & torch.narrow(valid, dimension, 2, size)
         )
+        losses.append(curvature_error[curvature_valid].mean())
     return torch.stack(losses).mean()
 
 
@@ -698,6 +779,9 @@ def main() -> None:
                 args.disparity_tail_weight,
                 args.photometric_hard_weight,
                 args.surface_gradient_weight,
+                args.surface_gradient_mode,
+                args.surface_gradient_scales,
+                args.surface_curvature_weight,
                 surface_strength,
                 args.surface_radiance_mode,
                 args.seed * 100000 + step,

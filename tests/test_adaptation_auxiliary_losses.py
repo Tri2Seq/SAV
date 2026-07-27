@@ -3,6 +3,7 @@ import torch
 from stereoanyvideo.train_scared_adaptation import (
     centered_weighted_loss,
     normalized_masked_weights,
+    spatial_curvature_loss,
     spatial_gradient_loss,
     stereo_discrepancy_at_target,
     temporal_increment_loss,
@@ -57,3 +58,23 @@ def test_spatial_gradient_loss_ignores_disparity_offset():
     prediction = target + 7.0
     valid = torch.ones_like(target, dtype=torch.bool)
     assert spatial_gradient_loss(prediction, target, valid) == 0
+
+
+def test_multiscale_log_gradient_ignores_disparity_scale():
+    target = torch.arange(1.0, 13.0).view(1, 1, 3, 4)
+    prediction = target * 3.0
+    valid = torch.ones_like(target, dtype=torch.bool)
+    assert spatial_gradient_loss(
+        prediction,
+        target,
+        valid,
+        mode="log_disparity",
+        scales=(1, 2),
+    ) < 1e-6
+
+
+def test_curvature_ignores_affine_disparity_plane():
+    target = torch.arange(12.0).view(1, 1, 3, 4)
+    prediction = target * 2.0 + 7.0
+    valid = torch.ones_like(target, dtype=torch.bool)
+    assert spatial_curvature_loss(prediction, target, valid) == 0
