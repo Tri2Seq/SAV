@@ -170,3 +170,57 @@ dominates it on the initial two seeds. The gate is rejected without test or
 untouched evaluation. This falsifies the sufficiency of global clip/time
 observables for cutoff selection; it does not falsify spatially local or
 motion-aligned reliability.
+
+## 2026-07-27 — Extreme-gap adaptation controls
+
+Five-seed prediction averaging does not beat the best short-adaptation seed on
+held validation. Averaging the two strongest checkpoints in weight space gives
+a small single-model gain: EPE 3.475 px and depth MAE 2.229 mm, versus
+3.523/2.274 for the best constituent. This checkpoint soup was used only as a
+stable initialization for a predeclared four-seed continuation.
+
+Continuing that initialization for 2,000 steps at `1e-5` produces a large and
+reproducible in-distribution gain. All four seeds reach EPE below 2.84 px on
+held d3k3/d4k3/d5k1. Their aggregate checkpoint trajectory is:
+
+| continuation | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| 500 steps | 3.080 | 41.38% | 2.016 | 0.03496 | 0.8029 |
+| 1,000 steps | 2.929 | 39.89% | 1.917 | 0.03297 | 0.7994 |
+| 2,000 steps | **2.800** | **37.44%** | **1.846** | **0.03178** | **0.7950** |
+
+The four-seed 2,000-step weight soup is a single model with
+2.764 px EPE, 1.826 mm MAE, and 0.7944 mm DTCE. However, on the previously
+used d8/d9 k0--3 diagnostic set, its Gaussian-5 output scores 1.556 px EPE.
+This remains positive over released SAV but is weaker than short-adaptation
+LFRP. Long continuation is therefore retained as a strong supervised
+upper baseline, not as the cross-distribution solution.
+
+An all-checkpoint trajectory SWA improves the long model's diagnostic EPE only
+to 1.550 px. In contrast, the parameter mean of all five short-adaptation
+seeds, followed by Gaussian-5 LFRP, reaches 1.538 px EPE, 19.56% bad-2,
+1.475 mm MAE, 0.02237 AbsRel, and 0.7717 mm DTCE. It nearly matches the
+five-model output ensemble (1.534 px) while using one adapted checkpoint.
+Relative to released SAV, all five metrics improve.
+
+On the three already used DRENDS Colon illumination sequences, the same
+five-seed weight soup with hard-DC PTC reaches 10.577 mm common-gauge MAE,
+0.07181 AbsRel, and 7.462 mm DTCE, versus 10.918/0.07509/7.559 for released
+SAV. This supports cross-seed task-vector consensus plus a sequence-scale
+temporal projection. It does not remove the current double-inference,
+non-causal, or untouched-dataset limitations.
+
+## 2026-07-27 — Local static-expert headroom
+
+DEFOM is worse than the adapted SAV model as a whole on held validation, but
+is locally more accurate on 24.1% and 27.2% of valid d4/d5 pixels. A
+clip-constant per-pixel oracle field would reduce EPE from 4.67/4.80 px to
+3.97/3.79 px for the initial soup, and still offers 3.10/3.11 px versus
+3.52/4.12 for the stronger 1,000-step model. The local-expert direction
+therefore retains 12--24% headroom after long adaptation.
+
+A small gate trained on d1--7 using disparity disagreement and stereo
+photometric features does not realize this headroom. Its best four-seed result
+is 3.510 px EPE, weaker than the 3.475 px primary soup. The learned gate is
+rejected; the oracle result motivates motion-aligned local reliability rather
+than a larger version of the same photometric gate.

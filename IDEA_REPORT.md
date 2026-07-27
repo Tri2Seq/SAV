@@ -908,3 +908,76 @@ for seed 1. The gate is therefore killed before datasets 8--9 or untouched
 evaluation. Global clip/time observables are insufficient; any next adaptive
 model must test spatially local reliability or motion-aligned residuals rather
 than add gate capacity.
+
+### Extreme-gap continuation and cross-seed consensus
+
+A five-seed prediction ensemble was first tested as an upper-bound control.
+On held validation it reaches 3.726 px EPE and does not beat the best
+constituent. Weight averaging the two strongest seeds is more useful: the
+single-model checkpoint soup reaches 3.475 px EPE, 2.229 mm depth MAE, and
+0.8029 mm DTCE. This is a small gain, so it is used as a variance-reduced
+initialization rather than presented as the method.
+
+Four independent 2,000-step continuations were then run from that soup with a
+fixed `1e-5` OneCycle schedule. Checkpoints were inspected only at the
+predeclared 250, 500, 1,000, and 2,000 steps. At 2,000 steps, all four seeds
+improve all aggregate held-validation metrics:
+
+| seed | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---:|---:|---:|---:|---:|---:|
+| 0 | **2.764** | 36.50% | **1.833** | **0.03154** | 0.7958 |
+| 1 | 2.815 | **36.39%** | 1.862 | 0.03225 | **0.7932** |
+| 2 | 2.783 | 37.19% | 1.848 | 0.03175 | 0.7966 |
+| 3 | 2.838 | 39.67% | 1.839 | 0.03157 | 0.7943 |
+
+Their single-model weight soup scores 2.764 px EPE, 37.23% bad-2,
+1.826 mm MAE, 0.03138 AbsRel, and 0.7944 mm DTCE. Relative to released SAV
+on the same held validation, EPE drops by 65.9% and depth MAE by 70.6%.
+This establishes a substantially stronger supervised adaptation baseline.
+
+The large in-distribution gain does not transfer proportionally. On the
+previously used d8/d9 k0--3 diagnostic clips, the locked 2,000-step soup plus
+Gaussian-5 reaches 1.5560 px EPE, 20.05% bad-2, 1.4791 mm MAE,
+0.02248 AbsRel, and 0.7703 mm DTCE. Every metric improves over released SAV,
+but EPE is weaker than the earlier short-adaptation LFRP. Averaging all 32
+saved continuation checkpoints gives 1.5500 px EPE after LFRP, so simple
+trajectory SWA only partly removes the distribution specialization.
+
+The more transferable consensus is the weight mean of the five original
+500-step adaptation seeds. Gaussian-5 applied to that single checkpoint gives:
+
+| model | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| released SAV | 1.6164 | 20.87% | 1.5363 | 0.02345 | 0.7737 |
+| five-model output ensemble + LFRP | **1.5340** | **19.47%** | **1.4702** | **0.02230** | **0.7710** |
+| five-seed weight soup + LFRP | 1.5383 | 19.56% | 1.4750 | 0.02237 | 0.7717 |
+
+Weight averaging loses only 0.0043 px relative to five-model inference. On
+the three previously used DRENDS Colon illumination sequences, hard-DC PTC
+from the same soup gives common-gauge MAE/AbsRel/DTCE of
+10.577/0.07181/7.462, versus 10.918/0.07509/7.559 for released SAV. The
+current strongest deployable diagnostic candidate is therefore cross-seed
+task-vector consensus plus a sequence-scale low-frequency projection.
+
+This is a stronger positive result, but it is not yet the final algorithm:
+base and adapted inference are both required, the projection is non-causal,
+and d8/d9 k0--3 participated in diagnosis. The sealed d8k4/d9k4 clips and
+DRENDS Seq03--14 remain unopened.
+
+### Local expert headroom and failed first gate
+
+DEFOM remains complementary after adaptation despite being weaker in aggregate.
+It is more accurate than the adapted primary on 24.1%/27.2% of valid d4/d5
+pixels. A time-shared spatial oracle would reduce EPE from 4.67/4.80 to
+3.97/3.79 px for the initial soup. With the stronger 1,000-step primary, the
+corresponding oracle is 3.10/3.11 px versus 3.52/4.12 px. Thus long
+fine-tuning does not eliminate the local routing opportunity.
+
+A three-layer spatial gate was trained only on d1--7 using disparity
+disagreement, temporal variance, and stereo gradient residual features. Across
+four gate seeds, the best held-validation EPE is 3.510 px, which is worse than
+the 3.475 px primary soup. Its mean DEFOM weight is only 5--13%. The first
+gate is rejected: global or clip-pooled photometric evidence is not sufficient
+to localize the oracle regions. The next algorithmic experiment must use
+motion-aligned local tracks and temporally accumulated reliability rather than
+increase gate capacity.
