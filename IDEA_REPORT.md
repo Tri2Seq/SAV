@@ -719,8 +719,10 @@ spatial metrics but slightly degrades temporal consistency. The locked
 
 Both PTC seeds beat released SAV on all five metrics. Relative EPE improves by
 3.2--3.7%, bad-2 by 4.0--4.9%, and depth MAE by 2.8--3.1%, while DTCE is
-slightly better rather than worse. This separates the spatial benefit of
-adaptation from its test-time temporal drift.
+slightly better rather than worse. The projection therefore retains part of
+the observed spatial benefit while avoiding the test-time DTCE degradation of
+direct adaptation. This result alone does not establish that the discarded AC
+component is erroneous temporal drift.
 
 The same fixed operation transfers to all three DRENDS illumination sequences:
 
@@ -733,3 +735,10 @@ The same fixed operation transfers to all three DRENDS illumination sequences:
 Both seeds improve all three official aligned metrics and raw DTCE. Raw spatial
 metrics remain confounded by the independently established DRENDS image/depth
 calibration offset and are shown explicitly.
+
+An independent result-to-claim review rates this evidence `partial`: the
+cross-seed numerical result and exact trajectory preservation are supported,
+whereas statistical significance, a task-wide interpretation of the per-clip
+DC field, and superiority to simpler aggregation controls remain to be tested.
+The frozen working claim and required follow-up evidence are recorded in
+`findings.md`.
