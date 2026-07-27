@@ -23,6 +23,9 @@ on six of eight keyframes. The EPE margin is only 0.16%; this confirms direction
 but not a large algorithmic gap.
 
 d8k4 and d9k4 each contain only one frame. SAV's video sliding-window inference
-returns no prediction for a one-frame input. They cannot serve as untouched
-video clips; repeating a frame would be an artificial static protocol and is
-not reported as video evidence.
+returns no prediction for a one-frame input. A clean re-extraction with
+`scared_toolkit` at scale factor 128 produced left/right rectified images,
+disparity PNGs, and calibration JSONs that are byte-identical to the existing
+processed files for both keyframes. The one-frame status is intrinsic to the
+source release, not a processing failure. These keyframes are excluded from
+video evaluation; repeating a frame would be an artificial static protocol.

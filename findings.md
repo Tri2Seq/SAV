@@ -300,8 +300,11 @@ diagnostic: EPE 1.54059 to 1.53806, bad-2 19.5962% to 19.5652%, depth MAE
 keyframes improve EPE. The 0.16% EPE margin is not a large gap.
 
 d8k4 and d9k4 each contain only one frame, so SAV's video sliding-window
-inference returns no predictions. They are not valid untouched video clips and
-will not be manufactured into video evidence by frame repetition.
+inference returns no predictions. Re-extracting both from the raw release with
+`scared_toolkit` (subpixel scale 128) produces byte-identical rectified images,
+disparities, and calibration files. Their one-frame status is intrinsic, not a
+processing failure. They are excluded from video evaluation and will not be
+manufactured into video evidence by frame repetition.
 
 An isolated `scared_toolkit` re-extraction confirms this is source-data design,
 not preprocessing corruption. The raw k4 directories have no video or sequence
