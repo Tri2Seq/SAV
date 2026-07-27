@@ -981,3 +981,236 @@ gate is rejected: global or clip-pooled photometric evidence is not sufficient
 to localize the oracle regions. The next algorithmic experiment must use
 motion-aligned local tracks and temporally accumulated reliability rather than
 increase gate capacity.
+
+---
+
+# Gate 4 — A system-level adaptation hypothesis
+
+Date: 2026-07-27. Branch: `research/system-spectral-adaptation`.
+
+## Target and non-negotiable evaluation rule
+
+The target is a single deployable SAV-derived model for accurate endoscopic
+stereo video depth, not an output smoother, diagnostic study, or test-time
+two-model ensemble. EndoDAV's official SCARED split is retained: datasets 1--7
+for supervision and internal development, datasets 8--9 for locked evaluation.
+The already inspected d8/d9 keyframes remain diagnostic only; d8k4/d9k4 stay
+sealed until an algorithm and operating point have been frozen.
+
+## Current literature boundary
+
+The July 2026 search covered SAV, DEFOM-Stereo, FoundationStereo,
+SMoEStereo, EndoDAV/Endo3DAC/EndoStreamDepth, temporally consistent stereo,
+Stereo Matching in Time, robust synthetic-to-real transfer, consistency-aware
+self-training, monocular-to-surgical temporal transfer, and temporal-frequency
+video restoration. It rules out the following as standalone contributions:
+
+- adding a generic temporal memory, recurrence, Mamba, or temporal loss;
+- LoRA, adaptive-rank LoRA, MoE-LoRA, or a foundation-depth side branch alone;
+- ordinary teacher-student adaptation or generic radiometric augmentation;
+- disparity-output low-pass filtering or a learned version of the same;
+- calling view-dependent brightness a monocular depth cue.
+
+Frequency-aware knowledge distillation also exists in image recognition,
+spatiotemporal forecasting, and video generation/compression. Consequently,
+neither a DCT nor frequency-weighted teacher loss is claimed as novel by
+itself. The only defensible new object would be a task-correction subspace
+identified for stereo-video adaptation and causally tied to the endoscopic
+candidate observation model.
+
+The unresolved intersection is narrower: endoscopic tip illumination violates
+the observation model used for stereo candidate ranking, while unconstrained
+supervised adaptation can overwrite the temporal prior that makes SAV strong.
+Existing work addresses either robust stereo evidence or temporal/domain
+adaptation, but the search did not find a method that identifies a
+view-dependent radiance nuisance at the candidate level and restricts the
+resulting task correction to the transferable trajectory subspace.
+
+## Divergent mechanisms considered
+
+| ID | Mechanism | Fast falsification | Main collision/risk |
+|---|---|---|---|
+| G4-I1 | Candidate-level dichromatic radiance likelihood | GT-candidate rank under natural L/R discrepancy | specular-robust stereo |
+| G4-I2 | Saturation/Poisson-Gaussian censored likelihood | candidate rank in clipped/dark strata | noise-aware stereo |
+| G4-I3 | Candidate-level soft z-buffer visibility competition | occlusion-boundary Bad2 | classical occlusion reasoning |
+| G4-I4 | Online residual epipolar calibration | stable non-zero vertical correction | mature self-calibration |
+| G4-I5 | Stereo rolling-shutter/time-offset correction | repeatable non-zero phase | may not exist in SCARED |
+| G4-I6 | Causal radiometric gauge state from reliable matches | correct-candidate margin vs local gain | photometric calibration |
+| G4-I7 | Reflection counterfactual training compiler | reproduce natural residual statistics and improve transfer | domain randomization |
+| G4-I8 | Kinematic-label covariance supervision | early reliable-frame transfer | heteroscedastic regression |
+| G4-I9 | Left/right PSF equalization | blur-asymmetry conditional gain | blur-robust stereo |
+| G4-I10 | Local EPI-slope evidence | spatial gain beyond SAV aggregation | multiview/video stereo |
+| G4-I11 | Frequency-selective teacher anchoring | beat matched FT spatially without DTCE loss | distillation/temporal regularization |
+
+The first three pilots are:
+
+1. frequency-selective teacher anchoring, because it directly compiles the
+   already replicated low-frequency adaptation phenomenon into one-model
+   training and can be tested against existing matched checkpoints;
+2. candidate-level dichromatic likelihood, because it acts on correspondence
+   rather than treating brightness as depth;
+3. reflection counterfactual training, but only after its nuisance family is
+   fitted to measured stereo residuals and shown to preserve geometry.
+
+Visibility and label covariance remain independent backup chapters. Generic
+temporal aggregation, Quad-PATH, output filtering, and local expert routing are
+not reopened without new evidence.
+
+## Unifying hypothesis and required causal chain
+
+The proposed system is provisionally called **reflection-aware
+trajectory-constrained adaptation**. Its single hypothesis is:
+
+> View-dependent tip-light radiance is a nuisance to stereo correspondence.
+> A candidate-level nuisance likelihood should prevent it from producing
+> erroneous adaptation gradients, while frequency-selective anchoring should
+> allow persistent endoscopic task correction without overwriting SAV's
+> pretrained video trajectory.
+
+This is a system only if the following chain is measured:
+
+```
+natural/controlled reflection discrepancy
+    -> incorrect candidate-gradient or output-correction spectrum
+    -> dichromatic likelihood removes the discrepancy-specific component
+    -> trajectory anchoring preserves the remaining transferable correction
+```
+
+Without the interaction, DichroCost and trajectory anchoring must be reported
+as separate results rather than packaged as one method.
+
+## Pilot P1: frequency-selective teacher anchoring
+
+A frozen released SAV teacher is used during training only. For the final
+student disparity trajectory \(D_\theta\), teacher trajectory \(D_0\), and the
+orthogonal projector \(P_K\) onto the lowest \(K\) temporal DCT modes, the
+additional training objective is
+
+\[
+  \mathcal L_{\mathrm{traj}}
+  = \left\|(I-P_K)(D_\theta-D_0)\right\|_1.
+\]
+
+This does not smooth the student's output. It constrains only the *change from
+the pretrained video model*, allowing low-frequency task correction while
+retaining the teacher's high-frequency trajectory. The teacher is absent at
+inference. The first matched controls are:
+
+- ordinary FT, using existing seed-matched 100-step checkpoints;
+- full teacher distillation
+  \(\|D_\theta-D_0\|_1\), which suppresses low- and high-frequency adaptation;
+- the same trajectory projection under a right-view radiometric intervention.
+
+P1 is only a positive mechanism lead if, on held d1--7 keyframes, it improves
+EPE by at least 3% relative to matched ordinary FT, improves Bad2, and does not
+materially degrade the easy clip. A positive result is still an adaptation
+strategy, not the final contribution.
+
+## Pilot P2: candidate-level physical evidence
+
+P2 must change the ordering of disparity hypotheses. For each candidate, the
+residual is decomposed into a shared diffuse chromatic component and a
+view-dependent sparse/specular component. The initial pilot is deliberately
+non-learned and runs on frozen SAV features/candidates. It passes only if,
+relative to local gain and normalized-correlation controls, it improves GT
+candidate top-1 by at least five percentage points or average candidate rank
+by at least 10% in the predeclared high-discrepancy valid stratum, while easy
+pixels degrade by less than 0.5%.
+
+This is not the previously rejected `CandidateRadiometricTransport`: that
+zero-initialized learned residual used raw/invariant correlation and descriptor
+discrepancy but encoded no explicit image-formation likelihood, and changed
+500-step validation EPE by only +0.47%/-0.06% across two seeds. Reusing that
+module, increasing its width, or renaming it DichroCost is explicitly
+disallowed. P2 survives only if a fixed physical likelihood first passes the
+candidate-ranking gate without end-to-end training.
+
+## Pilot P3: geometry-preserving reflection intervention
+
+P3 learns or fits a nuisance family from correct SCARED correspondences:
+low-frequency illuminant/color response, sparse view-dependent highlight, and
+sensor clipping. It must reproduce the natural L/R residual distribution while
+leaving disparity unchanged. Smooth log-gain, generic color jitter, and
+shuffled/nonphysical fields are mandatory controls. P3 proceeds to training
+only after this data-level validation.
+
+## Reviewer-facing decision matrix
+
+The decisive experiment is a fixed \(2\times2\) design:
+
+| candidate physical likelihood | trajectory anchoring | interpretation |
+|---|---|---|
+| no | no | matched ordinary adaptation |
+| yes | no | physical evidence alone |
+| no | yes | trajectory anchoring alone |
+| yes | yes | proposed system |
+
+The joint model must beat the stronger single component by at least 1% EPE,
+show the same direction in Bad2, and exhibit a larger gain under physical
+reflection intervention but not under shuffled intervention. It must then beat
+the deployable weight-soup+LFRP fallback on the spatial--temporal Pareto front;
+otherwise the system does not replace the fallback.
+
+## Strict interpretation policy
+
+- A positive P1 is not called causal, streaming, or a new temporal architecture.
+  SAV consumes a clip, and a DCT training projector does not change that fact.
+- A positive P2 without joint interaction is a candidate-cost contribution,
+  not evidence for trajectory theory.
+- A result selected on repeatedly inspected d3k3/d4k3/d5k1 is development
+  evidence. Final claims require a separately locked d1--7 confirmation cohort
+  before d8k4/d9k4 and unused DRENDS sequences are opened.
+- No degree, publication, or positive result is guaranteed. Advancement is
+  conditional on the quantitative gates above.
+
+## Gate 4 pilot outcomes
+
+### P1 outcome: trajectory anchoring is not a stable mechanism
+
+The matched 500-step pilots used the same released SAV initialization,
+SCARED d1--7 training data, crop and schedule. Evaluation was restricted to
+the predeclared development clips d3k3, d4k3, and d5k1.
+
+| training | seed | EPE | Bad2 (%) | DTCE |
+|---|---:|---:|---:|---:|
+| ordinary FT | 0 | 4.1843 | 47.999 | 0.8151 |
+| trajectory anchoring | 0 | 4.1128 | 47.447 | 0.8109 |
+| ordinary FT | 1 | 3.5234 | 44.706 | 0.8031 |
+| trajectory anchoring | 1 | 3.5482 | 46.048 | 0.8010 |
+| full teacher distillation | 0 | 4.7065 | 53.115 | 0.8118 |
+| trajectory anchoring + radiometry | 0 | 4.1876 | 46.639 | 0.8136 |
+
+Seed 0 improves EPE by only 1.7%, below the predeclared 3% gate. Seed 1
+reverses the EPE and Bad2 result, although DTCE improves slightly. Intermediate
+checkpoints do not contain a common positive operating point across seeds.
+Full teacher distillation is substantially worse, confirming that preserving
+the complete pretrained output is too restrictive, but this control does not
+rescue the selectivity claim. P1 is therefore rejected as a final mechanism;
+its implementation remains as a reproducible negative control.
+
+### P2 outcome: the fixed dichromatic likelihood fails candidate ranking
+
+The non-learned probe sampled 300,000 valid GT-centred candidate sets from the
+same three held development clips. It compared seven offsets and evaluated the
+predeclared high L/R-discrepancy stratum. Pairwise candidate accuracy was:
+
+| cost | high-discrepancy pairwise accuracy | high-discrepancy top-1 |
+|---|---:|---:|
+| raw RGB | 0.5198 | 0.0604 |
+| ZNCC | 0.5196 | 0.0884 |
+| local gain | 0.5105 | 0.0691 |
+| local affine | 0.5070 | 0.0655 |
+| dichromatic projection | 0.5058 | 0.0571 |
+
+The dichromatic cost does not merely miss the five-point improvement gate; it
+is worse than both raw RGB and ZNCC. It is rejected before end-to-end
+integration. This also blocks the proposed P1--P2 system because its required
+candidate-level causal link is absent.
+
+### Gate 4 decision
+
+Gate 4 does not proceed to P3 or the 2x2 system experiment. Hyperparameter
+tuning cannot repair the missing cross-seed effect in P1 or the wrong
+candidate ordering in P2. The next branch instead tests whether a stronger
+multi-frame geometric foundation prior can replace SAV's VDA branch and
+transfer useful structure under one deployable video model.

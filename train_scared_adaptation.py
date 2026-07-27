@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import random
 import re
@@ -40,6 +41,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mixed_precision", action="store_true")
     parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
+    parser.add_argument("--trajectory_projection_weight", type=float, default=0.0)
+    parser.add_argument("--trajectory_low_modes", type=int, default=2)
+    parser.add_argument("--full_teacher_distill_weight", type=float, default=0.0)
     parser.add_argument(
         "--adaptation_mode",
         choices=("full_core", "vda_lora", "correlation_adapter"),
@@ -167,11 +171,16 @@ def trainable_parameters(
 
 def batch_loss(
     model: StereoAnyVideo,
+    teacher: StereoAnyVideo | None,
     batch: dict[str, torch.Tensor],
     train_iters: int,
     radiometric_aug_strength: float,
+    trajectory_projection_weight: float,
+    trajectory_low_modes: int,
+    full_teacher_distill_weight: float,
 ) -> tuple[torch.Tensor, float, dict[str, float]]:
-    images = batch["img"].cuda(non_blocking=True)
+    clean_images = batch["img"].cuda(non_blocking=True)
+    images = clean_images
     if radiometric_aug_strength > 0:
         images = apply_temporal_radiometric_field(
             images, radiometric_aug_strength
@@ -196,12 +205,59 @@ def batch_loss(
         final_epes.append(metrics["epe"])
     mask = valid[:, :, 0].bool()
     final_prediction = predictions[-1].permute(1, 0, 2, 3, 4)[:, :, 0]
+    projection_loss = final_prediction.new_zeros(())
+    distill_loss = final_prediction.new_zeros(())
+    if teacher is not None:
+        with torch.no_grad():
+            teacher_prediction = teacher(
+                clean_images[:, :, 0],
+                clean_images[:, :, 1],
+                iters=train_iters,
+                test_mode=True,
+            ).permute(1, 0, 2, 3, 4)[:, :, 0]
+        correction = final_prediction - teacher_prediction
+        if trajectory_projection_weight > 0:
+            high_frequency = correction - low_frequency_projection(
+                correction, trajectory_low_modes
+            )
+            projection_loss = high_frequency.abs().mean()
+            loss = loss + trajectory_projection_weight * projection_loss
+        if full_teacher_distill_weight > 0:
+            distill_loss = correction.abs().mean()
+            loss = loss + full_teacher_distill_weight * distill_loss
     target_disparity = target[:, :, 0, 0]
     stats = {
         "prediction_median": float(final_prediction[mask].median()),
         "target_median": float(target_disparity[mask].median()),
+        "trajectory_projection_loss": float(projection_loss.detach()),
+        "full_teacher_distill_loss": float(distill_loss.detach()),
     }
     return loss, float(np.mean(final_epes)), stats
+
+
+def low_frequency_projection(
+    trajectory: torch.Tensor, num_modes: int
+) -> torch.Tensor:
+    """Project a BxTxHxW trajectory onto its lowest orthonormal DCT modes."""
+    frames = trajectory.shape[1]
+    if not 1 <= num_modes <= frames:
+        raise ValueError(
+            f"trajectory_low_modes must be in [1, {frames}], got {num_modes}"
+        )
+    times = torch.arange(
+        frames, device=trajectory.device, dtype=trajectory.dtype
+    )
+    modes = torch.arange(
+        num_modes, device=trajectory.device, dtype=trajectory.dtype
+    )
+    basis = torch.cos(
+        torch.pi * (times[:, None] + 0.5) * modes[None] / frames
+    )
+    basis[:, 0] *= frames ** -0.5
+    if num_modes > 1:
+        basis[:, 1:] *= (2.0 / frames) ** 0.5
+    coefficients = torch.einsum("tk,bthw->bkhw", basis, trajectory)
+    return torch.einsum("tk,bkhw->bthw", basis, coefficients)
 
 
 def apply_temporal_radiometric_field(
@@ -258,6 +314,14 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
+    teacher = None
+    if (
+        args.trajectory_projection_weight > 0
+        or args.full_teacher_distill_weight > 0
+    ):
+        teacher = copy.deepcopy(model)
+        teacher.cuda().eval()
+        teacher.requires_grad_(False)
     if args.adaptation_mode == "correlation_adapter":
         model.enable_correlation_adapter(args.correlation_adapter_rank)
     if (
@@ -313,9 +377,13 @@ def main() -> None:
         with torch.amp.autocast("cuda", enabled=args.mixed_precision):
             loss, epe, stats = batch_loss(
                 model,
+                teacher,
                 batch,
                 args.train_iters,
                 args.radiometric_aug_strength,
+                args.trajectory_projection_weight,
+                args.trajectory_low_modes,
+                args.full_teacher_distill_weight,
             )
         scaler.scale(loss).backward()
         scaler.unscale_(optimizer)
