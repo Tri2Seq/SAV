@@ -23,6 +23,12 @@ CONTROLS = (
     "correct_zero",
     "identity_zero",
 )
+RELIABILITY_METHODS = (
+    "centered_zero",
+    "centered_ground_truth",
+    "reliability_shrinkage",
+    "shuffled_reliability",
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -182,6 +188,18 @@ def main() -> None:
                 )
             )
     drends = {name: np.stack(rows) for name, rows in drends.items()}
+    reliability = {
+        name: np.stack(
+            [
+                values(
+                    args.results_dir
+                    / f"reliability_{name}_held_{clip}.json"
+                )
+                for clip in CLIPS
+            ]
+        )
+        for name in RELIABILITY_METHODS
+    }
     output = {
         "protocol": {
             "seed": 0,
@@ -229,6 +247,25 @@ def main() -> None:
                 DEPTH_METRICS,
             )
             for reference in ("direct", "correct_gt", "released")
+        },
+        "reliability_shrinkage_gate": {
+            "means": {
+                name: dict(zip(METRICS, matrix.mean(axis=0).tolist()))
+                for name, matrix in reliability.items()
+            },
+            "proposed_vs": {
+                reference: comparison(
+                    reliability["reliability_shrinkage"],
+                    reliability[reference],
+                    args.draws,
+                    rng,
+                )
+                for reference in (
+                    "centered_zero",
+                    "centered_ground_truth",
+                    "shuffled_reliability",
+                )
+            },
         },
     }
     rendered = json.dumps(output, indent=2)

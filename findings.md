@@ -576,3 +576,44 @@ between forward and backward ground-truth increments and RAFT cycle
 confidence, shrinks unreliable increments toward zero, and compares against
 a pixel-permuted reliability map. Correct-flow zero-increment first requires
 five-seed confirmation and is not yet the main method.
+
+## 2026-07-28 — Five-seed zero-increment rejection
+
+The frozen correct-flow zero-increment survivor was evaluated over the same
+five matched seeds. It fails its preregistered stability gate. On dataset 8/9
+k0--3, EPE improves for 4/5 seed means but its hierarchical interval is
+[-0.00562, 0.00432] px. MAE improves for 4/5 seeds with interval
+[-0.00772, 0.00029] mm. DTCE improves for only 3/5 seeds with interval
+[-0.00152, 0.00092] mm. Static k4 remains excluded.
+
+Held EPE has a negative interval and held DTCE improves for all 5 seeds and
+15/15 seed-clip pairs, but held MAE, AbsRel, and bad-2 do not pass. The
+single-seed all-endpoint result is therefore a winner's-curse result rather
+than a stable main method. Zero-increment remains a necessary endpoint
+control. The more stable positive training result is still GT-increment DTCE
+on the final video protocol (5/5 seeds, 39/40 seed-clips, negative interval).
+
+The reliability-shrinkage experiment remains justified because fixed GT and
+fixed zero targets fail in complementary ways. Its gate is not improvement
+over direct adaptation alone: it must beat matched centered-GT,
+centered-zero, and pixel-shuffled reliability controls.
+
+## 2026-07-28 — Increment-reliability shrinkage: rejected
+
+A preregistered three-frame shrinkage target used forward/backward
+ground-truth increment agreement and RAFT cycle confidence. Four matched
+seed-0 500-step runs compared centered zero, centered GT, the proposed local
+reliability, and a pixel-permuted reliability map. Selection used only held
+d3k3/d4k3/d5k1.
+
+The proposed reliability target fails its causal gate. Its held EPE/MAE/DTCE
+are 4.28199 px, 2.79464 mm, and 0.814698 mm. Centered zero reaches
+4.08729/2.61267/0.810964, while shuffled reliability reaches
+4.17318/2.71118/0.812277. Relative to shuffled reliability, the proposed map
+worsens EPE by 0.10881 px, MAE by 0.08346 mm, and DTCE by 0.00242 mm.
+Relative to centered zero, it is worse on every aggregate endpoint.
+
+This rejects local forward/backward increment agreement as the required
+uncertainty mechanism. No temperature, threshold, or alternative reliability
+formula will be tuned on the final videos. Dataset 8/9 and DRENDS were not
+evaluated for this rejected candidate.
