@@ -59,6 +59,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--trajectory_low_modes", type=int, default=2)
     parser.add_argument("--full_teacher_distill_weight", type=float, default=0.0)
     parser.add_argument("--temporal_delta_weight", type=float, default=0.0)
+    parser.add_argument(
+        "--temporal_delta_mode",
+        choices=("disparity", "log_disparity"),
+        default="disparity",
+    )
+    parser.add_argument("--temporal_delta_trim_quantile", type=float, default=1.0)
+    parser.add_argument("--temporal_delta_tail_coupling", action="store_true")
     parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
     parser.add_argument("--photometric_hard_weight", type=float, default=0.0)
     parser.add_argument("--surface_gradient_weight", type=float, default=0.0)
@@ -295,6 +302,9 @@ def batch_loss(
     trajectory_low_modes: int,
     full_teacher_distill_weight: float,
     temporal_delta_weight: float,
+    temporal_delta_mode: str,
+    temporal_delta_trim_quantile: float,
+    temporal_delta_tail_coupling: bool,
     disparity_tail_weight: float,
     photometric_hard_weight: float,
     surface_gradient_weight: float,
@@ -362,8 +372,18 @@ def batch_loss(
             loss = loss + full_teacher_distill_weight * distill_loss
     target_disparity = target[:, :, 0, 0]
     if temporal_delta_weight > 0:
+        temporal_weights = None
+        if temporal_delta_tail_coupling:
+            temporal_weights = normalized_masked_weights(
+                target_disparity, mask
+            )
         temporal_delta_loss = temporal_increment_loss(
-            final_prediction, target_disparity, mask
+            final_prediction,
+            target_disparity,
+            mask,
+            mode=temporal_delta_mode,
+            trim_quantile=temporal_delta_trim_quantile,
+            weights=temporal_weights,
         )
         loss = loss + temporal_delta_weight * temporal_delta_loss
     absolute_error = (final_prediction - target_disparity).abs()
@@ -404,12 +424,35 @@ def temporal_increment_loss(
     prediction: torch.Tensor,
     target: torch.Tensor,
     valid: torch.Tensor,
+    mode: str = "disparity",
+    trim_quantile: float = 1.0,
+    weights: torch.Tensor | None = None,
 ) -> torch.Tensor:
+    if not 0 < trim_quantile <= 1:
+        raise ValueError("trim_quantile must be in (0, 1]")
     pair_valid = valid[:, 1:] & valid[:, :-1]
+    if mode == "log_disparity":
+        prediction = prediction.clamp_min(1e-3).log()
+        target = target.clamp_min(1e-3).log()
+    elif mode != "disparity":
+        raise ValueError(f"Unknown temporal increment mode: {mode}")
+    target_increment = target[:, 1:] - target[:, :-1]
+    if trim_quantile < 1:
+        threshold = torch.quantile(
+            target_increment.abs()[pair_valid].detach(),
+            trim_quantile,
+        )
+        pair_valid = pair_valid & (target_increment.abs() <= threshold)
     error = (
         (prediction[:, 1:] - prediction[:, :-1])
-        - (target[:, 1:] - target[:, :-1])
+        - target_increment
     ).abs()
+    if weights is not None:
+        pair_weights = 0.5 * (weights[:, 1:] + weights[:, :-1])
+        pair_weights = pair_weights / pair_weights[pair_valid].mean().clamp_min(
+            1e-6
+        )
+        error = error * pair_weights
     return error[pair_valid].mean()
 
 
@@ -649,6 +692,9 @@ def main() -> None:
                 args.trajectory_low_modes,
                 args.full_teacher_distill_weight,
                 args.temporal_delta_weight,
+                args.temporal_delta_mode,
+                args.temporal_delta_trim_quantile,
+                args.temporal_delta_tail_coupling,
                 args.disparity_tail_weight,
                 args.photometric_hard_weight,
                 args.surface_gradient_weight,

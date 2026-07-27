@@ -245,3 +245,19 @@ Disparity-specific transfer and source-task retention remain unproven.
 
 Untouched d8k4/d9k4 remain sealed because this candidate failed the durable
 improvement gate.
+
+## 2026-07-27 — Four-mechanism single-seed gate
+
+Four matched 500-step mechanisms were compared: supervised temporal disparity
+increments, disparity-range risk, GT-correspondence photometric-hard risk, and
+surface-gradient risk. Only disparity-range weighting retained improvements in
+all four spatial metrics at step 500 without a material DTCE change: EPE
+4.1843 to 4.1722, bad-2 47.9989% to 47.5530%, depth MAE 2.6983 to 2.6807 mm,
+and AbsRel 0.04889 to 0.04862. The 0.29% EPE gain is too small for an
+algorithmic claim.
+
+The gain is localized to difficult d5k1 (6.0686 to 5.9528 EPE), while temporal
+increment supervision instead improves d3k3 and d4k3 but harms d5k1. Range
+weighting improves every d5 disparity quartile, so the result is not a
+large-bin metric artifact. This complementarity selects coupled range-motion
+risk as the next single-seed mechanism gate.

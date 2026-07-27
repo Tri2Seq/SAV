@@ -16,6 +16,24 @@ def test_temporal_increment_loss_is_zero_for_constant_bias():
     assert temporal_increment_loss(prediction, target, valid) == 0
 
 
+def test_log_temporal_increment_ignores_global_scale():
+    target = torch.tensor([[[[2.0]], [[4.0]], [[8.0]]]])
+    prediction = target * 3.0
+    valid = torch.ones_like(target, dtype=torch.bool)
+    assert temporal_increment_loss(
+        prediction, target, valid, mode="log_disparity"
+    ) < 1e-6
+
+
+def test_temporal_trim_removes_large_target_jump():
+    target = torch.tensor([[[[1.0]], [[2.0]], [[102.0]]]])
+    prediction = torch.tensor([[[[1.0]], [[2.0]], [[2.0]]]])
+    valid = torch.ones_like(target, dtype=torch.bool)
+    assert temporal_increment_loss(
+        prediction, target, valid, trim_quantile=0.5
+    ) == 0
+
+
 def test_normalized_weights_have_unit_valid_mean():
     signal = torch.tensor([[[[1.0, 2.0, 8.0]]]])
     valid = torch.ones_like(signal, dtype=torch.bool)
