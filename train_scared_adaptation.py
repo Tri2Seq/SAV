@@ -23,6 +23,9 @@ from stereoanyvideo.models.core.lora import (
     inject_vda_attention_lora,
 )
 from stereoanyvideo.models.core.stereoanyvideo import StereoAnyVideo
+from stereoanyvideo.models.core.surface_radiance import (
+    surface_coupled_radiance,
+)
 from stereoanyvideo.train_utils.losses import sequence_loss
 
 
@@ -41,6 +44,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mixed_precision", action="store_true")
     parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
+    parser.add_argument(
+        "--surface_radiance_strengths",
+        type=float,
+        nargs="+",
+        default=[],
+    )
+    parser.add_argument(
+        "--surface_radiance_mode",
+        choices=("full", "shared", "shuffled"),
+        default="full",
+    )
     parser.add_argument("--trajectory_projection_weight", type=float, default=0.0)
     parser.add_argument("--trajectory_low_modes", type=int, default=2)
     parser.add_argument("--full_teacher_distill_weight", type=float, default=0.0)
@@ -178,6 +192,9 @@ def batch_loss(
     trajectory_projection_weight: float,
     trajectory_low_modes: int,
     full_teacher_distill_weight: float,
+    surface_radiance_strength: float | None,
+    surface_radiance_mode: str,
+    radiance_seed: int,
 ) -> tuple[torch.Tensor, float, dict[str, float]]:
     clean_images = batch["img"].cuda(non_blocking=True)
     images = clean_images
@@ -187,6 +204,14 @@ def batch_loss(
         )
     target = batch["disp"].cuda(non_blocking=True)
     valid = batch["valid_disp"].cuda(non_blocking=True)
+    if surface_radiance_strength is not None:
+        images, _ = surface_coupled_radiance(
+            images,
+            target[:, :, 0, 0],
+            strength=surface_radiance_strength,
+            seed=radiance_seed,
+            mode=surface_radiance_mode,
+        )
     predictions = model(
         images[:, :, 0],
         images[:, :, 1],
@@ -305,6 +330,10 @@ def save_checkpoint(
 
 def main() -> None:
     args = parse_args()
+    if args.radiometric_aug_strength > 0 and args.surface_radiance_strengths:
+        raise ValueError(
+            "image-plane and surface radiance augmentations are mutually exclusive"
+        )
     seed_everything(args.seed)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "config.json").write_text(
@@ -374,6 +403,11 @@ def main() -> None:
             data_iterator = iter(loader)
             batch = next(data_iterator)
         optimizer.zero_grad(set_to_none=True)
+        surface_strength = None
+        if args.surface_radiance_strengths:
+            surface_strength = args.surface_radiance_strengths[
+                (step - 1) % len(args.surface_radiance_strengths)
+            ]
         with torch.amp.autocast("cuda", enabled=args.mixed_precision):
             loss, epe, stats = batch_loss(
                 model,
@@ -384,6 +418,9 @@ def main() -> None:
                 args.trajectory_projection_weight,
                 args.trajectory_low_modes,
                 args.full_teacher_distill_weight,
+                surface_strength,
+                args.surface_radiance_mode,
+                args.seed * 100000 + step,
             )
         scaler.scale(loss).backward()
         scaler.unscale_(optimizer)
@@ -399,6 +436,7 @@ def main() -> None:
                     "loss": float(loss.detach()),
                     "train_epe": epe,
                     "learning_rate": optimizer.param_groups[0]["lr"],
+                    "surface_radiance_strength": surface_strength,
                     **stats,
                 }
             ),
