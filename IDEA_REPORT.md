@@ -889,3 +889,22 @@ motion and stereo-photometric dynamics.
 This boundary reproduces over the additional seeds: five-seed Gaussian-5
 common-gauge averages are 10.708 mm MAE, 0.07269 AbsRel, and 7.608 mm DTCE.
 Spatial metrics improve for 5/5 seeds, but DTCE worsens for 5/5.
+
+### Causal observable gate: negative
+
+Following the second result-to-claim review, a six-parameter causal gate was
+fit only on the 24 official datasets 1--7 training clips. It mixes fast
+EMA-0.5 and slow EMA-0.95 residual states using base disparity motion, left
+image change, stereo photometric discrepancy at the base correspondence, its
+temporal change, and residual innovation. All inference features are
+GT-independent.
+
+The observables poorly predict the per-frame oracle mixture
+(training target RMSE 0.459). On held validation the gate improves hard-DC
+spatial error and DTCE for all five adaptation seeds, but it is already
+dominated by fixed causal EMA-0.5 on the two pre-existing seeds: EPE/DTCE are
+4.691/0.933 versus 4.330/0.868 for seed 0 and 3.830/0.908 versus 3.649/0.852
+for seed 1. The gate is therefore killed before datasets 8--9 or untouched
+evaluation. Global clip/time observables are insufficient; any next adaptive
+model must test spatially local reliability or motion-aligned residuals rather
+than add gate capacity.

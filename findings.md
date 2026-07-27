@@ -123,3 +123,50 @@ clips gives intervals excluding zero for EPE, Bad2, depth MAE, and AbsRel.
 DTCE has the same aggregate direction for 5/5 seeds but its interval crosses
 zero. The robust claim is therefore five-seed spatial improvement plus exact
 base-trajectory preservation, not statistically significant DTCE improvement.
+
+## 2026-07-27 — Second result-to-claim gate
+
+**Verdict:** `claim_supported = partial` (confidence: high).
+
+The reviewer judges the five-seed result sufficient as a strong empirical
+phenomenon and paper baseline. It does not yet support a mature general
+algorithm: hard-DC is beaten on SCARED by a standard Gaussian filter, the same
+Gaussian worsens DRENDS DTCE for 5/5 seeds, current operations use double
+inference and are non-causal, and datasets 8--9 participated in method
+diagnosis.
+
+### Frozen revised claim
+
+Under the frozen small-learning-rate SAV adaptation recipe, transferable error
+correction in the output residual is concentrated in spatially varying low
+temporal frequencies. Offline hard-DC gives stable spatial gains on SCARED and
+the current DRENDS sequences while preserving the base disparity trajectory.
+Validation-selected Gaussian-5 nearly retains direct adaptation's spatial gain
+and improves SCARED temporal consistency, but its fixed time scale does not
+transfer to DRENDS. This is a strong phenomenon and diagnostic baseline, not
+yet a general algorithm.
+
+### Required route to an algorithmic claim
+
+1. Without opening d8k4/d9k4, build a causal fast/slow EMA bank selected by a
+   tiny gate using only no-GT motion, stereo-photometric change, and residual
+   variation.
+2. Freeze features, time constants, loss, endpoints, and pass criteria; then
+   open d8k4/d9k4 exactly once and report each clip.
+3. Evaluate the same frozen model on unused DRENDS Seq03--14/organs. Require
+   common-gauge spatial non-inferiority and no systematic DTCE failure.
+4. Before untouched evaluation, complete prefix/future, leave-one-out,
+   clip-length/frame-rate, motion-compensated consistency, cross-clip
+   correction, checkpoint interpolation, and runtime controls.
+
+## 2026-07-27 — Causal global gate: rejected
+
+A six-parameter fast/slow causal EMA gate was trained only on the 24 official
+datasets 1--7 clips. Its no-GT features were base disparity motion, image
+change, stereo photometric discrepancy and change, and residual innovation.
+The oracle gate target RMSE was 0.459. Although it improves hard-DC on held
+validation for all five adaptation seeds, fixed causal EMA-0.5 already
+dominates it on the initial two seeds. The gate is rejected without test or
+untouched evaluation. This falsifies the sufficiency of global clip/time
+observables for cutoff selection; it does not falsify spatially local or
+motion-aligned reliability.
