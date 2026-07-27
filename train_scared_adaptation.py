@@ -92,6 +92,11 @@ def parse_args() -> argparse.Namespace:
         default="ground_truth",
     )
     parser.add_argument(
+        "--privileged_transport_distillation",
+        choices=("none", "raw", "correct", "identity", "shuffled"),
+        default="none",
+    )
+    parser.add_argument(
         "--temporal_aux_scope", choices=("final", "all"), default="final"
     )
     parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
@@ -353,6 +358,7 @@ def batch_loss(
     motion_flow_updates: int,
     motion_flow_control: str,
     motion_increment_target: str,
+    privileged_transport_distillation: str,
     temporal_aux_scope: str,
     disparity_tail_weight: float,
     range_aux_scope: str,
@@ -412,6 +418,8 @@ def batch_loss(
     photometric_hard_loss = final_prediction.new_zeros(())
     surface_gradient_loss = final_prediction.new_zeros(())
     surface_curvature_loss = final_prediction.new_zeros(())
+    privileged_distill_loss = final_prediction.new_zeros(())
+    teacher_prediction = None
     if teacher is not None:
         with torch.no_grad():
             teacher_prediction = teacher(
@@ -420,6 +428,25 @@ def batch_loss(
                 iters=train_iters,
                 test_mode=True,
             ).permute(1, 0, 2, 3, 4)[:, :, 0]
+        if privileged_transport_distillation != "none":
+            center = images.shape[1] // 2
+            privileged_target, privileged_valid = (
+                privileged_transport_target(
+                    motion_model,
+                    clean_images[:, :, 0],
+                    teacher_prediction,
+                    motion_flow_updates,
+                    privileged_transport_distillation,
+                )
+            )
+            privileged_flow_target = privileged_target[:, None]
+            privileged_distill_loss, metrics = sequence_loss(
+                predictions[:, center],
+                privileged_flow_target,
+                valid[:, center].bool() & privileged_valid[:, None],
+            )
+            loss = privileged_distill_loss
+            final_epes = [metrics["epe"]]
         correction = final_prediction - teacher_prediction
         if trajectory_projection_weight > 0:
             high_frequency = correction - low_frequency_projection(
@@ -533,6 +560,9 @@ def batch_loss(
         "temporal_delta_loss": float(temporal_delta_loss.detach()),
         "motion_aligned_temporal_loss": float(
             motion_aligned_temporal_loss.detach()
+        ),
+        "privileged_transport_distill_loss": float(
+            privileged_distill_loss.detach()
         ),
         "disparity_tail_loss": float(disparity_tail_loss.detach()),
         "photometric_hard_loss": float(photometric_hard_loss.detach()),
@@ -651,6 +681,87 @@ def estimate_motion_flow(
                 )[-1]
             )
     return torch.cat(flows)
+
+
+def privileged_transport_target(
+    motion_model: torch.nn.Module | None,
+    left_images: torch.Tensor,
+    teacher_prediction: torch.Tensor,
+    flow_updates: int,
+    mode: str,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    batch, frames, _, height, width = left_images.shape
+    if frames != 5:
+        raise ValueError("Privileged transport distillation needs 5 frames")
+    center = frames // 2
+    center_prediction = teacher_prediction[:, center]
+    if mode == "raw":
+        valid = torch.isfinite(center_prediction) & (center_prediction > 0)
+        return center_prediction, valid
+    if motion_model is None:
+        raise RuntimeError("Privileged transport needs a motion model")
+
+    source_indices = (0, 1, 3, 4)
+    normalized = left_images / 255.0
+    center_images = normalized[:, center : center + 1].expand(
+        -1, len(source_indices), -1, -1, -1
+    ).flatten(0, 1)
+    source_images = normalized[:, source_indices].flatten(0, 1)
+    flow = estimate_motion_flow(
+        motion_model, center_images, source_images, flow_updates
+    ).reshape(batch, len(source_indices), 2, height, width)
+    reverse_flow = estimate_motion_flow(
+        motion_model, source_images, center_images, flow_updates
+    ).reshape(batch, len(source_indices), 2, height, width)
+
+    if mode == "identity":
+        flow = torch.zeros_like(flow)
+        reverse_flow = torch.zeros_like(reverse_flow)
+    elif mode == "shuffled":
+        cached = getattr(motion_model, "_privileged_flow_cache", None)
+        motion_model._privileged_flow_cache = (
+            flow.detach().clone(),
+            reverse_flow.detach().clone(),
+        )
+        if cached is None:
+            flow = torch.roll(flow, shifts=1, dims=1)
+            reverse_flow = torch.roll(
+                reverse_flow, shifts=1, dims=1
+            )
+        else:
+            flow, reverse_flow = cached
+    elif mode != "correct":
+        raise ValueError(f"Unknown privileged transport mode: {mode}")
+
+    numerator = center_prediction.clone()
+    denominator = torch.ones_like(center_prediction)
+    for source_position, source_index in enumerate(source_indices):
+        current_flow = flow[:, source_position]
+        warped, flow_valid = warp_previous(
+            teacher_prediction[:, source_index], current_flow
+        )
+        warped_reverse, cycle_valid = warp_previous(
+            reverse_flow[:, source_position], current_flow
+        )
+        cycle_error = torch.linalg.vector_norm(
+            current_flow + warped_reverse, dim=1
+        )
+        confidence = torch.exp(-cycle_error)
+        confidence = (
+            confidence
+            * flow_valid
+            * cycle_valid
+            * torch.isfinite(warped)
+            * (warped > 0)
+        )
+        time_offset = source_index - center
+        time_weight = float(np.exp(-0.5 * time_offset**2))
+        weight = time_weight * confidence
+        numerator = numerator + weight * warped
+        denominator = denominator + weight
+    target = numerator / denominator.clamp_min(1e-6)
+    valid = torch.isfinite(target) & (target > 0)
+    return target, valid
 
 
 def motion_increment_loss(
@@ -995,6 +1106,28 @@ def main() -> None:
         raise ValueError(
             "image-plane and surface radiance augmentations are mutually exclusive"
         )
+    if args.privileged_transport_distillation != "none":
+        incompatible = (
+            args.radiometric_aug_strength != 0
+            or bool(args.surface_radiance_strengths)
+            or args.trajectory_projection_weight != 0
+            or args.full_teacher_distill_weight != 0
+            or args.temporal_delta_weight != 0
+            or args.motion_aligned_temporal_weight != 0
+            or args.disparity_tail_weight != 0
+            or args.photometric_hard_weight != 0
+            or args.surface_gradient_weight != 0
+            or args.surface_curvature_weight != 0
+        )
+        if incompatible:
+            raise ValueError(
+                "Privileged transport distillation replaces all other "
+                "training objectives"
+            )
+        if args.sample_len != 5:
+            raise ValueError(
+                "Privileged transport distillation requires sample_len=5"
+            )
     seed_everything(args.seed)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "config.json").write_text(
@@ -1008,12 +1141,17 @@ def main() -> None:
     if (
         args.trajectory_projection_weight > 0
         or args.full_teacher_distill_weight > 0
+        or args.privileged_transport_distillation != "none"
     ):
         teacher = copy.deepcopy(model)
         teacher.cuda().eval()
         teacher.requires_grad_(False)
     motion_model = None
-    if args.motion_aligned_temporal_weight > 0:
+    if (
+        args.motion_aligned_temporal_weight > 0
+        or args.privileged_transport_distillation
+        in ("correct", "identity", "shuffled")
+    ):
         motion_model = raft_small(
             weights=Raft_Small_Weights.DEFAULT,
             progress=False,
@@ -1106,6 +1244,7 @@ def main() -> None:
                 args.motion_flow_updates,
                 args.motion_flow_control,
                 args.motion_increment_target,
+                args.privileged_transport_distillation,
                 args.temporal_aux_scope,
                 args.disparity_tail_weight,
                 args.range_aux_scope,

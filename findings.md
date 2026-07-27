@@ -617,3 +617,25 @@ This rejects local forward/backward increment agreement as the required
 uncertainty mechanism. No temperature, threshold, or alternative reliability
 formula will be tuned on the final videos. Dataset 8/9 and DRENDS were not
 evaluated for this rejected candidate.
+
+## 2026-07-28 — Preregistered privileged transport distillation
+
+The next candidate distills only the offline operator that already passed
+cross-dataset and cross-backbone controls. A frozen 500-step direct-adaptation
+teacher predicts a five-frame training clip. Correct RAFT flow transports the
+four neighboring predictions to the center. Fixed sigma-1 Gaussian time
+weights and forward/backward flow-cycle confidence produce the same weighted
+mean as the validated offline method.
+
+The student starts from the identical direct checkpoint. The transported
+teacher mean replaces, rather than augments, the supervised target; there is
+no GT loss, distillation coefficient, gate, new head, or deployment module.
+Inference remains one native SAV forward pass.
+
+Four matched seed-0, 500-step branches use correct flow, identity flow,
+video-shuffled flow, and the raw frozen center prediction. Selection is
+restricted to held d3k3/d4k3/d5k1. Correct-flow distillation must improve
+EPE, MAE, and DTCE on at least 2/3 clips, recover at least half of the
+offline teacher gain, beat shuffled flow on all three endpoints, and preserve
+identity smoothing's temporal gain while improving its spatial endpoints.
+Failure on any gate rejects the route without testing dataset 8/9.
