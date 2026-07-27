@@ -662,3 +662,48 @@ self-distillation or regularization, not specifically to correct
 material-point transport. This candidate is rejected without any dataset
 8/9 evaluation. The final video protocol remains dataset 8/9 keyframes 0--3
 only; static keyframe 4 is excluded.
+
+## 2026-07-28 — Preregistered frozen-base transport-residual gate
+
+The raw-teacher PMTD student is frozen as the common self-distilled base.
+For each center frame, the original frozen teacher supplies a transport
+residual: the exact five-frame transported mean minus its raw center
+prediction. Adding this residual to the frozen common base is an oracle for
+whether correct material transport remains compatible after removing the
+large shared self-distillation effect.
+
+Before any adapter training, held d3k3/d4k3/d5k1 compare raw base plus
+correct, identity, and temporally shuffled transport residuals. The exact
+validated operator is fixed: radius 2, sigma-1 Gaussian mean, RAFT-small
+forward/backward cycle confidence. Correct residual must improve raw EPE,
+MAE, and DTCE; improve EPE and MAE on at least 2/3 clips; and beat both
+identity and shuffled residuals in aggregate EPE and MAE. Failure rejects
+the route before adapter implementation or dataset 8/9 access.
+
+If the oracle passes, SAV and the common base remain frozen and four matched
+seed-0 branches train only one identical two-layer residual adapter:
+correct, identity, shuffled, and zero residual. Correct must beat the frozen
+base on EPE/MAE/DTCE, beat shuffled on all three, beat identity spatially
+without temporal Pareto domination, recover at least 50% of each oracle
+gain, and improve each primary endpoint on at least 2/3 clips. No scalar,
+window, adapter-width, learning-rate, or reducer search is permitted.
+
+## 2026-07-28 — Frozen-base transport-residual oracle: rejected
+
+The held-only oracle shows that correct transport residuals remain compatible
+with the stronger self-distilled base. Relative to the frozen raw base,
+correct residuals improve mean EPE from 3.78095 to 3.77815 px, MAE from
+2.46407 to 2.46108 mm, and DTCE from 0.810018 to 0.799688 mm. All three
+endpoints improve on 3/3 clips.
+
+The causal spatial gate nevertheless fails. Identity residuals reach 3.77697
+px EPE, beating correct residuals by 0.00118 px. Temporally shuffled residuals
+reach 3.77812 px, beating correct residuals by 0.00003 px. Correct residuals
+do have the best MAE of the three transported variants, but the preregistered
+gate requires both EPE and MAE against both controls.
+
+The margins are small, but the gate cannot be relaxed after observation.
+No residual adapter is trained, and dataset 8/9 remains untouched. This
+closes explicit transport distillation: correct material transport has a
+repeatable inference-time temporal benefit, but the current evidence does
+not support its causal internalization into a native SAV deployment.
