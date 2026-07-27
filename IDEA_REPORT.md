@@ -583,3 +583,63 @@ previously updated core), and its initialization was verified to have exactly
 zero output difference from SAV. The base model and VDA branch remain frozen.
 This tests whether endoscopic supervision can alter matching evidence without
 erasing the released model's learned video prior.
+
+### Correlation-adapter outcome
+
+Four 2,000-step adapter runs varied the data-order seed and a smooth
+right-view log-gain augmentation. Their 500-step checkpoints were also replayed
+with residual scales 0.1, 0.25, 0.5, and 1.0 while leaving the learned
+parameters fixed. Every nonzero scale worsened spatial validation metrics. At
+scale 0.1, for example, EPE increases from the released SAV baseline of
+8.106 px to 8.228--8.397 px across the four runs. Full-scale EPE is
+9.224--10.451 px. Small DTCE changes are not accompanied by spatial gains.
+
+The failure is not recoverable by a selector between the base and adapted
+predictions: a pixelwise oracle using the four 500-step adapters improves the
+pixel-weighted base EPE by only 1.8--2.5%. The low-rank correlation adapter is
+therefore rejected rather than extended with more learning-rate searches.
+
+## Temporally coherent spatial-expert correction
+
+Frozen DEFOM-Stereo with its released Middlebury checkpoint provides a
+substantially different spatial estimate on the three held-out EndoDAV
+keyframes. Direct framewise averaging with SAV exposes strong complementarity,
+but it also imports DEFOM's framewise temporal noise. The intervention is
+therefore defined in disparity space as
+
+`d_out(t) = d_SAV(t) + 0.5 mean_t[d_DEFOM(t) - d_SAV(t)]`.
+
+The correction is constant along the clip's time axis. It retains SAV's
+predicted disparity changes while transferring the temporally persistent part
+of the framewise spatial expert. The weight 0.5 is fixed rather than selected
+from the validation optimum.
+
+Held-out SCARED validation results are:
+
+| method | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| released SAV | 8.106 px | 61.16% | 6.201 mm | 0.11257 | 1.097 mm |
+| DEFOM-Stereo (Middlebury) | 6.576 px | 56.29% | 3.755 mm | 0.06832 | 1.827 mm |
+| framewise 0.5 average | 4.887 px | 52.39% | 3.435 mm | 0.06094 | 1.399 mm |
+| temporal-mean correction, 0.5 | **4.891 px** | 53.73% | **3.535 mm** | **0.06190** | **1.035 mm** |
+
+The temporal projection retains almost all of the framewise fusion's spatial
+gain while changing its DTCE from worse than SAV to 5.6% better than SAV.
+All three validation keyframes improve in EPE. This is the first intervention
+to pass the joint spatial-and-temporal validation gate.
+
+The locked method was then evaluated once on SCARED datasets 8--9, keyframes
+0--3, offsets 0--19:
+
+| method | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|
+| released SAV | **1.616 px** | 20.872% | 1.536 mm | 0.02345 | **0.7737 mm** |
+| temporal-mean correction, 0.5 | 1.620 px | **20.868%** | **1.530 mm** | **0.02344** | 0.7738 mm |
+
+The easy test split leaves only small headroom because SAV and DEFOM already
+agree closely. The locked correction improves depth MAE and bad-2 but is not an
+EPE win, so it is not yet the final model. A continuous per-pixel oracle along
+the temporally coherent correction direction has 5.7% EPE headroom on this
+test, compared with 68.8% on validation. The next method must learn reliability
+from the disjoint datasets 1--7 training keyframes and fall back exactly to SAV
+where the spatial expert adds no supported information.

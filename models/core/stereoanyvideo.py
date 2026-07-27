@@ -80,15 +80,16 @@ class Mlp(nn.Module):
 class CorrelationResidualAdapter(nn.Module):
     """Zero-initialized low-rank correction that preserves the base model."""
 
-    def __init__(self, channels=128, rank=8):
+    def __init__(self, channels=128, rank=8, scale=1.0):
         super().__init__()
+        self.scale = scale
         self.down = nn.Conv2d(channels, rank, kernel_size=1, bias=False)
         self.up = nn.Conv2d(rank, channels, kernel_size=1, bias=False)
         nn.init.kaiming_uniform_(self.down.weight)
         nn.init.zeros_(self.up.weight)
 
     def forward(self, features):
-        return features + self.up(F.gelu(self.down(features)))
+        return features + self.scale * self.up(F.gelu(self.down(features)))
 
 
 class StereoAnyVideo(nn.Module):
@@ -108,10 +109,13 @@ class StereoAnyVideo(nn.Module):
         self.corr_mlp = Mlp(in_features=4 * 9 * 9, hidden_features=256, out_features=128)
         self.update_block = SequenceUpdateBlock3D(hidden_dim=self.hidden_dim, cor_planes=128, mask_size=4)
 
-    def enable_correlation_adapter(self, rank=8):
+    def enable_correlation_adapter(self, rank=8, scale=1.0):
         if not hasattr(self, "correlation_adapter"):
             self.correlation_adapter = nn.ModuleList(
-                [CorrelationResidualAdapter(rank=rank) for _ in range(3)]
+                [
+                    CorrelationResidualAdapter(rank=rank, scale=scale)
+                    for _ in range(3)
+                ]
             )
             self.correlation_adapter.to(self.corr_mlp.fc1.weight.device)
 
