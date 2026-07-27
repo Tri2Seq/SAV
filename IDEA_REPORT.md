@@ -643,3 +643,93 @@ the temporally coherent correction direction has 5.7% EPE headroom on this
 test, compared with 68.8% on validation. The next method must learn reliability
 from the disjoint datasets 1--7 training keyframes and fall back exactly to SAV
 where the spatial expert adds no supported information.
+
+Passing DEFOM disparity through SAV's existing external-flow initialization
+interface does not replace the temporal projection. Raw DEFOM initialization
+gives 8.099 px EPE, 5.257 mm depth MAE, and 1.165 mm DTCE on validation.
+Initializing from the stronger temporal-mean correction gives 7.784 px EPE,
+6.210 mm depth MAE, and 1.100 mm DTCE. In both cases SAV skips its 1/16 and 1/8
+coarse stages and only runs the 1/4 refinement, which destroys most of the
+strong input estimate. This interface is retained as a reproducible ablation,
+not used by the proposed path.
+
+A 3.5K-parameter reliability field was trained on all 24 disjoint EndoDAV
+training keyframes from the official split. Its inputs are expert disagreement,
+the disagreement's temporal variance, and left/right gradient residuals under
+the two candidate correspondences. The final layer is initialized to reproduce
+the fixed 0.5 method exactly. Four 3,000-step seeds give validation EPE
+5.168, 4.893, 4.893, and 4.873 px. Three seeds improve depth MAE and DTCE over
+the fixed method, but only one improves EPE. Averaging all four seeds gives
+4.927 px EPE. A second training construction that normalizes each clip by its
+fixed-fusion error is negative for all four seeds (5.509--6.219 px EPE).
+Consequently the learned gate is not selected; the seed-3 result is not
+reported as a claimed improvement.
+
+The locked temporal-mean correction transfers positively to all three DRENDS
+phantom illumination sequences:
+
+| method | raw MAE | raw AbsRel | raw DTCE | aligned MAE | aligned AbsRel | aligned DTCE |
+|---|---:|---:|---:|---:|---:|---:|
+| released SAV | **21.038 mm** | **0.14497** | 10.189 mm | 10.918 mm | 0.07509 | 7.559 mm |
+| temporal-mean correction, 0.5 | 21.356 mm | 0.14752 | **10.164 mm** | **10.804 mm** | **0.07430** | **7.543 mm** |
+
+The aligned metrics use the official one-affine-per-sequence DRENDS protocol.
+Raw spatial metrics retain the previously measured image/depth calibration
+offset and are reported rather than hidden. The correction improves all three
+aligned headline metrics and raw DTCE without any DRENDS parameter selection.
+
+## Persistent task correction
+
+The strongest performance base is ordinary small-learning-rate adaptation of
+the released SAV checkpoint on the 24 official datasets 1--7 training
+keyframes. Two 500-step data-order seeds are strongly positive on held-out
+d3k3/d4k3/d5k1, but direct adaptation changes both persistent endoscopic bias
+and frame-dependent video behavior. The adaptation residual is decomposed into
+a temporal DC component and an AC component:
+
+`r(t) = d_FT(t) - d_SAV(t) = mean_t[r(t)] + r_AC(t)`.
+
+Persistent Task Correction (PTC) keeps SAV's original video trajectory and
+adds only the full DC task component:
+
+`d_PTC(t) = d_SAV(t) + mean_t[d_FT(t) - d_SAV(t)]`.
+
+It introduces no amplitude hyperparameter. On held-out validation:
+
+| method | seed | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|---:|
+| released SAV | -- | 8.106 px | 61.16% | 6.201 mm | 0.11257 | 1.097 mm |
+| direct adaptation | 0 | 4.184 px | 48.00% | 2.698 mm | 0.04889 | 0.815 mm |
+| direct adaptation | 1 | 3.523 px | 44.71% | 2.274 mm | 0.04003 | 0.803 mm |
+| PTC | 0 | 4.734 px | 54.18% | 3.170 mm | 0.05650 | 1.011 mm |
+| PTC | 1 | **4.101 px** | **50.02%** | **2.706 mm** | **0.04721** | **0.993 mm** |
+
+Direct adaptation is stronger on this validation split. PTC is motivated by
+the independent datasets 8--9 behavior, where direct adaptation improves
+spatial metrics but slightly degrades temporal consistency. The locked
+8-keyframe test result is:
+
+| method | seed | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|---:|
+| released SAV | -- | 1.616 px | 20.87% | 1.536 mm | 0.02345 | 0.7737 mm |
+| direct adaptation | 0 | **1.541 px** | **19.60%** | **1.478 mm** | **0.02241** | 0.7793 mm |
+| direct adaptation | 1 | 1.547 px | 19.70% | 1.482 mm | 0.02250 | 0.7763 mm |
+| PTC | 0 | 1.557 px | 19.85% | 1.489 mm | 0.02262 | **0.7734 mm** |
+| PTC | 1 | 1.564 px | 20.04% | 1.494 mm | 0.02272 | 0.7736 mm |
+
+Both PTC seeds beat released SAV on all five metrics. Relative EPE improves by
+3.2--3.7%, bad-2 by 4.0--4.9%, and depth MAE by 2.8--3.1%, while DTCE is
+slightly better rather than worse. This separates the spatial benefit of
+adaptation from its test-time temporal drift.
+
+The same fixed operation transfers to all three DRENDS illumination sequences:
+
+| method | seed | raw MAE | raw AbsRel | raw DTCE | aligned MAE | aligned AbsRel | aligned DTCE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| released SAV | -- | **21.038** | **0.14497** | 10.189 | 10.918 | 0.07509 | 7.559 |
+| PTC | 0 | 22.636 | 0.15619 | **9.975** | 10.885 | 0.07468 | **7.528** |
+| PTC | 1 | 22.782 | 0.15746 | 9.984 | **10.811** | **0.07422** | **7.527** |
+
+Both seeds improve all three official aligned metrics and raw DTCE. Raw spatial
+metrics remain confounded by the independently established DRENDS image/depth
+calibration offset and are shown explicitly.

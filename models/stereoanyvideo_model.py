@@ -57,6 +57,8 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
         self.model.to("cuda")
         self.model.eval()
 
-    def forward(self, batch_dict, iters=20):
+    def forward(self, batch_dict, iters=20, flow_init=None):
 
-        return self.model.forward_batch_test(batch_dict, iters=iters)
+        return self.model.forward_batch_test(
+            batch_dict, iters=iters, flow_init=flow_init
+        )

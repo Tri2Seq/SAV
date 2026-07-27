@@ -21,6 +21,7 @@ def parse_args() -> argparse.Namespace:
         default=Path("checkpoints/StereoAnyVideo_MIX.pth"),
     )
     parser.add_argument("--output_dir", type=Path, required=True)
+    parser.add_argument("--flow_init_dir", type=Path)
     parser.add_argument("--max_frames", type=int, default=30)
     parser.add_argument("--input_height", type=int, default=512)
     parser.add_argument("--iters", type=int, default=20)
@@ -121,6 +122,31 @@ def main() -> None:
         mode="bilinear",
         align_corners=False,
     ).unflatten(0, (num_frames, 2))
+    flow_init = None
+    if args.flow_init_dir is not None:
+        flow_paths = sorted(args.flow_init_dir.glob("disparity_*.npy"))
+        if len(flow_paths) < num_frames:
+            raise RuntimeError(
+                f"Need {num_frames} initial disparities, found {len(flow_paths)}"
+            )
+        flow_init = torch.from_numpy(
+            np.stack(
+                [
+                    np.load(path).astype(np.float32).squeeze()
+                    for path in flow_paths[:num_frames]
+                ]
+            )
+        )[:, None]
+        flow_init = F.interpolate(
+            flow_init,
+            size=(args.input_height, input_width),
+            mode="bilinear",
+            align_corners=False,
+        )
+        flow_init *= input_width / native_width
+        flow_init = torch.cat(
+            [flow_init, torch.zeros_like(flow_init)], dim=1
+        )
 
     model = StereoAnyVideoModel(
         model_weights=str(args.checkpoint),
@@ -134,7 +160,9 @@ def main() -> None:
     ).eval()
     with torch.inference_mode():
         disparity = model(
-            {"stereo_video": resized}, iters=args.iters
+            {"stereo_video": resized},
+            iters=args.iters,
+            flow_init=flow_init,
         )["disparity"].float()
     if disparity.shape[0] != num_frames:
         raise RuntimeError(
