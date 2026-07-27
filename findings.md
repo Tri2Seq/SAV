@@ -746,3 +746,31 @@ training/inference system are now closed. The supported result is narrower:
 material-point increment supervision transfers a small stable temporal gain,
 and aggregation improves temporal consistency, but generic local smoothing
 remains an equally strong explanation for the latter on adapted SCARED.
+
+## 2026-07-28 — Material-point counterfactual radiance commutation
+
+The next route intervenes on observation radiance rather than disparity.
+At a GT stereo correspondence, the per-channel right-minus-left log-radiance
+residual is measured. RAFT transports the same material point from a target
+frame to one adjacent frame, where its observed stereo-radiance residual is
+sampled. A GT-disparity z-buffer then replaces only the target right-view
+radiance so the current geometry is unchanged but the material point receives
+its real cross-view radiance relationship from the adjacent time.
+
+The full 24-clip training-split renderer audit passes before model training.
+Cycle-valid support covers 89.81% of GT-valid pixels, newly saturated support
+is 0.80%, and correct/shuffled residual histograms have zero total variation.
+Natural absolute log-radiance residual median/p90 are 0.0466/0.2750; the
+counterfactual values are 0.0444/0.2624, inside the observed range.
+
+Four matched seed-0, 500-step branches are preregistered with identical
+initialization, data order, and two-forward compute: paired clean; correct
+counterfactual augmentation without commutation; correct counterfactual with
+commutation; and material-shuffled commutation. The complete method must
+improve held EPE by at least 2% over paired clean; improve EPE, bad-2, MAE,
+and AbsRel without worsening DTCE; beat augmentation-only in EPE and MAE;
+beat shuffled commutation in EPE, MAE, and DTCE; and improve EPE/MAE on at
+least 2/3 held clips. It must also preferentially improve the natural
+photometric-discrepancy top quartile and reduce clean/counterfactual prediction
+disagreement relative to both augmentation-only and shuffled commutation.
+Failure closes the route without dataset 8/9 access or scalar/window tuning.
