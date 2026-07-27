@@ -285,3 +285,20 @@ The effect is not yet clip-uniform: d3k3 and d5k1 improve, while d4k3 worsens.
 An inverse photometric-risk refinement has the complementary pattern, improving
 d3k3/d4k3 while harming d5k1. A combined reliability-calibrated
 range-motion-surface objective is therefore the next single-seed gate.
+
+## 2026-07-27 — Reliability calibration and dataset 8/9 boundary
+
+Combining inverse photometric risk with the range-motion-surface objective is
+negative on held development; all four calibrations lose the 4.1332 EPE
+surface interaction. The photometric term is rejected.
+
+The frozen range-motion-surface candidate improves all five metrics over
+matched direct seed-0 adaptation on the already-used d8k0--3/d9k0--3 video
+diagnostic: EPE 1.54059 to 1.53806, bad-2 19.5962% to 19.5652%, depth MAE
+1.47761 to 1.47567 mm, AbsRel 0.022412 to 0.022371, and DTCE 0.77927 to
+0.77864 mm. Dataset 8 and dataset 9 each improve separately, and 6/8
+keyframes improve EPE. The 0.16% EPE margin is not a large gap.
+
+d8k4 and d9k4 each contain only one frame, so SAV's video sliding-window
+inference returns no predictions. They are not valid untouched video clips and
+will not be manufactured into video evidence by frame repetition.
