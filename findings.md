@@ -375,3 +375,32 @@ not preprocessing corruption. The raw k4 directories have no video or sequence
 GT archives, the toolkit explicitly handles the fifth keyframe as one frame,
 and all regenerated rectified images, disparities, and calibration files are
 byte-identical to `scared_processed`. No dataset files were replaced.
+
+## 2026-07-28 — Five-seed range-motion-surface rejection
+
+The frozen final-only range-motion-surface objective was compared with matched
+direct adaptation over seeds 0--4. Both methods use 500 updates, the same
+initial SAV checkpoint, optimizer, EndoDAV datasets 1--7 training split, and
+per-seed data order. Dataset 8/9 evaluation contains only k0--3; the static
+d8k4/d9k4 samples remain excluded.
+
+On held d3k3/d4k3/d5k1, mean EPE changes from 4.03205 to 4.02281 px
+(-0.229%). Only 3/5 seeds and 8/15 seed-video pairs improve. A hierarchical
+bootstrap over matched seeds and videos gives a 95% interval
+[-0.05477, 0.03630] px.
+
+On the eight dataset 8/9 videos, mean EPE changes from 1.536587 to 1.535541 px
+(-0.068%). Four of five seed aggregates improve, but only 19/40 seed-video
+pairs improve and the 95% interval is [-0.003679, 0.000818] px. Bad-2, depth
+MAE, AbsRel, and DTCE also have intervals crossing zero. Three of four dataset
+8 videos worsen in mean EPE, while all four dataset 9 videos improve; the
+effect is therefore distribution- and clip-dependent.
+
+**Independent result-to-claim verdict:** `claim_supported = no` (confidence:
+high). The five-seed experiment rules out stable or practically meaningful
+improvement. The objective is rejected as a main method; it will not receive
+more scalar tuning, longer training, or additional seeds. The only supported
+statement is a near-neutral regularization trend. The next route returns to
+the stronger five-seed LFRP signal and first tests whether residual-only
+low-pass filtering beats generic prediction smoothing, ensembling, and causal
+delay-matched controls before attempting a single-pass causal distillation.
