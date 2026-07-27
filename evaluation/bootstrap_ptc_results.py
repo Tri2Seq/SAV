@@ -117,6 +117,39 @@ def compare_dataset(base, methods, metric_names, sampled_indices):
     return comparisons
 
 
+def summarize_across_seeds(
+    base, methods, groups, metric_names, rng, draws
+):
+    """Bootstrap adaptation seeds and SCARED clips as separate uncertainty."""
+    seed_indices = rng.integers(
+        0, len(methods), size=(draws, len(methods))
+    )
+    clip_indices = bootstrap_indices(groups, rng, draws)
+    summaries = {}
+    for column, metric in enumerate(metric_names):
+        delta = np.stack(
+            [method[:, column] - base[:, column] for method in methods]
+        )
+        samples = delta[
+            seed_indices[:, :, None], clip_indices[:, None, :]
+        ].mean(axis=(1, 2))
+        per_seed = delta.mean(axis=1)
+        low, high = np.percentile(samples, [2.5, 97.5])
+        summaries[metric] = {
+            "paired_delta": float(delta.mean()),
+            "bootstrap_95_ci": [float(low), float(high)],
+            "bootstrap_probability_improvement": float(
+                np.mean(samples < 0.0)
+            ),
+            "per_seed_delta": [float(value) for value in per_seed],
+            "improved_seeds": int(np.sum(per_seed < 0.0)),
+            "num_seeds": len(methods),
+            "improved_seed_clip_pairs": int(np.sum(delta < 0.0)),
+            "num_seed_clip_pairs": int(delta.size),
+        }
+    return summaries
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results_dir", type=Path, default=Path("results"))
@@ -130,15 +163,30 @@ def main():
         args.results_dir, "sav_exact_scared", SCARED_METRICS
     )
     scared_methods = {}
-    for seed in (0, 1):
+    direct_predictions = []
+    ptc_predictions = []
+    lfrp_predictions = []
+    for seed in range(5):
+        if seed < 2:
+            direct_prefix = f"sav_long500_test_seed{seed}"
+            ptc_prefix = f"sav_ft_temporal_test_seed{seed}_w100"
+            lfrp_prefix = f"sav_ptc_filter_test_seed{seed}_gauss5"
+        else:
+            direct_prefix = f"sav_long500_extra_seed{seed}_test"
+            ptc_prefix = f"sav_ptc_extra_seed{seed}_test"
+            lfrp_prefix = f"sav_lfrp_extra_seed{seed}_test"
         scared_methods[f"direct_seed{seed}"], _ = collect_scared(
-            args.results_dir, f"sav_long500_test_seed{seed}", SCARED_METRICS
+            args.results_dir, direct_prefix, SCARED_METRICS
         )
         scared_methods[f"ptc_seed{seed}"], _ = collect_scared(
-            args.results_dir,
-            f"sav_ft_temporal_test_seed{seed}_w100",
-            SCARED_METRICS,
+            args.results_dir, ptc_prefix, SCARED_METRICS
         )
+        scared_methods[f"lfrp_seed{seed}"], _ = collect_scared(
+            args.results_dir, lfrp_prefix, SCARED_METRICS
+        )
+        direct_predictions.append(scared_methods[f"direct_seed{seed}"])
+        ptc_predictions.append(scared_methods[f"ptc_seed{seed}"])
+        lfrp_predictions.append(scared_methods[f"lfrp_seed{seed}"])
 
     drends_base, drends_groups = collect_drends(
         args.results_dir, "sav_drends", DRENDS_METRICS
@@ -174,6 +222,32 @@ def main():
             list(SCARED_METRICS),
             scared_indices,
         ),
+        "scared_across_adaptation_seeds": {
+            "direct": summarize_across_seeds(
+                scared_base,
+                direct_predictions,
+                scared_groups,
+                list(SCARED_METRICS),
+                rng,
+                args.draws,
+            ),
+            "ptc": summarize_across_seeds(
+                scared_base,
+                ptc_predictions,
+                scared_groups,
+                list(SCARED_METRICS),
+                rng,
+                args.draws,
+            ),
+            "lfrp": summarize_across_seeds(
+                scared_base,
+                lfrp_predictions,
+                scared_groups,
+                list(SCARED_METRICS),
+                rng,
+                args.draws,
+            ),
+        },
         "drends": compare_dataset(
             drends_base,
             drends_methods,

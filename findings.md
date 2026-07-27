@@ -46,3 +46,80 @@ test metrics and DRENDS affine-aligned metrics.
    8--9 informed the final projection, followed by additional external data.
 
 **Route:** supplementary experiments, then repeat the result-to-claim gate.
+
+## 2026-07-27 — First kill-shot results
+
+- SCARED keyframe-cluster bootstrap intervals for PTC EPE exclude zero for both
+  initial seeds. DTCE intervals cross zero; no empirical temporal-superiority
+  claim is made.
+- The reverse DC/AC construction retains the adapted AC but released-model DC.
+  It is spatially much weaker than PTC and inherits direct adaptation's DTCE
+  degradation. This supports component attribution, although it is not yet a
+  complete GT-frequency analysis.
+- Scalar, row, and column DC calibration are all weaker than the full
+  spatially varying DC on held validation. The effect is not explained by one
+  global disparity offset.
+- When the affine calibration fitted to released SAV is frozen and reused for
+  PTC, both seeds improve MAE, AbsRel, and DTCE on every one of the three
+  DRENDS sequences. Method-specific oracle alignment is not the source of the
+  reported aligned gain.
+- Framewise output interpolation exposes a Pareto trade-off and does not
+  consistently dominate PTC across the two seeds. Simple temporal low-pass
+  baselines remain in progress and may require revising the hard-DC mechanism.
+
+## 2026-07-27 — Hard-DC kill-shot and mechanism pivot
+
+The validation-locked centered Gaussian-5 residual filter dominates hard-DC
+PTC on SCARED test for both initial adaptation seeds. It essentially matches
+direct adaptation's EPE (within 0.0003 px) while improving Bad2, depth MAE,
+AbsRel, and DTCE relative to direct adaptation. Its DTCE also improves over
+released SAV.
+
+**Decision:** the special-hard-DC mechanism is falsified and will not be
+protected by further test-set tuning. The active candidate is low-frequency
+adaptation residual projection:
+
+`d = d_base + LPF_t(d_adapted - d_base)`.
+
+The current Gaussian filter is a strong baseline, not sufficient algorithmic
+novelty. The next mechanism question is whether endoscopic illumination and
+motion predict which residual frequencies transfer, enabling a causal,
+content-conditioned spectral projection. Five-seed stability and DRENDS
+common-gauge transfer must pass before developing that model.
+
+Five-seed SCARED stability now passes: all five aggregate metrics improve for
+all five seeds, and the seed-plus-keyframe bootstrap interval excludes zero for
+EPE, Bad2, MAE, AbsRel, and DTCE. DTCE improves for 36/40 seed-by-clip pairs.
+This supports a strong SCARED result for fixed Gaussian low-frequency residual
+projection, while not yet supplying the final algorithmic novelty.
+
+Across 40 seed-by-clip combinations, temporal frequencies 0--3 cycles per
+20-frame clip contain 89.8% of adaptation-residual energy and 95.5% of its
+GT-referenced spatial error reduction. This supports low-frequency
+concentration of the useful adaptation signal. It does not yet prove that a
+particular Gaussian cutoff is optimal or causal.
+
+### DRENDS boundary
+
+Gaussian-5 retains a common-gauge spatial gain on DRENDS but slightly worsens
+DTCE. Hard-DC remains substantially stronger on the three long illumination
+sequences. Therefore the current low-pass cutoff is not domain invariant.
+SCARED and DRENDS cannot be combined into one positive frequency-projection
+claim until a validation-locked, observable-conditioned cutoff transfers to
+both.
+
+Five-seed DRENDS evaluation confirms the boundary. Hard-DC improves all three
+common-gauge metrics for 5/5 seeds and improves raw DTCE on average.
+Gaussian-5 improves common-gauge spatial metrics for 5/5 seeds but worsens
+DTCE for 5/5 seeds. A cutoff/time-scale mismatch is consistent with these
+results, but conditioning the cutoff on observables remains a hypothesis.
+
+## 2026-07-27 — Five-seed stability
+
+Three additional 500-step adaptation seeds were trained with the frozen
+recipe. Hard-DC PTC improves every aggregate SCARED test metric for all five
+seeds. A bootstrap over both adaptation seeds and dataset-stratified keyframe
+clips gives intervals excluding zero for EPE, Bad2, depth MAE, and AbsRel.
+DTCE has the same aggregate direction for 5/5 seeds but its interval crosses
+zero. The robust claim is therefore five-seed spatial improvement plus exact
+base-trajectory preservation, not statistically significant DTCE improvement.

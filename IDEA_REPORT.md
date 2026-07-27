@@ -742,3 +742,150 @@ whereas statistical significance, a task-wide interpretation of the per-clip
 DC field, and superiority to simpler aggregation controls remain to be tested.
 The frozen working claim and required follow-up evidence are recorded in
 `findings.md`.
+
+### Reviewer-driven mechanism controls
+
+Paired uncertainty uses a SCARED keyframe as the resampling unit and resamples
+the four keyframes within each of datasets 8 and 9. It does not treat video
+frames as independent. For PTC versus released SAV:
+
+| seed | EPE delta (95% cluster-bootstrap interval) | DTCE delta (95% interval) |
+|---:|---:|---:|
+| 0 | -0.0590 px (-0.1103, -0.0204) | -0.00032 mm (-0.00110, 0.00021) |
+| 1 | -0.0521 px (-0.1111, -0.0088) | -0.00016 mm (-0.00080, 0.00032) |
+
+The spatial EPE direction is supported at the current clip level. The tiny
+DTCE intervals cross zero, so temporal improvement is not claimed as
+statistically meaningful; the exact disparity-trajectory preservation is the
+stronger statement.
+
+Three additional adaptation seeds were then run with the identical frozen
+500-step recipe. PTC improves all five aggregate test metrics for all five
+seeds. A hierarchical bootstrap that resamples adaptation seed and keyframe
+clip gives:
+
+| metric | five-seed PTC delta | 95% interval | improved seeds |
+|---|---:|---:|---:|
+| EPE | -0.0601 px | (-0.1125, -0.0168) | 5/5 |
+| bad-2px | -0.974 pp | (-2.133, -0.088) | 5/5 |
+| depth MAE | -0.0493 mm | (-0.0943, -0.0101) | 5/5 |
+| AbsRel | -0.000853 | (-0.001537, -0.000274) | 5/5 |
+| DTCE | -0.000332 mm | (-0.001158, 0.000240) | 5/5 |
+
+The four spatial intervals exclude zero. DTCE remains a small, statistically
+uncertain empirical difference despite its consistent seed-aggregate
+direction. Direct adaptation improves spatial metrics for all five seeds but
+worsens aggregate DTCE for four of five seeds.
+
+The DC/AC 2-by-2 control constructs the reverse combination
+`D(SAV) + A(FT) = FT - mean_t(FT-SAV)`. On datasets 8--9:
+
+| method | seed | EPE | DTCE |
+|---|---:|---:|---:|
+| PTC: `D(FT)+A(SAV)` | 0 | 1.557 px | 0.7734 mm |
+| reverse: `D(SAV)+A(FT)` | 0 | 1.605 px | 0.7797 mm |
+| PTC: `D(FT)+A(SAV)` | 1 | 1.564 px | 0.7736 mm |
+| reverse: `D(SAV)+A(FT)` | 1 | 1.604 px | 0.7766 mm |
+
+Thus the adapted DC carries substantially more spatial benefit, while the
+adapted AC reproduces the temporal degradation of direct adaptation. A
+framewise output interpolation sweep at weights 0.25, 0.5, and 0.75 produces
+the expected spatial/temporal trade-off and does not consistently dominate PTC
+across both seeds. For example, weight 0.75 gives EPE 1.554/1.558 px but DTCE
+0.7753/0.7733 mm for seeds 0/1.
+
+Simple spatial calibration is also insufficient. On held validation, applying
+the adapted DC as one scalar gives EPE 6.183/6.081 px for seeds 0/1, and a
+per-column correction gives 5.067/4.724 px. The full spatially varying DC gives
+4.734/4.101 px. The gain therefore depends on a spatial correction field, not
+only a global disparity offset.
+
+Finally, the DRENDS affine gauge was fixed to the scale and shift fitted by
+released SAV and reused unchanged for every PTC prediction. This is stricter
+than fitting a separate affine to each method:
+
+| method | seed | common-gauge MAE | common-gauge AbsRel | common-gauge DTCE |
+|---|---:|---:|---:|---:|
+| released SAV | -- | 10.918 mm | 0.07509 | 7.559 mm |
+| PTC | 0 | 10.615 mm | 0.07198 | 7.446 mm |
+| PTC | 1 | **10.503 mm** | **0.07119** | **7.452 mm** |
+
+Every seed-by-sequence comparison improves all three common-gauge metrics
+(18 of 18 comparisons). The aligned DRENDS gain is therefore not an artifact
+of giving PTC its own oracle affine fit.
+
+The three additional adaptation seeds reproduce this result. Across five
+seeds, PTC averages 10.617 mm MAE, 0.07209 AbsRel, and 7.459 mm DTCE under the
+common gauge, versus 10.918/0.07509/7.559 for released SAV. Every seed improves
+all three metrics. Raw DTCE also improves from 10.189 to a five-seed mean of
+9.999 mm, while raw spatial scale remains worse and is not hidden.
+
+### Pivot: low-frequency adaptation residual
+
+The predeclared simple-low-pass kill-shot does beat hard DC. On validation, a
+centered five-frame Gaussian (`sigma=1`) is the best spatial residual filter
+for both seeds, so it is transferred unchanged to datasets 8--9:
+
+`d_LFRP(t) = d_SAV(t) + Gaussian5_t[d_FT(t) - d_SAV(t)]`.
+
+| method | seed | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|---:|
+| released SAV | -- | 1.6164 | 20.87% | 1.5363 | 0.02345 | 0.7737 |
+| direct adaptation | 0 | **1.5406** | 19.60% | 1.4776 | 0.02241 | 0.7793 |
+| hard-DC PTC | 0 | 1.5574 | 19.85% | 1.4886 | 0.02262 | 0.7734 |
+| Gaussian-5 LFRP | 0 | 1.5408 | **19.57%** | **1.4772** | **0.02241** | **0.7729** |
+| direct adaptation | 1 | **1.5470** | 19.70% | 1.4821 | 0.02250 | 0.7763 |
+| hard-DC PTC | 1 | 1.5643 | 20.04% | 1.4940 | 0.02272 | 0.7736 |
+| Gaussian-5 LFRP | 1 | 1.5472 | **19.69%** | **1.4820** | **0.02250** | **0.7720** |
+
+Gaussian-5 loses only 0.00025/0.00027 px EPE relative to direct adaptation,
+while removing its DTCE degradation. It also slightly improves Bad2, depth
+MAE, and AbsRel over direct adaptation for both seeds. A causal EMA-0.5 remains
+positive spatially but is weaker (EPE 1.545/1.552 px, DTCE 0.7745/0.7737 mm).
+
+The same locked Gaussian is positive for all three additional adaptation
+seeds. Across all five seeds, the seed-and-keyframe hierarchical bootstrap is:
+
+| metric | five-seed LFRP delta | 95% interval | improved seeds | improved seed x clips |
+|---|---:|---:|---:|---:|
+| EPE | -0.07952 px | (-0.13256, -0.03205) | 5/5 | 28/40 |
+| bad-2px | -1.335 pp | (-2.473, -0.507) | 5/5 | 27/40 |
+| depth MAE | -0.06348 mm | (-0.10871, -0.02355) | 5/5 | 28/40 |
+| AbsRel | -0.001105 | (-0.001810, -0.000483) | 5/5 | 28/40 |
+| DTCE | -0.002029 mm | (-0.003383, -0.000641) | 5/5 | 36/40 |
+
+All five intervals exclude zero. Mean spatial performance is essentially the
+same as direct adaptation, while direct adaptation's DTCE delta is +0.00337 mm
+with an interval spanning zero. This is the strongest current SCARED result.
+
+This falsifies the special status of a hard temporal DC projection. The
+surviving empirical mechanism is narrower: target adaptation supplies a useful
+spatially varying, slowly changing correction, while its higher-frequency
+output residual does not transfer as reliably to datasets 8--9. Gaussian-5 is
+a strong diagnostic baseline rather than the final algorithm. Frequency-band
+GT attribution, additional seeds, causal operation, and endoscopic
+illumination/motion-conditioned spectral selection are required before this
+can become the paper's algorithmic contribution.
+
+A GT-referenced temporal Fourier attribution over all 5 seeds x 8 test clips
+supports this interpretation. For each clip, both the adapted residual
+`FT-SAV` and required correction `GT-SAV` are decomposed at pixels valid in all
+20 frames. Frequencies 0--3 cycles per clip contain 89.8% of residual energy
+and account for 95.5% of the total squared-error reduction supplied by the full
+adapted residual. The same-frequency cosine for dynamic bands 1--3 is
+0.387/0.355/0.296. Higher bands carry only 10.2% of residual energy and 4.5% of
+its spatial error reduction. This is attribution rather than proof of a
+causal cutoff, but it shows that the useful correction is strongly
+low-frequency concentrated.
+
+Gaussian-5 does not transfer its temporal gain to the longer DRENDS
+illumination sequences. Under the frozen released-SAV affine gauge it improves
+spatial MAE to 10.706/10.585 mm and AbsRel to 0.07257/0.07173, but DTCE is
+7.608/7.591 mm versus 7.559 mm for released SAV and 7.446/7.452 mm for hard-DC
+PTC. Thus a fixed five-frame cutoff is not a cross-domain solution. The result
+motivates, but does not yet validate, a cutoff conditioned on measurable
+motion and stereo-photometric dynamics.
+
+This boundary reproduces over the additional seeds: five-seed Gaussian-5
+common-gauge averages are 10.708 mm MAE, 0.07269 AbsRel, and 7.608 mm DTCE.
+Spatial metrics improve for 5/5 seeds, but DTCE worsens for 5/5.

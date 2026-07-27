@@ -92,3 +92,16 @@ Estimated must-run budget: roughly 2--4 GPU-hours plus 1--4 hours of parallel
 CPU post-processing. Existing negative LoRA, SceneFlow continuation, DEFOM
 initialization, and learned-gate sweeps are appendix controls and will not be
 expanded.
+
+## Progress update — 2026-07-27
+
+- Completed: A1--A4, the principal A6 scalar/row/column controls, A10, A11,
+  A12, and initial A7 frequency attribution.
+- Hard-DC failed the simple-low-pass uniqueness test. Gaussian-5 LFRP is the
+  strongest SCARED method, with five-seed intervals excluding zero for all five
+  metrics.
+- Hard-DC remains the stronger DRENDS temporal projection under a shared
+  calibration gauge. A fixed Gaussian cutoff fails DRENDS DTCE for 5/5 seeds.
+- Still blocking an algorithmic claim: A7 observable-to-frequency causality,
+  A8--A9 causal/length tests, A13 checkpoint interpolation, A15
+  motion-compensated consistency, and one-shot untouched B3 evaluation.

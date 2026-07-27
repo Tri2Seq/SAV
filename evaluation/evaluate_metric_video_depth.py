@@ -30,6 +30,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--calibration", type=Path)
     parser.add_argument("--disparity_scale", type=float, default=1.0)
+    parser.add_argument(
+        "--fixed_alignment_from",
+        type=Path,
+        help="Result JSON whose sequence affine is reused as a common gauge.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     return parser.parse_args()
 
@@ -105,6 +110,33 @@ def main() -> None:
     aligned_metrics.update(
         temporal_metrics(aligned_predictions, gt_depths, masks)
     )
+    fixed_alignment = None
+    if args.fixed_alignment_from is not None:
+        reference = json.loads(args.fixed_alignment_from.read_text())
+        reference_alignment = reference["sequence_depth_alignment"]
+        fixed_scale = float(reference_alignment["scale"])
+        fixed_shift = float(reference_alignment["shift"])
+        fixed_predictions = [
+            (fixed_scale * prediction + fixed_shift).astype(np.float32)
+            for prediction in predictions
+        ]
+        fixed_rows = [
+            spatial_metrics(prediction, gt, mask)
+            for prediction, gt, mask in zip(
+                fixed_predictions, gt_depths, masks
+            )
+        ]
+        fixed_metrics = aggregate(fixed_rows)
+        fixed_metrics.update(
+            temporal_metrics(fixed_predictions, gt_depths, masks)
+        )
+        fixed_alignment = {
+            "source": str(args.fixed_alignment_from),
+            "scale": fixed_scale,
+            "shift": fixed_shift,
+            "metrics": fixed_metrics,
+            "per_frame": fixed_rows,
+        }
     output = {
         "sequence_root": str(args.sequence_root),
         "prediction_dir": str(args.prediction_dir),
@@ -120,6 +152,8 @@ def main() -> None:
         "per_frame": rows,
         "aligned_per_frame": aligned_rows,
     }
+    if fixed_alignment is not None:
+        output["fixed_sequence_depth_alignment"] = fixed_alignment
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(output, indent=2) + "\n")
     print(json.dumps(output, indent=2))
