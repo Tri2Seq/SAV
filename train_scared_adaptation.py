@@ -42,9 +42,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
     parser.add_argument(
         "--adaptation_mode",
-        choices=("full_core", "vda_lora"),
+        choices=("full_core", "vda_lora", "correlation_adapter"),
         default="full_core",
     )
+    parser.add_argument("--correlation_adapter_rank", type=int, default=8)
     parser.add_argument("--vda_lora_rank", type=int, default=8)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument("--dichromatic_correlation", action="store_true")
@@ -129,6 +130,16 @@ def trainable_parameters(
     vda_lora_rank: int,
     vda_lora_alpha: float,
 ):
+    if adaptation_mode == "correlation_adapter":
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+        for parameter in model.correlation_adapter.parameters():
+            parameter.requires_grad_(True)
+        return [
+            parameter for parameter in model.parameters()
+            if parameter.requires_grad
+        ]
+
     if adaptation_mode == "vda_lora":
         for parameter in model.parameters():
             parameter.requires_grad_(False)
@@ -247,6 +258,8 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
+    if args.adaptation_mode == "correlation_adapter":
+        model.enable_correlation_adapter(args.correlation_adapter_rank)
     if (
         args.dichromatic_correlation
         or args.radiometric_transport_gate

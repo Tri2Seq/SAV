@@ -553,3 +553,33 @@ continuous-frame supervision and exact dense disparity. The first experiment
 will reweight and rescale SceneFlow clips toward the Middlebury/SCARED disparity
 band while preserving their temporal order, followed by a separately controlled
 temporally smooth asymmetric radiometric transform.
+
+### Long continuation outcome and constrained-adaptation pivot
+
+A paired 5,000-step experiment continued the released SAV checkpoint on either
+the original 48,198 SceneFlow clips or 3,410 complete clips selected by the
+target disparity distribution. Both used the same optimizer, schedule, and two
+random seeds. On held-out SCARED d3k3/d4k3/d5k1, full-core continuation was
+strongly negative:
+
+| training distribution | seed | EPE | bad-2px | depth MAE | AbsRel | DTCE |
+|---|---:|---:|---:|---:|---:|---:|
+| original SceneFlow | 0 | 9.863 px | 61.37% | 10.377 mm | 0.17955 | 1.545 mm |
+| aligned SceneFlow | 0 | 10.640 px | 62.16% | 12.375 mm | 0.21262 | 1.608 mm |
+| original SceneFlow | 1 | 7.792 px | 60.19% | 6.223 mm | 0.11120 | 1.101 mm |
+| aligned SceneFlow | 1 | 6.976 px | 59.32% | 5.252 mm | 0.09474 | 1.053 mm |
+
+The opposite paired effects show that distribution alignment contains a weak
+useful signal but cannot overcome noisy full-model updates. A counterfactual
+task vector, `base + (aligned - original)`, improves seed 1 over the released
+SAV validation baseline from 8.106 to 7.710 px EPE and from 6.201 to 5.698 mm
+depth MAE, but seed 0 and the two-seed consensus are negative. It is therefore
+diagnostic evidence, not a retained result.
+
+The next experiment preserves the released checkpoint exactly and trains only
+three zero-initialized rank-8 residual adapters after SAV's multi-scale
+correlation embeddings. The adapter has 6,144 parameters (0.065% of the
+previously updated core), and its initialization was verified to have exactly
+zero output difference from SAV. The base model and VDA branch remain frozen.
+This tests whether endoscopic supervision can alter matching evidence without
+erasing the released model's learned video prior.

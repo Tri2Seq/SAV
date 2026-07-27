@@ -77,6 +77,20 @@ class Mlp(nn.Module):
         return x
 
 
+class CorrelationResidualAdapter(nn.Module):
+    """Zero-initialized low-rank correction that preserves the base model."""
+
+    def __init__(self, channels=128, rank=8):
+        super().__init__()
+        self.down = nn.Conv2d(channels, rank, kernel_size=1, bias=False)
+        self.up = nn.Conv2d(rank, channels, kernel_size=1, bias=False)
+        nn.init.kaiming_uniform_(self.down.weight)
+        nn.init.zeros_(self.up.weight)
+
+    def forward(self, features):
+        return features + self.up(F.gelu(self.down(features)))
+
+
 class StereoAnyVideo(nn.Module):
     def __init__(self, mixed_precision=False):
         super(StereoAnyVideo, self).__init__()
@@ -93,6 +107,13 @@ class StereoAnyVideo(nn.Module):
         self.depthnet = DepthExtractor()
         self.corr_mlp = Mlp(in_features=4 * 9 * 9, hidden_features=256, out_features=128)
         self.update_block = SequenceUpdateBlock3D(hidden_dim=self.hidden_dim, cor_planes=128, mask_size=4)
+
+    def enable_correlation_adapter(self, rank=8):
+        if not hasattr(self, "correlation_adapter"):
+            self.correlation_adapter = nn.ModuleList(
+                [CorrelationResidualAdapter(rank=rank) for _ in range(3)]
+            )
+            self.correlation_adapter.to(self.corr_mlp.fc1.weight.device)
 
     def enable_dichromatic_correlation(
         self,
@@ -380,6 +401,8 @@ class StereoAnyVideo(nn.Module):
                 ss_flow = ss_flow.detach()
                 out_corrs = ss_corr_fn(ss_flow, None, small_patch=small_patch)  # 36 * H/16 * W/16
                 out_corrs = self.corr_mlp(out_corrs.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+                if hasattr(self, "correlation_adapter"):
+                    out_corrs = self.correlation_adapter[2](out_corrs)
                 with autocast(enabled=self.mixed_precision):
                     ss_net, up_mask, delta_flow = self.update_block(ss_net, ss_inp, out_corrs, ss_flow, t=T)
 
@@ -402,6 +425,8 @@ class StereoAnyVideo(nn.Module):
                 s_flow = s_flow.detach()
                 out_corrs = s_corr_fn(s_flow, None, small_patch=small_patch)
                 out_corrs = self.corr_mlp(out_corrs.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+                if hasattr(self, "correlation_adapter"):
+                    out_corrs = self.correlation_adapter[1](out_corrs)
                 with autocast(enabled=self.mixed_precision):
                     s_net, up_mask, delta_flow = self.update_block(s_net, s_inp, out_corrs, s_flow, t=T)
 
@@ -424,6 +449,8 @@ class StereoAnyVideo(nn.Module):
             flow = flow.detach()
             out_corrs = corr_fn(flow, None, small_patch=small_patch)
             out_corrs = self.corr_mlp(out_corrs.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+            if hasattr(self, "correlation_adapter"):
+                out_corrs = self.correlation_adapter[0](out_corrs)
             with autocast(enabled=self.mixed_precision):
                 net, up_mask, delta_flow = self.update_block(net, inp, out_corrs, flow, t=T)
 

@@ -13,6 +13,7 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
     model_weights: str = "./checkpoints/StereoAnyVideo_MIX.pth"
     vda_lora_rank: int = 0
     vda_lora_alpha: float = 16.0
+    correlation_adapter_rank: int = 0
     dichromatic_correlation: bool = False
     radiometric_transport_gate: bool = False
     candidate_radiometric_transport: bool = False
@@ -22,6 +23,8 @@ class StereoAnyVideoModel(Configurable, torch.nn.Module):
 
         self.mixed_precision = False
         model = StereoAnyVideo(mixed_precision=self.mixed_precision)
+        if self.correlation_adapter_rank > 0:
+            model.enable_correlation_adapter(self.correlation_adapter_rank)
         if self.vda_lora_rank > 0:
             inject_vda_attention_lora(
                 model.depthnet.depthanything,
