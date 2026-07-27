@@ -273,3 +273,15 @@ MAE, 0.04856 AbsRel, and 0.81459 mm DTCE. The direct reference is
 Simple addition, motion trimming, and log-disparity increments are weaker.
 The selected coupling still worsens d4k3 and improves aggregate EPE by only
 0.39%, so it is retained as a positive mechanism seed rather than a claim.
+
+## 2026-07-27 — Surface-shape interaction
+
+Adding a surface-gradient term to the selected range-weighted temporal
+increment mechanism reaches 4.1332 EPE, 47.1629% bad-2, 2.6428 mm depth MAE,
+0.04793 AbsRel, and 0.81441 mm DTCE. This improves all five aggregate metrics
+over direct adaptation and increases the EPE gain to 1.22%.
+
+The effect is not yet clip-uniform: d3k3 and d5k1 improve, while d4k3 worsens.
+An inverse photometric-risk refinement has the complementary pattern, improving
+d3k3/d4k3 while harming d5k1. A combined reliability-calibrated
+range-motion-surface objective is therefore the next single-seed gate.
