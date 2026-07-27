@@ -326,6 +326,25 @@ direct adaptation. On dataset 8/9 k0--3 it reaches 1.53878 EPE, weaker than the
 single step-500 mechanism at 1.53806. Trajectory averaging is therefore an
 engineering control, not the cross-dataset solution.
 
+## 2026-07-28 — Recurrent range-risk placement
+
+Applying disparity-range risk to all six recurrent refinements, while retaining
+temporal and surface risks only at the final output, reaches 4.0493 held EPE
+versus 4.1843 for matched direct adaptation. It improves all five metrics and
+all three held clips. Temporal-at-all (4.2108), surface-at-all (4.1676), and
+all-risks-at-all (4.0615) form nontrivial placement controls: the gain is not
+generic deep supervision.
+
+The result does not transfer to aggregate dataset 8/9 EPE. Range-at-all reaches
+1.54121 versus 1.54059 direct: dataset 8 improves, dataset 9 worsens. Its other
+four aggregate metrics improve slightly. The stronger supported mechanism is
+therefore currently in-distribution recurrent range shaping; it cannot be
+claimed as a general endoscopic video solution.
+
+The final-only range-motion-surface candidate remains the transferable
+fallback, improving both dataset-level EPE aggregates and all five total
+metrics, but by only 0.16% total EPE.
+
 An isolated `scared_toolkit` re-extraction confirms this is source-data design,
 not preprocessing corruption. The raw k4 directories have no video or sequence
 GT archives, the toolkit explicitly handles the fifth keyframe as one frame,
