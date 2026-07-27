@@ -224,3 +224,24 @@ photometric features does not realize this headroom. Its best four-seed result
 is 3.510 px EPE, weaker than the 3.475 px primary soup. The learned gate is
 rejected; the oracle result motivates motion-aligned local reliability rather
 than a larger version of the same photometric gate.
+
+## 2026-07-27 — Middlebury curriculum result-to-claim gate
+
+**Verdict:** `claim_supported = partial` (confidence: high), restricted to
+early sample efficiency.
+
+Middlebury-to-SCARED ordered adaptation improves all held-development metrics
+at 100 and 200 target updates. At step 200, EPE improves from 4.6724 to 4.1530
+and depth MAE from 3.1474 to 2.6996. At step 500 it is worse than direct
+adaptation on every metric (EPE 4.5347 versus 4.1843).
+
+Middlebury-only spatial adaptation is negative overall. Restricting the target
+stage to spatial or temporal modules, adding surface-radiance augmentation, or
+projecting parameters to retain the Middlebury task direction does not rescue
+the long-horizon result. The strongest supported statement is therefore:
+Middlebury initialization accelerates early SCARED fine-tuning in a
+single-seed development experiment, but does not improve converged accuracy.
+Disparity-specific transfer and source-task retention remain unproven.
+
+Untouched d8k4/d9k4 remain sealed because this candidate failed the durable
+improvement gate.

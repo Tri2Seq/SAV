@@ -58,6 +58,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--trajectory_projection_weight", type=float, default=0.0)
     parser.add_argument("--trajectory_low_modes", type=int, default=2)
     parser.add_argument("--full_teacher_distill_weight", type=float, default=0.0)
+    parser.add_argument("--temporal_delta_weight", type=float, default=0.0)
+    parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
+    parser.add_argument("--photometric_hard_weight", type=float, default=0.0)
+    parser.add_argument("--surface_gradient_weight", type=float, default=0.0)
     parser.add_argument("--task_direction_base", type=Path)
     parser.add_argument(
         "--task_direction_scope",
@@ -290,6 +294,10 @@ def batch_loss(
     trajectory_projection_weight: float,
     trajectory_low_modes: int,
     full_teacher_distill_weight: float,
+    temporal_delta_weight: float,
+    disparity_tail_weight: float,
+    photometric_hard_weight: float,
+    surface_gradient_weight: float,
     surface_radiance_strength: float | None,
     surface_radiance_mode: str,
     radiance_seed: int,
@@ -330,6 +338,10 @@ def batch_loss(
     final_prediction = predictions[-1].permute(1, 0, 2, 3, 4)[:, :, 0]
     projection_loss = final_prediction.new_zeros(())
     distill_loss = final_prediction.new_zeros(())
+    temporal_delta_loss = final_prediction.new_zeros(())
+    disparity_tail_loss = final_prediction.new_zeros(())
+    photometric_hard_loss = final_prediction.new_zeros(())
+    surface_gradient_loss = final_prediction.new_zeros(())
     if teacher is not None:
         with torch.no_grad():
             teacher_prediction = teacher(
@@ -349,13 +361,122 @@ def batch_loss(
             distill_loss = correction.abs().mean()
             loss = loss + full_teacher_distill_weight * distill_loss
     target_disparity = target[:, :, 0, 0]
+    if temporal_delta_weight > 0:
+        temporal_delta_loss = temporal_increment_loss(
+            final_prediction, target_disparity, mask
+        )
+        loss = loss + temporal_delta_weight * temporal_delta_loss
+    absolute_error = (final_prediction - target_disparity).abs()
+    if disparity_tail_weight > 0:
+        tail_weights = normalized_masked_weights(target_disparity, mask)
+        disparity_tail_loss = centered_weighted_loss(
+            absolute_error, tail_weights, mask
+        )
+        loss = loss + disparity_tail_weight * disparity_tail_loss
+    if photometric_hard_weight > 0:
+        discrepancy = stereo_discrepancy_at_target(
+            clean_images, target_disparity
+        )
+        photometric_weights = normalized_masked_weights(discrepancy, mask)
+        photometric_hard_loss = centered_weighted_loss(
+            absolute_error, photometric_weights, mask
+        )
+        loss = loss + photometric_hard_weight * photometric_hard_loss
+    if surface_gradient_weight > 0:
+        surface_gradient_loss = spatial_gradient_loss(
+            final_prediction, target_disparity, mask
+        )
+        loss = loss + surface_gradient_weight * surface_gradient_loss
     stats = {
         "prediction_median": float(final_prediction[mask].median()),
         "target_median": float(target_disparity[mask].median()),
         "trajectory_projection_loss": float(projection_loss.detach()),
         "full_teacher_distill_loss": float(distill_loss.detach()),
+        "temporal_delta_loss": float(temporal_delta_loss.detach()),
+        "disparity_tail_loss": float(disparity_tail_loss.detach()),
+        "photometric_hard_loss": float(photometric_hard_loss.detach()),
+        "surface_gradient_loss": float(surface_gradient_loss.detach()),
     }
     return loss, float(np.mean(final_epes)), stats
+
+
+def temporal_increment_loss(
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    valid: torch.Tensor,
+) -> torch.Tensor:
+    pair_valid = valid[:, 1:] & valid[:, :-1]
+    error = (
+        (prediction[:, 1:] - prediction[:, :-1])
+        - (target[:, 1:] - target[:, :-1])
+    ).abs()
+    return error[pair_valid].mean()
+
+
+def normalized_masked_weights(
+    signal: torch.Tensor,
+    valid: torch.Tensor,
+) -> torch.Tensor:
+    """Map a non-negative signal to stable [0.5, 2] weights of mean one."""
+    scale = signal[valid].median().clamp_min(1e-6)
+    weights = (signal / scale).clamp(0.5, 2.0)
+    return weights / weights[valid].mean().clamp_min(1e-6)
+
+
+def centered_weighted_loss(
+    error: torch.Tensor,
+    weights: torch.Tensor,
+    valid: torch.Tensor,
+) -> torch.Tensor:
+    """A zero-mean reweighting term, avoiding a hidden global LR increase."""
+    return ((weights[valid] - 1.0) * error[valid]).mean()
+
+
+def stereo_discrepancy_at_target(
+    images: torch.Tensor,
+    disparity: torch.Tensor,
+) -> torch.Tensor:
+    """Brightness discrepancy at the GT right-to-left correspondence."""
+    batch, frames, _, _, height, width = images.shape
+    left = images[:, :, 0].mean(dim=2) / 255.0
+    right = images[:, :, 1].mean(dim=2) / 255.0
+    ys, xs = torch.meshgrid(
+        torch.arange(height, device=images.device, dtype=images.dtype),
+        torch.arange(width, device=images.device, dtype=images.dtype),
+        indexing="ij",
+    )
+    sample_x = xs.view(1, 1, height, width) - disparity
+    grid_x = 2.0 * sample_x / max(width - 1, 1) - 1.0
+    grid_y = 2.0 * ys.view(1, 1, height, width) / max(height - 1, 1) - 1.0
+    grid = torch.stack(
+        (grid_x, grid_y.expand(batch, frames, -1, -1)), dim=-1
+    )
+    warped_right = F.grid_sample(
+        right.flatten(0, 1).unsqueeze(1),
+        grid.flatten(0, 1),
+        mode="bilinear",
+        padding_mode="zeros",
+        align_corners=True,
+    ).unflatten(0, (batch, frames))[:, :, 0]
+    return (left - warped_right).abs()
+
+
+def spatial_gradient_loss(
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    valid: torch.Tensor,
+) -> torch.Tensor:
+    losses = []
+    for dimension in (-1, -2):
+        prediction_gradient = torch.diff(prediction, dim=dimension)
+        target_gradient = torch.diff(target, dim=dimension)
+        current = torch.narrow(valid, dimension, 1, valid.shape[dimension] - 1)
+        previous = torch.narrow(valid, dimension, 0, valid.shape[dimension] - 1)
+        gradient_valid = current & previous
+        losses.append(
+            (prediction_gradient - target_gradient).abs()[gradient_valid].mean()
+        )
+    return torch.stack(losses).mean()
 
 
 def low_frequency_projection(
@@ -527,6 +648,10 @@ def main() -> None:
                 args.trajectory_projection_weight,
                 args.trajectory_low_modes,
                 args.full_teacher_distill_weight,
+                args.temporal_delta_weight,
+                args.disparity_tail_weight,
+                args.photometric_hard_weight,
+                args.surface_gradient_weight,
                 surface_strength,
                 args.surface_radiance_mode,
                 args.seed * 100000 + step,
