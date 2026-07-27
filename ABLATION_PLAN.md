@@ -41,7 +41,7 @@ AC residual is erroneous drift or that the correction is task-wide.
 |---|---|---|
 | B1 | Cross-clip DC swap | If it fails, rename the mechanism clip-specific rather than task-wide. |
 | B2 | Train-cohort global normalized-coordinate DC | Tests a transferable single-inference correction. |
-| B3 | Locked one-shot d8k4/d9k4 | Untouched SCARED cohort after all choices are frozen. |
+| B3 | Dataset 8/9 k0--3 video-only audit | Verify every script excludes static k4. |
 | B4 | DRENDS Seq03--14, clustered by organ with illumination nested | Tests whether the result extends beyond three colon sequences. |
 | B5 | Adaptation trajectory at saved steps | Rules out a lucky 500-step checkpoint. |
 | B6 | LR sensitivity with at least three seeds per LR | Tests whether the projection survives adaptation-strength changes. |
@@ -84,7 +84,8 @@ AC residual is erroneous drift or that the correction is task-wide.
 2. Causality/length tests: A7--A8.
 3. In parallel on four GPUs: seeds 2--4, checkpoint interpolation, saved-step
    trajectory, then motion-compensated evaluation.
-4. Freeze all choices and open d8k4/d9k4 once.
+4. Freeze all choices and audit dataset 8/9 k0--3; never include static k4 in
+   video evaluation.
 5. Only after the core claim survives, process additional DRENDS organs and
    run Tier B evidence expansion.
 

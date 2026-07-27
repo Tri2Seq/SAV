@@ -14,6 +14,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--secondary_dir", type=Path, required=True)
     parser.add_argument("--secondary_weight", type=float, required=True)
     parser.add_argument(
+        "--filter_target",
+        choices=("residual", "secondary"),
+        default="residual",
+        help=(
+            "Filter the secondary-minus-primary residual, or filter the "
+            "secondary prediction directly as a generic smoothing control."
+        ),
+    )
+    parser.add_argument(
         "--temporal_reduction",
         choices=(
             "none",
@@ -151,15 +160,26 @@ def main() -> None:
             f"Shape mismatch: {primary.shape} versus {secondary.shape}"
         )
 
-    correction = secondary - primary
-    correction = reduce_temporally(correction, args)
-    if args.spatial_reduction == "scalar":
-        correction = np.mean(correction, axis=(-2, -1), keepdims=True)
-    elif args.spatial_reduction == "row":
-        correction = np.mean(correction, axis=-1, keepdims=True)
-    elif args.spatial_reduction == "column":
-        correction = np.mean(correction, axis=-2, keepdims=True)
-    prediction = primary + args.secondary_weight * correction
+    if args.filter_target == "secondary":
+        if args.spatial_reduction != "none":
+            raise ValueError(
+                "Spatial reduction is only defined for residual filtering"
+            )
+        prediction = reduce_temporally(secondary, args)
+        if len(prediction) == 1 and len(secondary) > 1:
+            prediction = np.broadcast_to(
+                prediction, secondary.shape
+            ).copy()
+    else:
+        correction = secondary - primary
+        correction = reduce_temporally(correction, args)
+        if args.spatial_reduction == "scalar":
+            correction = np.mean(correction, axis=(-2, -1), keepdims=True)
+        elif args.spatial_reduction == "row":
+            correction = np.mean(correction, axis=-1, keepdims=True)
+        elif args.spatial_reduction == "column":
+            correction = np.mean(correction, axis=-2, keepdims=True)
+        prediction = primary + args.secondary_weight * correction
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for primary_path, frame_prediction in zip(primary_paths, prediction):

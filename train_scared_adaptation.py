@@ -14,6 +14,10 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
+from torchvision.models.optical_flow import (
+    Raft_Small_Weights,
+    raft_small,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -66,6 +70,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--temporal_delta_trim_quantile", type=float, default=1.0)
     parser.add_argument("--temporal_delta_tail_coupling", action="store_true")
+    parser.add_argument(
+        "--motion_aligned_temporal_weight", type=float, default=0.0
+    )
+    parser.add_argument("--motion_flow_updates", type=int, default=6)
     parser.add_argument(
         "--temporal_aux_scope", choices=("final", "all"), default="final"
     )
@@ -313,6 +321,7 @@ def trainable_parameters(
 def batch_loss(
     model: StereoAnyVideo,
     teacher: StereoAnyVideo | None,
+    motion_model: torch.nn.Module | None,
     batch: dict[str, torch.Tensor],
     train_iters: int,
     radiometric_aug_strength: float,
@@ -323,6 +332,8 @@ def batch_loss(
     temporal_delta_mode: str,
     temporal_delta_trim_quantile: float,
     temporal_delta_tail_coupling: bool,
+    motion_aligned_temporal_weight: float,
+    motion_flow_updates: int,
     temporal_aux_scope: str,
     disparity_tail_weight: float,
     range_aux_scope: str,
@@ -377,6 +388,7 @@ def batch_loss(
     projection_loss = final_prediction.new_zeros(())
     distill_loss = final_prediction.new_zeros(())
     temporal_delta_loss = final_prediction.new_zeros(())
+    motion_aligned_temporal_loss = final_prediction.new_zeros(())
     disparity_tail_loss = final_prediction.new_zeros(())
     photometric_hard_loss = final_prediction.new_zeros(())
     surface_gradient_loss = final_prediction.new_zeros(())
@@ -422,6 +434,22 @@ def batch_loss(
             ]
         ).mean()
         loss = loss + temporal_delta_weight * temporal_delta_loss
+    if motion_aligned_temporal_weight > 0:
+        if motion_model is None:
+            raise RuntimeError("Motion model is required for aligned loss")
+        motion_aligned_temporal_loss = motion_increment_loss(
+            motion_model,
+            clean_images[:, :, 0],
+            final_prediction,
+            target_disparity,
+            mask,
+            motion_flow_updates,
+        )
+        loss = (
+            loss
+            + motion_aligned_temporal_weight
+            * motion_aligned_temporal_loss
+        )
     if disparity_tail_weight > 0:
         tail_weights = normalized_masked_weights(target_disparity, mask)
         disparity_tail_loss = torch.stack(
@@ -482,6 +510,9 @@ def batch_loss(
         "trajectory_projection_loss": float(projection_loss.detach()),
         "full_teacher_distill_loss": float(distill_loss.detach()),
         "temporal_delta_loss": float(temporal_delta_loss.detach()),
+        "motion_aligned_temporal_loss": float(
+            motion_aligned_temporal_loss.detach()
+        ),
         "disparity_tail_loss": float(disparity_tail_loss.detach()),
         "photometric_hard_loss": float(photometric_hard_loss.detach()),
         "surface_gradient_loss": float(surface_gradient_loss.detach()),
@@ -523,6 +554,88 @@ def temporal_increment_loss(
             1e-6
         )
         error = error * pair_weights
+    return error[pair_valid].mean()
+
+
+def warp_previous(
+    previous: torch.Tensor,
+    current_to_previous: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    _, _, height, width = current_to_previous.shape
+    yy, xx = torch.meshgrid(
+        torch.arange(height, device=previous.device),
+        torch.arange(width, device=previous.device),
+        indexing="ij",
+    )
+    x = xx[None] + current_to_previous[:, 0]
+    y = yy[None] + current_to_previous[:, 1]
+    valid = (x >= 0) & (x <= width - 1) & (y >= 0) & (y <= height - 1)
+    grid = torch.stack(
+        (
+            2.0 * x / max(width - 1, 1) - 1.0,
+            2.0 * y / max(height - 1, 1) - 1.0,
+        ),
+        dim=-1,
+    )
+    warped = F.grid_sample(
+        previous[:, None],
+        grid,
+        mode="bilinear",
+        padding_mode="zeros",
+        align_corners=True,
+    )[:, 0]
+    return warped, valid
+
+
+def motion_increment_loss(
+    motion_model: torch.nn.Module,
+    left_images: torch.Tensor,
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    valid: torch.Tensor,
+    flow_updates: int,
+) -> torch.Tensor:
+    batch, frames, _, height, width = left_images.shape
+    current = (left_images[:, 1:] / 255.0).flatten(0, 1)
+    previous = (left_images[:, :-1] / 255.0).flatten(0, 1)
+    transforms = Raft_Small_Weights.DEFAULT.transforms()
+    flows = []
+    with torch.no_grad(), torch.amp.autocast("cuda", enabled=False):
+        for start in range(0, len(current), 4):
+            first, second = transforms(
+                current[start : start + 4].float(),
+                previous[start : start + 4].float(),
+            )
+            flows.append(
+                motion_model(
+                    first,
+                    second,
+                    num_flow_updates=flow_updates,
+                )[-1]
+            )
+    flow = torch.cat(flows).reshape(
+        batch, frames - 1, 2, height, width
+    ).flatten(0, 1)
+    warped_prediction, flow_valid = warp_previous(
+        prediction[:, :-1].flatten(0, 1), flow
+    )
+    warped_target, _ = warp_previous(
+        target[:, :-1].flatten(0, 1), flow
+    )
+    warped_valid, _ = warp_previous(
+        valid[:, :-1].float().flatten(0, 1), flow
+    )
+    current_prediction = prediction[:, 1:].flatten(0, 1)
+    current_target = target[:, 1:].flatten(0, 1)
+    pair_valid = (
+        valid[:, 1:].flatten(0, 1)
+        & flow_valid
+        & (warped_valid > 0.999)
+    )
+    error = (
+        (current_prediction - warped_prediction)
+        - (current_target - warped_target)
+    ).abs()
     return error[pair_valid].mean()
 
 
@@ -752,6 +865,13 @@ def main() -> None:
         teacher = copy.deepcopy(model)
         teacher.cuda().eval()
         teacher.requires_grad_(False)
+    motion_model = None
+    if args.motion_aligned_temporal_weight > 0:
+        motion_model = raft_small(
+            weights=Raft_Small_Weights.DEFAULT,
+            progress=False,
+        ).cuda().eval()
+        motion_model.requires_grad_(False)
     if args.adaptation_mode == "correlation_adapter":
         model.enable_correlation_adapter(args.correlation_adapter_rank)
     if (
@@ -824,6 +944,7 @@ def main() -> None:
             loss, epe, stats = batch_loss(
                 model,
                 teacher,
+                motion_model,
                 batch,
                 args.train_iters,
                 args.radiometric_aug_strength,
@@ -834,6 +955,8 @@ def main() -> None:
                 args.temporal_delta_mode,
                 args.temporal_delta_trim_quantile,
                 args.temporal_delta_tail_coupling,
+                args.motion_aligned_temporal_weight,
+                args.motion_flow_updates,
                 args.temporal_aux_scope,
                 args.disparity_tail_weight,
                 args.range_aux_scope,

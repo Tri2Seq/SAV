@@ -148,11 +148,10 @@ yet a general algorithm.
 
 ### Required route to an algorithmic claim
 
-1. Without opening d8k4/d9k4, build a causal fast/slow EMA bank selected by a
-   tiny gate using only no-GT motion, stereo-photometric change, and residual
-   variation.
-2. Freeze features, time constants, loss, endpoints, and pass criteria; then
-   open d8k4/d9k4 exactly once and report each clip.
+1. Build a causal fast/slow EMA bank selected by a tiny gate using only no-GT
+   motion, stereo-photometric change, and residual variation.
+2. Freeze features, time constants, loss, endpoints, and pass criteria.
+   Dataset 8/9 k4 are static pairs and remain outside every video protocol.
 3. Evaluate the same frozen model on unused DRENDS Seq03--14/organs. Require
    common-gauge spatial non-inferiority and no systematic DTCE failure.
 4. Before untouched evaluation, complete prefix/future, leave-one-out,
@@ -243,8 +242,7 @@ Middlebury initialization accelerates early SCARED fine-tuning in a
 single-seed development experiment, but does not improve converged accuracy.
 Disparity-specific transfer and source-task retention remain unproven.
 
-Untouched d8k4/d9k4 remain sealed because this candidate failed the durable
-improvement gate.
+d8k4/d9k4 are static pairs and are excluded from video evaluation.
 
 ## 2026-07-27 — Four-mechanism single-seed gate
 
@@ -404,3 +402,112 @@ statement is a near-neutral regularization trend. The next route returns to
 the stronger five-seed LFRP signal and first tests whether residual-only
 low-pass filtering beats generic prediction smoothing, ensembling, and causal
 delay-matched controls before attempting a single-pass causal distillation.
+
+## 2026-07-28 — LFRP specificity gate: rejected
+
+Five-seed controls show that filtering the adaptation residual is not the
+special mechanism. On SCARED, residual Gaussian-5 slightly worsens EPE
+(+0.00027 px), while applying the same low-pass directly to the adapted
+disparity gives comparable spatial accuracy and much better DTCE. On DRENDS,
+generic smoothing reduces DTCE but worsens spatial MAE by about 0.49 mm. The
+supported observation is a spatial/temporal Pareto gap, not residual-frequency
+specificity.
+
+## 2026-07-28 — Frozen motion-aligned transport
+
+A frozen offline filter transports adapted disparities along RAFT-small
+left-image flow, weights a centered five-frame window by temporal Gaussian
+weights and forward/backward flow-cycle confidence, and averages only valid
+transported hypotheses. Radius 2, sigma 1, mean reduction, and flow confidence
+were selected on held d3k3/d4k3/d5k1 before broader evaluation.
+
+On SCARED dataset 8/9 k0--3, seed-0 EPE changes from 1.54059 to 1.53923 px
+and DTCE from 0.77927 to 0.76930 mm; all five aggregate endpoints improve.
+Across five matched adaptation seeds, all five seed aggregates improve every
+endpoint. DTCE improves for all 40 seed-video pairs with a hierarchical 95%
+interval of [-0.01461, -0.00468] mm. The EPE interval
+[-0.00352, 0.00045] px still crosses zero.
+
+The same frozen operation improves DRENDS Seq00--02 common-gauge DTCE for all
+15 seed-sequence pairs. It also improves common-gauge MAE, AbsRel, and DTCE on
+all three DEFOM-Stereo sequences, showing that the behavior is not unique to
+SAV fine-tuning.
+
+On untouched DRENDS Seq03--14, spanning four organs and three illumination
+levels, motion transport applied to direct seed-0 adaptation improves
+common-gauge MAE/AbsRel on 9/12 sequences and DTCE on 10/12. All three paired
+bootstrap intervals exclude zero. More decisively, applying the same frozen
+transport directly to released SAV, with no SCARED adaptation, improves
+MAE 9.68890 to 9.68481 mm, AbsRel 0.070489 to 0.070452, and DTCE 6.30183 to
+6.27186 mm; each improves on 9/12 sequences and has a strictly negative 95%
+interval.
+
+Generic image-coordinate Gaussian smoothing attains lower DTCE but materially
+harms DRENDS spatial accuracy, whereas motion transport gives a smaller
+temporal gain without that spatial penalty. The current evidence supports a
+small cross-model, cross-dataset offline stabilizer and a Pareto improvement,
+not SOTA stereo accuracy, real-time use, or a completed doctoral contribution.
+The main alternative explanation is still generic motion-compensated
+low-pass filtering. The required mechanism kill-shot is raw/identity-flow/
+correct-flow/wrong-flow comparison on both released and adapted SAV, followed
+by motion/occlusion/illumination strata and a single-pass model that internalizes
+the transport objective.
+
+## 2026-07-28 — Material-point transport training
+
+The offline result motivated a single-pass training objective. Frozen
+RAFT-small estimates current-to-previous left-image flow during training only.
+The previous predicted and target disparities are warped to the current image;
+the auxiliary loss penalizes the difference between the predicted and target
+material-point disparity increments. Deployment remains one native SAV forward
+pass with no RAFT, future frames, or additional parameters.
+
+Four matched 500-step seed-0 runs used auxiliary weights 0.1, 0.25, 0.5, and
+1.0. The response is non-monotonic: held EPE deltas versus direct adaptation
+are +0.02285, -0.02175, +0.02434, and -0.04034 px. Weight 1.0 was frozen
+because it improves all five endpoints on all three held clips. It reaches
+4.14393 EPE, 47.2671% bad-2, 2.65393 mm MAE, 0.048202 AbsRel, and
+0.812657 mm DTCE, versus 4.18427/47.9989/2.69833/0.048894/0.815079 direct.
+
+On the frozen dataset 8/9 k0--3 video protocol, the single-pass model improves
+all five aggregates: EPE 1.540592 to 1.537676 px, bad-2 19.5962% to
+19.5359%, MAE 1.477609 to 1.475812 mm, AbsRel 0.0224124 to 0.0223773,
+and DTCE 0.779271 to 0.777693 mm. DTCE improves on 8/8 clips with a 95%
+interval [-0.00252, -0.00084] mm. Spatial intervals cross zero. Static k4 is
+excluded by construction.
+
+On untouched DRENDS Seq03--14, the single-pass model improves matched direct
+adaptation from 9.81285 to 9.79971 mm MAE, 0.070758 to 0.070652 AbsRel, and
+6.32088 to 6.31779 mm DTCE. Each endpoint improves on 8/12 sequences, but
+the intervals cross zero. It does not beat released SAV on DRENDS aggregate,
+so the supported claim is improved SCARED adaptation, not universal external
+superiority.
+
+## 2026-07-28 — Correct-correspondence mechanism kill-shot
+
+The frozen offline filter was evaluated on untouched DRENDS with raw,
+identity-flow, correct RAFT-flow, and temporally shuffled RAFT-flow controls,
+for both released and adapted SAV inputs. All variants share the same
+five-frame Gaussian weights, reducer, and released-SAV affine gauge.
+
+For adapted SAV, correct flow improves over raw with strictly negative
+bootstrap intervals for MAE, AbsRel, and DTCE. Relative to shuffled flow,
+correct flow changes MAE by -0.1084 mm (12/12 sequences), AbsRel by
+-0.000763 (12/12), and DTCE by -0.09228 mm (8/12); all three intervals are
+strictly negative. Released SAV gives the same spatial conclusion, while its
+correct-versus-shuffled DTCE interval crosses zero.
+
+Identity flow reduces DTCE much more aggressively but worsens MAE by about
+0.51 mm. Correct flow beats identity flow in spatial MAE on 12/12 released
+sequences and 11/12 adapted sequences. Thus unaligned smoothing buys temporal
+stability by blurring different material points, whereas correct transport
+occupies a spatial/temporal Pareto point. This rejects the strongest
+"any low-pass works" alternative, while not by itself establishing that RAFT
+warping is algorithmically novel.
+
+The optional offline system applies the same frozen transport to the
+single-pass model. On SCARED dataset 8/9 k0--3 it reaches 1.536510 EPE,
+19.4945% bad-2, 1.473505 mm MAE, 0.0223521 AbsRel, and 0.768628 mm DTCE.
+Against direct adaptation, all five aggregates improve; EPE improves on 6/8,
+DTCE on 8/8, and the MAE and DTCE intervals exclude zero. This is an offline
+accuracy/stability operating point, not the primary deployment claim.
