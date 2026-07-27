@@ -1214,3 +1214,104 @@ tuning cannot repair the missing cross-seed effect in P1 or the wrong
 candidate ordering in P2. The next branch instead tests whether a stronger
 multi-frame geometric foundation prior can replace SAV's VDA branch and
 transfer useful structure under one deployable video model.
+
+---
+
+# Gate 5 — Foundation-prior replacement and witnessed transport
+
+Date: 2026-07-27. Branch: `research/foundation-prior-replacement`.
+
+## Direct replacement controls
+
+Three official video/monocular models were run without architectural changes
+on the held d3k3/d4k3/d5k1 development clips. All values use one oracle affine
+inverse-depth gauge per 20-frame clip, so they measure prior shape and gauge
+stability rather than deployable metric depth.
+
+| prior | macro MAE (mm) | macro DTCE (mm) |
+|---|---:|---:|
+| VDA-S | 5.126 | 0.799 |
+| DARES (released SCARED LoRA) | **3.840** | 1.035 |
+| DA3-BASE, 20-frame joint | 6.801 | 0.804 |
+| EndoDAV (released SCARED video checkpoint) | 5.844 | 0.902 |
+
+DA3 joint inference is materially better than independent inference on d3k3
+(MAE 11.772 to 4.648 mm, DTCE 2.381 to 1.296 mm) and improves d5k1 DTCE
+(1.458 to 0.623 mm), but worsens d4k3 spatial MAE (3.163 to 5.991 mm). It
+contains multi-frame coupling but is not a uniformly stronger prior. On the
+eight already used d8/d9 keyframes, EndoDAV gives 5.212 mm MAE and 0.888 mm
+DTCE, weaker than the previously measured VDA-S result of 4.853/0.806.
+Consequently neither newer DA3 nor endoscopy-specific EndoDAV is accepted as a
+blind VDA replacement.
+
+## Stereo-witnessed shape transport
+
+An oracle complementarity probe at SAV's candidate resolution showed genuine
+headroom. SAV has 2.025 px EPE, while a clip-affine DARES shape prior gives
+1.232 px; the best clipwise convex blend gives 1.033 px and a pixel selector
+gives 0.791 px. The best blend is nevertheless zero on d3k3 and large on
+d4k3/d5k1, so unconditional fusion is invalid.
+
+The first self-certification signal, the fraction of pixels where SAV's centre
+candidate beats all neighbouring candidates, predicts the three development
+clips but fails on the reserved d6--7 confirmation clips. A learned pixel MLP
+also improves development EPE only to 1.728--1.753 px across three seeds and
+slightly harms the easy clip.
+
+A stronger observation is disagreement between heterogeneous stereo witnesses.
+Across 27 d1--7 keyframes, mean SAV--DEFOM disagreement has correlation 0.958
+with SAV EPE. This motivates the constrained transport rule
+
+\[
+  d_{\rm out}=d_{\rm SAV}+\alpha(d_{\rm DARES}^{\rm aligned}-d_{\rm SAV}),
+  \qquad
+  \alpha=\operatorname{clip}\left[
+    18.938\max(\delta^2-0.01^2,0),0,1\right],
+\]
+
+where \(\delta\) is mean SAV--DEFOM disagreement divided by median SAV
+disparity. DARES is aligned only on the lowest-disagreement 20% of pixels to
+the SAV/DEFOM consensus. The zero value and zero derivative in the 1%
+consensus neighbourhood are structural safety constraints.
+
+With the single coefficient fitted on d1--5, the rule improves d3--5 EPE from
+2.025 to 1.213 px and Bad2 from 37.40% to 20.01%. It exactly preserves the
+frozen d6--7 confirmation macro metrics, 0.4096 px EPE and 1.356% Bad2. This
+is a strong internal mechanism result.
+
+It does not improve the used d8/d9 keyframes: every normalized stereo
+disagreement lies between 0.0030 and 0.0066, inside the frozen consensus
+deadzone, so every \(\alpha\) is zero. This is correct abstention, not a
+positive final result. The method therefore cannot replace the deployable
+adaptation fallback.
+
+## Spatial detail transport control
+
+To test whether DEFOM contributes only boundary detail, its instantaneous
+correction was decomposed with a fixed spatial Gaussian scale of 2 pixels and
+only the high-frequency residual was transported. A closed-form d1--5 fit
+gives coefficient 0.652. The intervention is negative on all three cohorts:
+
+| cohort | SAV EPE | detail-transport EPE |
+|---|---:|---:|
+| d3--5 development | **2.0215** | 2.0236 |
+| d6--7 confirmation | **0.4356** | 0.4395 |
+| used d8/d9 keyframes | **0.3912** | 0.3918 |
+
+Bad2 and disparity temporal consistency also worsen. Thus neither low-frequency
+shape transport nor direct high-frequency output transport explains the
+remaining d8/d9 gain needed.
+
+## Gate 5 decision
+
+Gate 5 establishes a useful system design principle—one model proposes shape,
+two independent stereo witnesses determine whether transport is safe—but the
+official-test operating point abstains everywhere. It remains a mechanism
+control, not the claimed system.
+
+The next branch must act during training and inference inside one SAV-derived
+model. Its target is the full-resolution local residual shared by SAV and
+DEFOM on d8/d9, using training-only teachers or features rather than a
+test-time third network. DA3, EndoDAV, fixed prior fusion, candidate-margin
+gating, and output-domain spatial filtering are closed unless new evidence
+changes their causal premise.
