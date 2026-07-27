@@ -58,9 +58,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--trajectory_projection_weight", type=float, default=0.0)
     parser.add_argument("--trajectory_low_modes", type=int, default=2)
     parser.add_argument("--full_teacher_distill_weight", type=float, default=0.0)
+    parser.add_argument("--task_direction_base", type=Path)
+    parser.add_argument(
+        "--task_direction_scope",
+        choices=("spatial", "fnet", "evidence"),
+        default="spatial",
+    )
+    parser.add_argument(
+        "--task_direction_constraint",
+        choices=("halfspace", "tangent"),
+        default="halfspace",
+    )
     parser.add_argument(
         "--adaptation_mode",
-        choices=("full_core", "vda_lora", "correlation_adapter"),
+        choices=(
+            "full_core",
+            "vda_lora",
+            "correlation_adapter",
+            "spatial_frontend",
+            "temporal_recovery",
+        ),
         default="full_core",
     )
     parser.add_argument("--correlation_adapter_rank", type=int, default=8)
@@ -93,6 +110,72 @@ def load_checkpoint(model: StereoAnyVideo, path: Path) -> None:
     if next(iter(state)).startswith("module."):
         state = {key.removeprefix("module."): value for key, value in state.items()}
     model.load_state_dict(state, strict=True)
+
+
+def checkpoint_state(path: Path) -> dict[str, torch.Tensor]:
+    state = torch.load(path, map_location="cpu")
+    if "model" in state:
+        state = state["model"]
+    if "state_dict" in state:
+        state = state["state_dict"]
+    if next(iter(state)).startswith("module."):
+        state = {
+            key.removeprefix("module."): value
+            for key, value in state.items()
+        }
+    return state
+
+
+def build_task_direction(
+    model: StereoAnyVideo,
+    base_path: Path,
+    scope: str,
+) -> list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+    prefixes = {
+        "spatial": ("fnet.", "depthnet.conv.", "corr_mlp."),
+        "fnet": ("fnet.",),
+        "evidence": ("depthnet.conv.", "corr_mlp."),
+    }[scope]
+    base_state = checkpoint_state(base_path)
+    direction = []
+    for name, parameter in model.named_parameters():
+        if not name.startswith(prefixes):
+            continue
+        base = base_state[name].to(
+            device=parameter.device,
+            dtype=parameter.dtype,
+        )
+        vector = parameter.detach().clone() - base
+        direction.append((parameter, base, vector))
+    if not direction:
+        raise RuntimeError(f"No task-direction parameters selected for {scope}")
+    energy = sum(vector.double().square().sum() for _, _, vector in direction)
+    if float(energy) <= 0:
+        raise RuntimeError("Source checkpoint has a zero task direction")
+    return direction
+
+
+@torch.no_grad()
+def project_task_direction(
+    direction: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]],
+    constraint: str,
+) -> tuple[float, float]:
+    numerator = sum(
+        ((parameter - base).double() * vector.double()).sum()
+        for parameter, base, vector in direction
+    )
+    denominator = sum(
+        vector.double().square().sum()
+        for _, _, vector in direction
+    )
+    coefficient = numerator / denominator
+    one = coefficient.new_tensor(1.0)
+    target = one if constraint == "tangent" else torch.maximum(coefficient, one)
+    correction = target - coefficient
+    if float(correction) != 0:
+        for parameter, _, vector in direction:
+            parameter.add_(correction.to(parameter.dtype) * vector)
+    return float(coefficient), float(target)
 
 
 def seed_everything(seed: int) -> None:
@@ -148,6 +231,21 @@ def trainable_parameters(
     vda_lora_rank: int,
     vda_lora_alpha: float,
 ):
+    if adaptation_mode in ("spatial_frontend", "temporal_recovery"):
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+        if adaptation_mode == "spatial_frontend":
+            modules = (model.fnet, model.depthnet.conv, model.corr_mlp)
+        else:
+            modules = (model.cnet, model.update_block)
+        for module in modules:
+            for parameter in module.parameters():
+                parameter.requires_grad_(True)
+        return [
+            parameter for parameter in model.parameters()
+            if parameter.requires_grad
+        ]
+
     if adaptation_mode == "correlation_adapter":
         for parameter in model.parameters():
             parameter.requires_grad_(False)
@@ -371,6 +469,17 @@ def main() -> None:
     model.cuda().train()
     model.freeze_bn()
     model.depthnet.depthanything.eval()
+    task_direction = None
+    if args.task_direction_base is not None:
+        if args.adaptation_mode != "full_core":
+            raise ValueError(
+                "task-direction preservation requires full_core adaptation"
+            )
+        task_direction = build_task_direction(
+            model,
+            args.task_direction_base,
+            args.task_direction_scope,
+        )
     optimizer = torch.optim.AdamW(
         parameters,
         lr=args.lr,
@@ -427,6 +536,16 @@ def main() -> None:
         torch.nn.utils.clip_grad_norm_(parameters, 1.0)
         scaler.step(optimizer)
         scaler.update()
+        task_coefficient_before = None
+        task_coefficient_after = None
+        if task_direction is not None:
+            (
+                task_coefficient_before,
+                task_coefficient_after,
+            ) = project_task_direction(
+                task_direction,
+                args.task_direction_constraint,
+            )
         if scheduler is not None and step < args.steps:
             scheduler.step()
         print(
@@ -437,6 +556,12 @@ def main() -> None:
                     "train_epe": epe,
                     "learning_rate": optimizer.param_groups[0]["lr"],
                     "surface_radiance_strength": surface_strength,
+                    "task_direction_coefficient_before": (
+                        task_coefficient_before
+                    ),
+                    "task_direction_coefficient_after": (
+                        task_coefficient_after
+                    ),
                     **stats,
                 }
             ),
