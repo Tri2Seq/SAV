@@ -393,7 +393,7 @@ def batch_loss(
             absolute_error, tail_weights, mask
         )
         loss = loss + disparity_tail_weight * disparity_tail_loss
-    if photometric_hard_weight > 0:
+    if photometric_hard_weight != 0:
         discrepancy = stereo_discrepancy_at_target(
             clean_images, target_disparity
         )

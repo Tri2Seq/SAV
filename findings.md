@@ -261,3 +261,15 @@ increment supervision instead improves d3k3 and d4k3 but harms d5k1. Range
 weighting improves every d5 disparity quartile, so the result is not a
 large-bin metric artifact. This complementarity selects coupled range-motion
 risk as the next single-seed mechanism gate.
+
+## 2026-07-27 — Range-motion coupling gate
+
+Coupling disparity-range weights to supervised temporal increments improves all
+five held-development metrics over direct adaptation and over range-only
+training at step 500. It reaches 4.1682 EPE, 47.4509% bad-2, 2.6756 mm depth
+MAE, 0.04856 AbsRel, and 0.81459 mm DTCE. The direct reference is
+4.1843/47.9989/2.6983/0.04889/0.81508.
+
+Simple addition, motion trimming, and log-disparity increments are weaker.
+The selected coupling still worsens d4k3 and improves aggregate EPE by only
+0.39%, so it is retained as a positive mechanism seed rather than a claim.
