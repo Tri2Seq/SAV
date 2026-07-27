@@ -1315,3 +1315,23 @@ DEFOM on d8/d9, using training-only teachers or features rather than a
 test-time third network. DA3, EndoDAV, fixed prior fusion, candidate-margin
 gating, and output-domain spatial filtering are closed unless new evidence
 changes their causal premise.
+
+## Gate 6 opening control: normalized phase refinement
+
+The first single-model/local control uses no external network. Left and right
+images are locally contrast-normalized, the right image and horizontal
+derivative are warped by SAV disparity, and a robust 5x5 Gauss--Newton update
+is computed and clipped to two pixels. Its single coefficient is fitted in
+closed form on d1--5 and equals -0.309.
+
+The update is negative across every cohort. EPE changes from 2.0215 to 2.0258
+on d3--5, 0.4356 to 0.4531 on d6--7, and 0.3912 to 0.4030 on the used d8/d9
+keyframes. Disparity temporal consistency also worsens in all three cohorts.
+Local normalization therefore does not make direct brightness-gradient
+refinement valid under endoscopic view-dependent radiance. Window, clipping,
+and damping sweeps are disallowed.
+
+The next allowed intervention is training-only feature/candidate distillation
+into one SAV-derived student. External image or monocular models may act as
+teachers, but no extra model, oracle gauge, output filter, or non-causal
+ensemble may be required at inference.
