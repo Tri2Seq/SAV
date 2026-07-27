@@ -302,3 +302,9 @@ keyframes improve EPE. The 0.16% EPE margin is not a large gap.
 d8k4 and d9k4 each contain only one frame, so SAV's video sliding-window
 inference returns no predictions. They are not valid untouched video clips and
 will not be manufactured into video evidence by frame repetition.
+
+An isolated `scared_toolkit` re-extraction confirms this is source-data design,
+not preprocessing corruption. The raw k4 directories have no video or sequence
+GT archives, the toolkit explicitly handles the fifth keyframe as one frame,
+and all regenerated rectified images, disparities, and calibration files are
+byte-identical to `scared_processed`. No dataset files were replaced.

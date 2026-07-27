@@ -51,6 +51,23 @@ OpenCV SGBM on `dataset_1/keyframe_1` frame 0 agrees with the GT at
 **Pearson 0.9894 / Spearman 0.9882** (mean disparity 71.76 vs 70.91). The labels
 describe the images.
 
+### Keyframe 4 is intentionally static
+
+`dataset_8/keyframe_4` and `dataset_9/keyframe_4` are the fifth keyframes
+(zero-based numbering). Their raw directories contain one stereo pair, depth
+TIFFs, calibration, and a point cloud, but no `rgb.mp4`,
+`frame_data.tar.gz`, or `scene_points.tar.gz`. The matching
+`test_dataset_8/9/keyframe_4` directories also contain only one stereo pair and
+calibration.
+
+This was audited with the dedicated `scared_toolkit` conda environment.
+Running `scripts.extract_sequence_dataset` with disparity scale 128 reconstructs
+exactly one frame for each keyframe. The regenerated left image, right image,
+disparity PNG, and `stereo_calib.json` are byte-identical to
+`scared_processed`. Therefore the processed data are not truncated and cannot
+be repaired into videos. Keyframes 0--3 are the dataset 8/9 video protocol;
+keyframe 4 may only be reported under a separate static-stereo protocol.
+
 ## Private set (`data_240316_nerf_pGT`) — labels are not usable
 
 Layout: `<seq>/{center, baseline_{0.025,0.050,0.075,0.100}/{left,right,disp}}`,
