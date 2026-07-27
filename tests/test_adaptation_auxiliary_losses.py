@@ -1,6 +1,7 @@
 import torch
 
 from stereoanyvideo.train_scared_adaptation import (
+    auxiliary_predictions,
     centered_weighted_loss,
     normalized_masked_weights,
     spatial_curvature_loss,
@@ -15,6 +16,12 @@ def test_temporal_increment_loss_is_zero_for_constant_bias():
     prediction = target + 4.0
     valid = torch.ones_like(target, dtype=torch.bool)
     assert temporal_increment_loss(prediction, target, valid) == 0
+
+
+def test_auxiliary_scope_selects_final_or_all_iterations():
+    predictions = [torch.tensor(float(index)) for index in range(3)]
+    assert auxiliary_predictions(predictions, "final") == predictions[-1:]
+    assert auxiliary_predictions(predictions, "all") == predictions
 
 
 def test_log_temporal_increment_ignores_global_scale():

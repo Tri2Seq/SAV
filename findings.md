@@ -314,6 +314,18 @@ selected 0.25 setting. Their held-development EPE values are respectively
 response rejects further scalar tuning. The next gate changes surface
 coordinates and differential order rather than optimization hyperparameters.
 
+## 2026-07-28 — Geometry coordinates and trajectory averaging
+
+Multi-scale disparity, multi-scale log-disparity, multi-scale inverse-disparity,
+and slope-plus-curvature objectives reach 4.1820, 4.1470, 4.1444, and 4.1421
+held EPE. None beats the selected single-scale disparity slope at 4.1332.
+
+The selected mechanism has complementary step-400 and step-500 checkpoints.
+Their weight average reaches 4.0953 EPE and improves all five held metrics over
+direct adaptation. On dataset 8/9 k0--3 it reaches 1.53878 EPE, weaker than the
+single step-500 mechanism at 1.53806. Trajectory averaging is therefore an
+engineering control, not the cross-dataset solution.
+
 An isolated `scared_toolkit` re-extraction confirms this is source-data design,
 not preprocessing corruption. The raw k4 directories have no video or sequence
 GT archives, the toolkit explicitly handles the fifth keyframe as one frame,

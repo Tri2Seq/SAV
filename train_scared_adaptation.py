@@ -66,7 +66,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--temporal_delta_trim_quantile", type=float, default=1.0)
     parser.add_argument("--temporal_delta_tail_coupling", action="store_true")
+    parser.add_argument(
+        "--temporal_aux_scope", choices=("final", "all"), default="final"
+    )
     parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
+    parser.add_argument(
+        "--range_aux_scope", choices=("final", "all"), default="final"
+    )
     parser.add_argument("--photometric_hard_weight", type=float, default=0.0)
     parser.add_argument("--surface_gradient_weight", type=float, default=0.0)
     parser.add_argument(
@@ -78,6 +84,9 @@ def parse_args() -> argparse.Namespace:
         "--surface_gradient_scales", type=int, nargs="+", default=[1]
     )
     parser.add_argument("--surface_curvature_weight", type=float, default=0.0)
+    parser.add_argument(
+        "--surface_aux_scope", choices=("final", "all"), default="final"
+    )
     parser.add_argument("--task_direction_base", type=Path)
     parser.add_argument(
         "--task_direction_scope",
@@ -314,12 +323,15 @@ def batch_loss(
     temporal_delta_mode: str,
     temporal_delta_trim_quantile: float,
     temporal_delta_tail_coupling: bool,
+    temporal_aux_scope: str,
     disparity_tail_weight: float,
+    range_aux_scope: str,
     photometric_hard_weight: float,
     surface_gradient_weight: float,
     surface_gradient_mode: str,
     surface_gradient_scales: list[int],
     surface_curvature_weight: float,
+    surface_aux_scope: str,
     surface_radiance_strength: float | None,
     surface_radiance_mode: str,
     radiance_seed: int,
@@ -357,7 +369,11 @@ def batch_loss(
         loss = loss + frame_loss / images.shape[1]
         final_epes.append(metrics["epe"])
     mask = valid[:, :, 0].bool()
-    final_prediction = predictions[-1].permute(1, 0, 2, 3, 4)[:, :, 0]
+    refinement_predictions = [
+        prediction.permute(1, 0, 2, 3, 4)[:, :, 0]
+        for prediction in predictions
+    ]
+    final_prediction = refinement_predictions[-1]
     projection_loss = final_prediction.new_zeros(())
     distill_loss = final_prediction.new_zeros(())
     temporal_delta_loss = final_prediction.new_zeros(())
@@ -390,21 +406,36 @@ def batch_loss(
             temporal_weights = normalized_masked_weights(
                 target_disparity, mask
             )
-        temporal_delta_loss = temporal_increment_loss(
-            final_prediction,
-            target_disparity,
-            mask,
-            mode=temporal_delta_mode,
-            trim_quantile=temporal_delta_trim_quantile,
-            weights=temporal_weights,
-        )
+        temporal_delta_loss = torch.stack(
+            [
+                temporal_increment_loss(
+                    auxiliary_prediction,
+                    target_disparity,
+                    mask,
+                    mode=temporal_delta_mode,
+                    trim_quantile=temporal_delta_trim_quantile,
+                    weights=temporal_weights,
+                )
+                for auxiliary_prediction in auxiliary_predictions(
+                    refinement_predictions, temporal_aux_scope
+                )
+            ]
+        ).mean()
         loss = loss + temporal_delta_weight * temporal_delta_loss
-    absolute_error = (final_prediction - target_disparity).abs()
     if disparity_tail_weight > 0:
         tail_weights = normalized_masked_weights(target_disparity, mask)
-        disparity_tail_loss = centered_weighted_loss(
-            absolute_error, tail_weights, mask
-        )
+        disparity_tail_loss = torch.stack(
+            [
+                centered_weighted_loss(
+                    (auxiliary_prediction - target_disparity).abs(),
+                    tail_weights,
+                    mask,
+                )
+                for auxiliary_prediction in auxiliary_predictions(
+                    refinement_predictions, range_aux_scope
+                )
+            ]
+        ).mean()
         loss = loss + disparity_tail_weight * disparity_tail_loss
     if photometric_hard_weight != 0:
         discrepancy = stereo_discrepancy_at_target(
@@ -412,22 +443,38 @@ def batch_loss(
         )
         photometric_weights = normalized_masked_weights(discrepancy, mask)
         photometric_hard_loss = centered_weighted_loss(
-            absolute_error, photometric_weights, mask
+            (final_prediction - target_disparity).abs(),
+            photometric_weights,
+            mask,
         )
         loss = loss + photometric_hard_weight * photometric_hard_loss
     if surface_gradient_weight > 0:
-        surface_gradient_loss = spatial_gradient_loss(
-            final_prediction,
-            target_disparity,
-            mask,
-            mode=surface_gradient_mode,
-            scales=surface_gradient_scales,
-        )
+        surface_gradient_loss = torch.stack(
+            [
+                spatial_gradient_loss(
+                    auxiliary_prediction,
+                    target_disparity,
+                    mask,
+                    mode=surface_gradient_mode,
+                    scales=surface_gradient_scales,
+                )
+                for auxiliary_prediction in auxiliary_predictions(
+                    refinement_predictions, surface_aux_scope
+                )
+            ]
+        ).mean()
         loss = loss + surface_gradient_weight * surface_gradient_loss
     if surface_curvature_weight > 0:
-        surface_curvature_loss = spatial_curvature_loss(
-            final_prediction, target_disparity, mask
-        )
+        surface_curvature_loss = torch.stack(
+            [
+                spatial_curvature_loss(
+                    auxiliary_prediction, target_disparity, mask
+                )
+                for auxiliary_prediction in auxiliary_predictions(
+                    refinement_predictions, surface_aux_scope
+                )
+            ]
+        ).mean()
         loss = loss + surface_curvature_weight * surface_curvature_loss
     stats = {
         "prediction_median": float(final_prediction[mask].median()),
@@ -477,6 +524,17 @@ def temporal_increment_loss(
         )
         error = error * pair_weights
     return error[pair_valid].mean()
+
+
+def auxiliary_predictions(
+    predictions: list[torch.Tensor],
+    scope: str,
+) -> list[torch.Tensor]:
+    if scope == "final":
+        return predictions[-1:]
+    if scope == "all":
+        return predictions
+    raise ValueError(f"Unknown auxiliary scope: {scope}")
 
 
 def normalized_masked_weights(
@@ -776,12 +834,15 @@ def main() -> None:
                 args.temporal_delta_mode,
                 args.temporal_delta_trim_quantile,
                 args.temporal_delta_tail_coupling,
+                args.temporal_aux_scope,
                 args.disparity_tail_weight,
+                args.range_aux_scope,
                 args.photometric_hard_weight,
                 args.surface_gradient_weight,
                 args.surface_gradient_mode,
                 args.surface_gradient_scales,
                 args.surface_curvature_weight,
+                args.surface_aux_scope,
                 surface_strength,
                 args.surface_radiance_mode,
                 args.seed * 100000 + step,
