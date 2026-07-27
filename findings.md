@@ -639,3 +639,26 @@ EPE, MAE, and DTCE on at least 2/3 clips, recover at least half of the
 offline teacher gain, beat shuffled flow on all three endpoints, and preserve
 identity smoothing's temporal gain while improving its spatial endpoints.
 Failure on any gate rejects the route without testing dataset 8/9.
+
+## 2026-07-28 — Privileged transport distillation: rejected
+
+All four preregistered seed-0 branches completed 500 steps and were selected
+only on held d3k3/d4k3/d5k1. Correct-flow distillation strongly improves the
+direct-adaptation baseline: mean EPE changes from 4.18427 to 3.77612 px, MAE
+from 2.69833 to 2.45962 mm, and DTCE from 0.815079 to 0.809122 mm. The three
+primary endpoints improve on 2/3, 3/3, and 3/3 clips, respectively.
+
+The improvement does not pass the causal controls. Video-shuffled transport
+reaches 3.70226 px EPE, 2.43150 mm MAE, and 0.800164 mm DTCE. Correct
+transport is therefore worse by 0.07386 px, 0.02812 mm, and 0.00896 mm,
+losing on every clip for all three primary endpoints. Correct transport also
+recovers only 45.9% of the offline teacher's DTCE gain, below the
+preregistered 50% threshold. Identity-flow distillation is weaker spatially,
+and correct transport retains 81.1% of its temporal gain, so the identity
+gate alone passes.
+
+The large common improvement is attributable to a second stage of recurrent
+self-distillation or regularization, not specifically to correct
+material-point transport. This candidate is rejected without any dataset
+8/9 evaluation. The final video protocol remains dataset 8/9 keyframes 0--3
+only; static keyframe 4 is excluded.
