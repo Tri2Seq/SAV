@@ -1,0 +1,16 @@
+{
+  "workflow": "research-refine",
+  "status": "completed",
+  "started_at": "2026-07-27T20:00:00+08:00",
+  "branch": "research/radiance-orbit-adaptation",
+  "phase": "done",
+  "round": 4,
+  "reviewer": "/root/crom_strict_reviewer",
+  "reviewer_model": "gpt-5.6-sol",
+  "last_score": 9.1,
+  "last_verdict": "READY",
+  "target_score": 9,
+  "max_rounds": 5,
+  "problem_anchor": "Estimate accurate and temporally stable metric depth from stereo endoscopic video. Use SCARED datasets 1--7 for training and datasets 8--9 for testing following the EndoDAV split, with DRENDS as the secondary transfer benchmark. Start from the released Stereo Any Video checkpoint and preserve its natural video prior. The required advance is a mechanism that beats both released SAV and equal-budget long SCARED fine-tuning; it may not rely on a test-time teacher, checkpoint ensemble, oracle gauge, or output filter.",
+  "proposal": "refine-logs/radiance-orbit/round-0-initial-proposal.md"
+}

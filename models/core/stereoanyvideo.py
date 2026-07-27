@@ -17,6 +17,10 @@ from stereoanyvideo.models.core.dichromatic import (
     DichromaticFeatureExtractor,
     RadiometricTransportGate,
 )
+from stereoanyvideo.models.core.matching_adapter import (
+    LinearMatchingAdapter,
+    center_candidate_evidence,
+)
 from stereoanyvideo.models.core.utils.utils import InputPadder, interp
 
 autocast = torch.cuda.amp.autocast
@@ -118,6 +122,70 @@ class StereoAnyVideo(nn.Module):
                 ]
             )
             self.correlation_adapter.to(self.corr_mlp.fc1.weight.device)
+
+    def enable_matching_adapter(self, rank=8):
+        if not hasattr(self, "matching_adapter"):
+            self.matching_adapter = LinearMatchingAdapter(rank=rank)
+            self.matching_adapter.to(self.corr_mlp.fc1.weight.device)
+
+    def local_candidate_evidence(
+        self,
+        image1,
+        image2,
+        disparity,
+        epsilon,
+    ):
+        """Return wide-AAPC center-row evidence around a GT disparity anchor."""
+        batch, frames, _, image_height, image_width = image1.shape
+        mean = image1.new_tensor([0.485, 0.456, 0.406]).view(
+            1, 1, 3, 1, 1
+        )
+        std = image1.new_tensor([0.229, 0.224, 0.225]).view(
+            1, 1, 3, 1, 1
+        )
+        normalized1 = (image1 / 255.0 - mean) / std
+        normalized2 = (image2 / 255.0 - mean) / std
+        with autocast(enabled=self.mixed_precision):
+            depth1 = self.depthnet(normalized1.float())
+            depth2 = self.depthnet(normalized2.float())
+            feature1 = self.fnet(
+                normalized1.float().flatten(0, 1)
+            ).unflatten(0, (batch, frames))
+            feature2 = self.fnet(
+                normalized2.float().flatten(0, 1)
+            ).unflatten(0, (batch, frames))
+        feature1 = torch.cat((depth1, feature1), dim=2).flatten(0, 1)
+        feature2 = torch.cat((depth2, feature2), dim=2).flatten(0, 1)
+        if hasattr(self, "matching_adapter"):
+            feature1 = self.matching_adapter(feature1)
+            feature2 = self.matching_adapter(feature2)
+
+        feature_height, feature_width = feature1.shape[-2:]
+        feature_disparity = F.interpolate(
+            disparity.flatten(0, 1).unsqueeze(1),
+            size=(feature_height, feature_width),
+            mode="bilinear",
+            align_corners=True,
+        )[:, 0]
+        feature_disparity *= feature_width / image_width
+        anchor = feature_disparity.new_zeros(
+            batch * frames,
+            2,
+            feature_height,
+            feature_width,
+        )
+        anchor[:, 0] = feature_disparity + epsilon
+        correlation = AAPC(feature1, feature2).correlation(
+            feature1,
+            feature2,
+            anchor,
+            small_patch=False,
+        )
+        evidence = center_candidate_evidence(correlation)
+        return (
+            evidence.unflatten(0, (batch, frames)),
+            feature_disparity.unflatten(0, (batch, frames)),
+        )
 
     def enable_dichromatic_correlation(
         self,
@@ -289,6 +357,9 @@ class StereoAnyVideo(nn.Module):
 
         fmap1 = torch.cat((fmap1_depth_feature, fmap1_fnet_feature), dim=2).flatten(0, 1)
         fmap2 = torch.cat((fmap2_depth_feature, fmap2_fnet_feature), dim=2).flatten(0, 1)
+        if hasattr(self, "matching_adapter"):
+            fmap1 = self.matching_adapter(fmap1)
+            fmap2 = self.matching_adapter(fmap2)
 
         context = torch.cat((fmap1_depth_feature, fmap1_cnet_feature), dim=2).flatten(0, 1)
 
