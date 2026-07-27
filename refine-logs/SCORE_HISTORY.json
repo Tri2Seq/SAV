@@ -1,0 +1,37 @@
+[
+  {
+    "round": 1,
+    "score": 7,
+    "verdict": "NOT READY",
+    "reviewer": "gpt-5.6-terra",
+    "reviewer_reasoning": "high"
+  },
+  {
+    "round": 2,
+    "score": 6,
+    "verdict": "NOT READY",
+    "reviewer": "gpt-5.6-terra",
+    "reviewer_reasoning": "high"
+  },
+  {
+    "round": 3,
+    "score": 7,
+    "verdict": "NOT READY",
+    "reviewer": "gpt-5.6-terra",
+    "reviewer_reasoning": "high"
+  },
+  {
+    "round": 4,
+    "score": 6,
+    "verdict": "NOT READY",
+    "reviewer": "gpt-5.6-terra",
+    "reviewer_reasoning": "high"
+  },
+  {
+    "round": 5,
+    "score": 8,
+    "verdict": "NOT READY",
+    "reviewer": "gpt-5.6-terra",
+    "reviewer_reasoning": "high"
+  }
+]

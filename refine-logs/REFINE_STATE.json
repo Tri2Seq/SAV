@@ -1,0 +1,28 @@
+{
+  "workflow": "research-refine",
+  "status": "completed-not-ready",
+  "started_at": "2026-07-27T16:54:37+08:00",
+  "branch": "research/ambiguity-transport",
+  "problem_anchor": {
+    "task": "stereo endoscopic video depth estimation",
+    "primary_benchmark": "SCARED, train datasets 1-7 and test datasets 8-9 following the EndoDAV split",
+    "secondary_benchmark": "DRENDS",
+    "non_negotiable_goal": "a mechanism-level advance beyond ordinary fine-tuning, with excellent accuracy and temporal consistency",
+    "frozen_fallback": "short cross-seed adapted-checkpoint soup plus local frame-reference projection"
+  },
+  "reviewer": {
+    "task": "/root/apct_reviewer_fast",
+    "model": "gpt-5.6-terra",
+    "reasoning": "high",
+    "note": "fallback after gpt-5.6-sol xhigh reviewer became unresponsive"
+  },
+  "current_round": 5,
+  "max_rounds": 5,
+  "target_score": 9,
+  "files": {
+    "initial_proposal": "refine-logs/round-0-initial-proposal.md",
+    "final_proposal": "refine-logs/FINAL_PROPOSAL.md",
+    "review_summary": "refine-logs/REVIEW_SUMMARY.md",
+    "refinement_report": "refine-logs/REFINEMENT_REPORT.md"
+  }
+}
