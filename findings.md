@@ -707,3 +707,42 @@ No residual adapter is trained, and dataset 8/9 remains untouched. This
 closes explicit transport distillation: correct material transport has a
 repeatable inference-time temporal benefit, but the current evidence does
 not support its causal internalization into a native SAV deployment.
+
+## 2026-07-28 — Preregistered material-transport system gate
+
+The distillation route is closed, but two independently supported mechanisms
+remain: ground-truth material-point increment training and exact inference-time
+material-point aggregation. Their fixed composition is evaluated without new
+training or parameters. The seed-0, weight-1, 500-step increment model supplies
+the disparity video; the exact radius-2, sigma-1, flow-cycle-confidence
+Gaussian mean supplies the inference operator.
+
+Held d3k3/d4k3/d5k1 compare correct, identity, and temporally shuffled flow.
+The composition advances only if correct flow improves the unfiltered
+increment model in EPE, MAE, and DTCE on at least 2/3 clips; beats shuffled
+flow in aggregate EPE, MAE, and DTCE; improves EPE and MAE over identity flow
+while retaining at least 80% of any identity DTCE gain; and beats the existing
+direct-adaptation plus correct-flow system in all three primary endpoints.
+The operator, window, reducer, confidence, training checkpoint, and seed are
+fixed. Failure closes the composition without dataset 8/9 access.
+
+## 2026-07-28 — Material-transport system gate: rejected
+
+Correct inference-time aggregation improves the increment-trained model on
+all three held clips. Mean EPE changes from 4.14393 to 4.13970 px, MAE from
+2.65393 to 2.64958 mm, and DTCE from 0.812657 to 0.800165 mm. The composition
+also beats direct adaptation plus correct aggregation on all five endpoints
+and all three clips.
+
+The flow-control gate repeats the frozen-residual result. Correct aggregation
+has 0.00026 px worse EPE than temporally shuffled aggregation and 0.00124 px
+worse EPE than identity aggregation. It improves MAE over both controls and
+DTCE over shuffled, but identity has lower DTCE. Thus correct material flow
+does not uniquely explain the aggregation benefit after strong adaptation.
+
+The composition is rejected without dataset 8/9 access. Output transport,
+transport-target distillation, frozen residual distillation, and the composed
+training/inference system are now closed. The supported result is narrower:
+material-point increment supervision transfers a small stable temporal gain,
+and aggregation improves temporal consistency, but generic local smoothing
+remains an equally strong explanation for the latter on adapted SCARED.
