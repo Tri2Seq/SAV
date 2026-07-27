@@ -75,6 +75,23 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--motion_flow_updates", type=int, default=6)
     parser.add_argument(
+        "--motion_flow_control",
+        choices=("correct", "identity", "temporal_shuffle"),
+        default="correct",
+    )
+    parser.add_argument(
+        "--motion_increment_target",
+        choices=(
+            "ground_truth",
+            "zero",
+            "centered_ground_truth",
+            "centered_zero",
+            "reliability_shrinkage",
+            "shuffled_reliability",
+        ),
+        default="ground_truth",
+    )
+    parser.add_argument(
         "--temporal_aux_scope", choices=("final", "all"), default="final"
     )
     parser.add_argument("--disparity_tail_weight", type=float, default=0.0)
@@ -334,6 +351,8 @@ def batch_loss(
     temporal_delta_tail_coupling: bool,
     motion_aligned_temporal_weight: float,
     motion_flow_updates: int,
+    motion_flow_control: str,
+    motion_increment_target: str,
     temporal_aux_scope: str,
     disparity_tail_weight: float,
     range_aux_scope: str,
@@ -444,6 +463,8 @@ def batch_loss(
             target_disparity,
             mask,
             motion_flow_updates,
+            motion_flow_control,
+            motion_increment_target,
         )
         loss = (
             loss
@@ -561,6 +582,9 @@ def warp_previous(
     previous: torch.Tensor,
     current_to_previous: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
+    squeeze_channel = previous.ndim == 3
+    if squeeze_channel:
+        previous = previous[:, None]
     _, _, height, width = current_to_previous.shape
     yy, xx = torch.meshgrid(
         torch.arange(height, device=previous.device),
@@ -578,13 +602,55 @@ def warp_previous(
         dim=-1,
     )
     warped = F.grid_sample(
-        previous[:, None],
+        previous,
         grid,
         mode="bilinear",
         padding_mode="zeros",
         align_corners=True,
-    )[:, 0]
+    )
+    if squeeze_channel:
+        warped = warped[:, 0]
     return warped, valid
+
+
+def controlled_motion_flow(
+    flow: torch.Tensor,
+    frames: int,
+    flow_control: str,
+) -> torch.Tensor:
+    if flow_control == "identity":
+        return torch.zeros_like(flow)
+    if flow_control == "temporal_shuffle":
+        if frames < 3:
+            raise ValueError("Temporal flow shuffle needs at least 3 frames")
+        return torch.roll(flow, shifts=1, dims=1)
+    if flow_control != "correct":
+        raise ValueError(f"Unknown motion flow control: {flow_control}")
+    return flow
+
+
+def estimate_motion_flow(
+    motion_model: torch.nn.Module,
+    first_images: torch.Tensor,
+    second_images: torch.Tensor,
+    flow_updates: int,
+) -> torch.Tensor:
+    transforms = Raft_Small_Weights.DEFAULT.transforms()
+    flows = []
+    with torch.no_grad(), torch.amp.autocast("cuda", enabled=False):
+        for start in range(0, len(first_images), 4):
+            first, second = transforms(
+                first_images[start : start + 4].float(),
+                second_images[start : start + 4].float(),
+            )
+            flows.append(
+                motion_model(
+                    first,
+                    second,
+                    num_flow_updates=flow_updates,
+                )[-1]
+            )
+    return torch.cat(flows)
 
 
 def motion_increment_loss(
@@ -594,28 +660,19 @@ def motion_increment_loss(
     target: torch.Tensor,
     valid: torch.Tensor,
     flow_updates: int,
+    flow_control: str,
+    increment_target: str,
 ) -> torch.Tensor:
     batch, frames, _, height, width = left_images.shape
     current = (left_images[:, 1:] / 255.0).flatten(0, 1)
     previous = (left_images[:, :-1] / 255.0).flatten(0, 1)
-    transforms = Raft_Small_Weights.DEFAULT.transforms()
-    flows = []
-    with torch.no_grad(), torch.amp.autocast("cuda", enabled=False):
-        for start in range(0, len(current), 4):
-            first, second = transforms(
-                current[start : start + 4].float(),
-                previous[start : start + 4].float(),
-            )
-            flows.append(
-                motion_model(
-                    first,
-                    second,
-                    num_flow_updates=flow_updates,
-                )[-1]
-            )
-    flow = torch.cat(flows).reshape(
+    flow = estimate_motion_flow(
+        motion_model, current, previous, flow_updates
+    ).reshape(
         batch, frames - 1, 2, height, width
-    ).flatten(0, 1)
+    )
+    flow = controlled_motion_flow(flow, frames, flow_control)
+    flow = flow.flatten(0, 1)
     warped_prediction, flow_valid = warp_previous(
         prediction[:, :-1].flatten(0, 1), flow
     )
@@ -632,11 +689,101 @@ def motion_increment_loss(
         & flow_valid
         & (warped_valid > 0.999)
     )
+    prediction_increment = current_prediction - warped_prediction
+    if increment_target in ("ground_truth", "zero"):
+        if increment_target == "ground_truth":
+            target_increment = current_target - warped_target
+        else:
+            target_increment = torch.zeros_like(prediction_increment)
+        error = (prediction_increment - target_increment).abs()
+        return error[pair_valid].mean()
+
+    if frames < 3:
+        raise ValueError(
+            "Centered motion increment targets need at least 3 frames"
+        )
+    reverse_flow = estimate_motion_flow(
+        motion_model, previous, current, flow_updates
+    ).reshape(
+        batch, frames - 1, 2, height, width
+    )
+    reverse_flow = controlled_motion_flow(
+        reverse_flow, frames, flow_control
+    )
+    backward = flow.reshape(
+        batch, frames - 1, 2, height, width
+    )[:, :-1].flatten(0, 1)
+    forward = reverse_flow[:, 1:].flatten(0, 1)
+    reverse_for_cycle = reverse_flow[:, :-1].flatten(0, 1)
+
+    centered_prediction_increment = prediction_increment.reshape(
+        batch, frames - 1, height, width
+    )[:, :-1].flatten(0, 1)
+    centered_target = target[:, 1:-1].flatten(0, 1)
+    centered_warped_target = warped_target.reshape(
+        batch, frames - 1, height, width
+    )[:, :-1].flatten(0, 1)
+    next_target, next_flow_valid = warp_previous(
+        target[:, 2:].flatten(0, 1), forward
+    )
+    next_valid, _ = warp_previous(
+        valid[:, 2:].float().flatten(0, 1), forward
+    )
+    centered_valid = pair_valid.reshape(
+        batch, frames - 1, height, width
+    )[:, :-1].flatten(0, 1)
+    centered_valid = (
+        centered_valid
+        & next_flow_valid
+        & (next_valid > 0.999)
+    )
+
+    backward_increment = centered_target - centered_warped_target
+    if increment_target == "centered_ground_truth":
+        target_increment = backward_increment
+    elif increment_target == "centered_zero":
+        target_increment = torch.zeros_like(backward_increment)
+    elif increment_target in (
+        "reliability_shrinkage",
+        "shuffled_reliability",
+    ):
+        forward_increment = next_target - centered_target
+        signal = 0.5 * (backward_increment + forward_increment)
+        noise = 0.5 * (backward_increment - forward_increment)
+        warped_reverse, cycle_valid = warp_previous(
+            reverse_for_cycle, backward
+        )
+        cycle_error = torch.linalg.vector_norm(
+            backward + warped_reverse, dim=1
+        )
+        cycle_confidence = torch.exp(-cycle_error)
+        reliability = (
+            cycle_confidence
+            * signal.square()
+            / (signal.square() + noise.square() + 1e-6)
+        )
+        centered_valid = centered_valid & cycle_valid
+        if increment_target == "shuffled_reliability":
+            valid_reliability = reliability[centered_valid]
+            generator = torch.Generator(
+                device=reliability.device
+            ).manual_seed(0)
+            permutation = torch.randperm(
+                len(valid_reliability),
+                generator=generator,
+                device=reliability.device,
+            )
+            reliability = reliability.clone()
+            reliability[centered_valid] = valid_reliability[permutation]
+        target_increment = reliability * backward_increment
+    else:
+        raise ValueError(
+            f"Unknown motion increment target: {increment_target}"
+        )
     error = (
-        (current_prediction - warped_prediction)
-        - (current_target - warped_target)
+        centered_prediction_increment - target_increment
     ).abs()
-    return error[pair_valid].mean()
+    return error[centered_valid].mean()
 
 
 def auxiliary_predictions(
@@ -957,6 +1104,8 @@ def main() -> None:
                 args.temporal_delta_tail_coupling,
                 args.motion_aligned_temporal_weight,
                 args.motion_flow_updates,
+                args.motion_flow_control,
+                args.motion_increment_target,
                 args.temporal_aux_scope,
                 args.disparity_tail_weight,
                 args.range_aux_scope,

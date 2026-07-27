@@ -511,3 +511,68 @@ single-pass model. On SCARED dataset 8/9 k0--3 it reaches 1.536510 EPE,
 Against direct adaptation, all five aggregates improve; EPE improves on 6/8,
 DTCE on 8/8, and the MAE and DTCE intervals exclude zero. This is an offline
 accuracy/stability operating point, not the primary deployment claim.
+
+## 2026-07-28 — Five-seed material-point transport
+
+The frozen training weight 1.0 was compared with matched direct adaptation over
+seeds 0--4. All runs use the same released checkpoint, 500 updates, optimizer,
+data order per seed, and EndoDAV datasets 1--7 training split.
+
+On held d3k3/d4k3/d5k1, MPT improves mean EPE from 4.03205 to 3.99473 px,
+bad-2 from 46.2214% to 45.8701%, MAE from 2.64331 to 2.61687 mm, AbsRel
+from 0.047482 to 0.047014, and DTCE from 0.812094 to 0.810068 mm. All five
+hierarchical intervals exclude zero. Spatial endpoints improve for 4/5 seed
+means; DTCE improves for 5/5 seeds and 14/15 seed-clip pairs.
+
+On dataset 8/9 k0--3, EPE changes from 1.536587 to 1.534353 px with 4/5
+seed means and 23/40 seed-clip pairs improving. Its interval
+[-0.005506, 0.000054] narrowly crosses zero. MAE and AbsRel show the same
+borderline behavior. Bad-2 improves for 5/5 seed means but its clustered
+interval crosses zero. DTCE is durable: 5/5 seeds and 39/40 seed-clip pairs
+improve, with interval [-0.002001, -0.000592] mm.
+
+The independent strict audit remains `claim_supported = partial` with high
+confidence. Multi-seed held evidence now rules out a seed-0 accident, but the
+test spatial interval still prevents a broad "stable depth-accuracy
+improvement" claim. Dataset 8/9 is a repeatedly inspected final benchmark, not
+an untouched confirmation. The next decisive experiment is the frozen
+training-time falsifier: correct versus identity and shuffled flow, and
+ground-truth versus zero material-point increments.
+
+## 2026-07-28 — Training-target falsifier and survivor
+
+Five matched seed-0 training controls crossed correct, identity, and temporally
+shuffled flow with ground-truth or zero disparity increments. On held
+d3k3/d4k3/d5k1, correct-flow GT supervision beats identity-flow GT and
+shuffled-flow GT on every aggregate endpoint. This preserves the claim that
+the material-point correspondence is useful.
+
+The target mechanism does not survive unchanged. Correct-flow zero-increment
+supervision improves held EPE from 4.18427 to 4.10984 px, MAE from 2.69833 to
+2.64856 mm, AbsRel from 0.048894 to 0.048034, and DTCE from 0.815079 to
+0.811828 mm. It also outperforms correct-flow GT supervision on every held
+aggregate. Therefore the ground-truth increment itself is not the source of
+the SCARED gain; correct-flow zero-increment is the stronger frozen survivor
+and a required baseline.
+
+On SCARED dataset 8/9 k0--3, correct-flow zero-increment improves direct
+adaptation from 1.540592 to 1.535628 px EPE, 19.5962% to 19.4583% bad-2,
+1.477609 to 1.471037 mm MAE, 0.0224124 to 0.0223242 AbsRel, and 0.779271 to
+0.777617 mm DTCE. It improves the four spatial endpoints on 6/8 clips and
+DTCE on 7/8. Dataset-clustered paired bootstrap intervals are strictly
+negative for all five endpoints. Static k4 is excluded.
+
+The external result prevents a universal zero-change story. On untouched
+DRENDS Seq03--14, zero-increment changes matched direct MAE by -0.01161 mm
+but DTCE by +0.01164 mm; both intervals cross zero. Relative to GT-increment,
+zero-increment worsens DTCE by +0.01473 mm on 10/12 sequences, with a
+strictly positive interval [0.00138, 0.02937] mm. A fixed GT target and a
+fixed zero target are therefore both incomplete.
+
+The supported claim remains narrow: correct material-point alignment is
+useful, while the material-point disparity change is an uncertain quantity.
+The next preregistered mechanism estimates that reliability from agreement
+between forward and backward ground-truth increments and RAFT cycle
+confidence, shrinks unreliable increments toward zero, and compares against
+a pixel-permuted reliability map. Correct-flow zero-increment first requires
+five-seed confirmation and is not yet the main method.
