@@ -345,6 +345,31 @@ The final-only range-motion-surface candidate remains the transferable
 fallback, improving both dataset-level EPE aggregates and all five total
 metrics, but by only 0.16% total EPE.
 
+## 2026-07-28 — Recurrent-risk result-to-claim gate
+
+**Verdict:** `claim_supported = partial` (confidence: high).
+
+The independent reviewer supports two narrow statements. First, risk placement
+within recurrent refinement matters: range-at-all improves held EPE by 3.23%
+and all five metrics/3 clips, while temporal-at-all and surface-at-all are
+negative controls. Second, the conservative final-only objective has small but
+directionally consistent dataset 8/9 evidence: all five aggregate metrics,
+both dataset-level EPE aggregates, and 6/8 clip EPE values improve.
+
+The evidence does not support significant or robust endoscopic-video
+superiority, generality, SOTA, or a completed doctoral contribution. The
+final-only test EPE change is only 1.540592 to 1.538061 (0.16%), range-at-all
+fails aggregate test EPE and dataset 9, only three clips drove held selection,
+and dataset 8/9 has been inspected repeatedly. Loss reweighting, winner's
+curse, and seed variation remain live alternative explanations.
+
+The frozen next route is: matched multi-seed comparison for final-only and
+direct; clip-level paired intervals; DREND independent confirmation;
+leave-one-dataset-out validation; full component and generic hard-pixel/deep
+supervision controls; and preregistered disparity/motion/surface-gradient
+stratification. This gate does not authorize stronger claims before those
+tests pass.
+
 An isolated `scared_toolkit` re-extraction confirms this is source-data design,
 not preprocessing corruption. The raw k4 directories have no video or sequence
 GT archives, the toolkit explicitly handles the fifth keyframe as one frame,
