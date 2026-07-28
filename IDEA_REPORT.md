@@ -1335,3 +1335,68 @@ The next allowed intervention is training-only feature/candidate distillation
 into one SAV-derived student. External image or monocular models may act as
 teachers, but no extra model, oracle gauge, output filter, or non-causal
 ensemble may be required at inference.
+
+---
+
+# Gate 7 — Post-radiance endoscopic evidence search
+
+Date: 2026-07-28. Branch: `research/material-radiance-commutation`.
+
+## Search boundary
+
+The material-radiance route passed its selected held gate but failed the
+frozen d8/d9 material-identity control: shuffled commutation was better on
+every aggregate endpoint. The search therefore excludes radiance
+commutation, output transport, temporal target distillation, generic local
+normalization, and post-hoc smoothing. The next mechanism must alter stereo
+evidence itself, expose an endoscopy-specific physical or geometric premise,
+and pass a frozen-feature probe before training.
+
+Recent stereo work already covers recurrent video matching, memory-based
+propagation, foundation priors, motif/channel attention, selective mixtures,
+and robust Census/gradient-style matching. Merely adding temporal memory,
+another monocular prior, HOG/Census, or a generic cost-volume attention block
+is therefore neither isolated nor a credible novelty claim.
+
+## Ranked candidates
+
+| rank | candidate | endoscopic premise | disposition |
+|---:|---|---|---|
+| 1 | calibrated epipolar-jet correlation | smooth deforming tissue has coherent local disparity derivatives | run first; rejected by frozen-feature gate |
+| 2 | metric quadratic surface-hypothesis transform | calibrated disparity curvature encodes local tissue surface shape | deferred; overlaps PatchMatch/surface fitting and needs evidence beyond the failed jet premise |
+| 3 | PSF-commuted stereo evidence | the two optical channels have stable, unequal endoscopic blur | deferred; requires measured rig-specific PSFs before it is more than generic blur augmentation |
+| 4 | tangent-pullback correlation | stereo evidence should be compared in a local surface tangent frame | rejected as dependent on an unverified tangent estimate |
+| 5 | sequence-consensus epipolar self-calibration | small rig drift is shared over a sequence | deferred until calibration residuals are measured on raw sequences |
+| 6 | visibility-censored correlation | specular/occluded evidence should not enter the same likelihood | rejected as too close to established visibility and robust-cost modeling without a new observable |
+| 7 | metric-footprint adaptive correlation | a fixed pixel support covers different tissue area with depth | deferred; calibration-aware scale alone is a weak central claim |
+| 8 | rig-time epipolar sheet | repeatable scope motion may induce a low-dimensional evidence manifold | rejected as underspecified and likely confounded with temporal memory |
+
+## Frozen-feature gate
+
+The rank-1 probe compared the original diagonal feature path, 15 fixed
+integrable slope/curvature paths, and 15 center-matched shuffled paths around
+GT disparity. Advancement required the fixed bank to improve top-1 and
+pairwise candidate accuracy by at least five percentage points on each held
+clip, while shuffled paths retained no more than 20% of the gain.
+
+| clip | diagonal top-1 | fixed-jet top-1 | delta | diagonal pairwise | fixed-jet pairwise | delta |
+|---|---:|---:|---:|---:|---:|---:|
+| d3k3 | 0.39805 | 0.37474 | -0.02331 | 0.87011 | 0.84724 | -0.02287 |
+| d4k3 | 0.26169 | 0.22692 | -0.03477 | 0.72394 | 0.69273 | -0.03120 |
+| d5k1 | 0.21418 | 0.19580 | -0.01838 | 0.67934 | 0.65322 | -0.02612 |
+
+The fixed bank is worse on both endpoints for every clip. Its macro top-1 is
+0.26582 versus 0.29131 for the original diagonal path. Random paths are worse
+again at 0.19693, but this does not rescue the candidate. The method is
+stopped before module implementation, path tuning, training, or d8/d9 access.
+
+## Decision
+
+No post-radiance candidate currently satisfies the minimum evidence required
+for end-to-end training. The quadratic-surface and PSF routes are not promoted
+by default: the former needs a distinct candidate-ordering result, and the
+latter needs measured cross-channel optical asymmetry. Continuing by stacking
+them onto the failed jet would obscure causality and weaken a thesis defense.
+The next admissible step is measurement: quantify stable calibration, PSF, or
+sequence-level epipolar residuals on training-only data, then preregister one
+mechanism whose physical variable is directly observed.

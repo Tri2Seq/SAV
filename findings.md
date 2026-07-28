@@ -774,3 +774,65 @@ least 2/3 held clips. It must also preferentially improve the natural
 photometric-discrepancy top quartile and reduce clean/counterfactual prediction
 disagreement relative to both augmentation-only and shuffled commutation.
 Failure closes the route without dataset 8/9 access or scalar/window tuning.
+
+## 2026-07-28 — Material-point radiance commutation: rejected
+
+All four matched seed-0 branches completed exactly 500 finite updates. On the
+held d3k3/d4k3/d5k1 selection clips, correct commutation improved paired-clean
+EPE from 4.15376 to 4.00978 px (3.47% relative), bad-2 from 47.4243% to
+46.9736%, MAE from 2.66477 to 2.57609 mm, AbsRel from 0.048356 to 0.046666,
+and DTCE from 0.814775 to 0.811817 mm. It also beat augmentation-only and
+shuffled commutation on aggregate held EPE, MAE, and DTCE. The high natural
+photometric-discrepancy quartile improved more than the low quartile, and the
+correct model had lower clean/counterfactual prediction disagreement than the
+augmentation-only and shuffled models. The preregistered held gate passed.
+
+The frozen dataset 8/9 k0--3 test rejects the material-identity claim. Correct
+commutation changes paired-clean EPE from 1.540588 to 1.538527 px, only 0.134%
+relative, and MAE from 1.478227 to 1.472685 mm. It improves EPE on 5/8 clips,
+MAE on 6/8, and DTCE on 8/8, so a weak regularization trend is plausible.
+However, shuffled commutation is better than correct commutation on every
+aggregate endpoint: 1.531394 versus 1.538527 px EPE, 19.4056% versus 19.5153%
+bad-2, 1.471313 versus 1.472685 mm MAE, 0.022305 versus 0.022357 AbsRel, and
+0.775184 versus 0.776430 mm DTCE. Correct wins EPE/MAE on only 3/8 clips and
+DTCE on 0/8. Static d8k4/d9k4 remains excluded and was not accessed.
+
+An independent result-to-claim audit returns `claim_supported = no` with high
+confidence. The held result supports at most a selected counterfactual
+consistency regularizer; it does not support causal material-point invariance
+or material-identity specificity. Multi-seed expansion is cancelled because
+it cannot repair a failed shuffled-identity control. Future methods must not
+reuse radiance commutation, output transport, transport distillation, fixed
+material-point increment targets, or local increment-reliability shrinkage as
+their central mechanism. A new candidate must change the stereo evidence
+model itself and must isolate its endoscopic structure before final-test
+access.
+
+## 2026-07-28 — Epipolar-jet correlation evidence gate: rejected
+
+The first post-radiance candidate changes the stereo evidence model directly.
+Instead of correlating only corresponding feature rows, it integrates frozen
+SAV feature agreement along a small bank of locally integrable disparity
+jets. The intended endoscopic premise is that smooth tissue produces coherent
+first- and second-order disparity variation inside a local support, whereas
+frontoparallel correlation ignores that structure. Fixed jets are compared
+against the original diagonal path and an equal-size bank of shuffled paths
+before any module is trained.
+
+The preregistered held-only probe used all 20 frames from d3k3, d4k3, and
+d5k1, offsets {-4, -2, -1, 0, 1, 2, 4}, and the released frozen SAV features.
+The original diagonal path achieved macro top-1 accuracy 0.29131. Fixed
+integrable jets fell to 0.26582, with per-clip changes of -2.33, -3.48, and
+-1.84 percentage points. Pairwise accuracy also decreased on every clip by
+2.29, 3.12, and 2.61 points. Shuffled paths were worse still at 0.19693
+macro top-1, but that control only shows that structured paths are less
+destructive than random paths; it does not establish an advantage over the
+existing stereo evidence.
+
+Every advancement gate is false: fixed jets neither improve top-1 nor
+pairwise accuracy on any clip, let alone by the required five points. The
+exact GT-jet oracle has too little strict support to change this conclusion.
+No jet module is implemented, no parameter or path-bank sweep is allowed,
+and d8/d9 is not accessed for this candidate. Quadratic surface-hypothesis
+transforms and PSF-commuted evidence remain unvalidated ideas rather than
+fallbacks to be bundled onto a failed mechanism.
