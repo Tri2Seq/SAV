@@ -26,6 +26,9 @@ from stereoanyvideo.models.core.lora import (
     LoRALinear,
     inject_vda_attention_lora,
 )
+from stereoanyvideo.models.core.material_radiance import (
+    material_radiance_counterfactual,
+)
 from stereoanyvideo.models.core.stereoanyvideo import StereoAnyVideo
 from stereoanyvideo.models.core.surface_radiance import (
     surface_coupled_radiance,
@@ -94,6 +97,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--privileged_transport_distillation",
         choices=("none", "raw", "correct", "identity", "shuffled"),
+        default="none",
+    )
+    parser.add_argument(
+        "--material_radiance_commutation",
+        choices=("none", "paired_clean", "augmentation", "correct", "shuffled"),
         default="none",
     )
     parser.add_argument(
@@ -340,6 +348,24 @@ def trainable_parameters(
     return [parameter for parameter in model.parameters() if parameter.requires_grad]
 
 
+def supervised_sequence_loss(
+    predictions: torch.Tensor,
+    target: torch.Tensor,
+    valid: torch.Tensor,
+) -> tuple[torch.Tensor, float]:
+    loss = predictions.new_zeros(())
+    epes = []
+    for frame_index in range(target.shape[1]):
+        frame_loss, metrics = sequence_loss(
+            predictions[:, frame_index],
+            target[:, frame_index, 0],
+            valid[:, frame_index],
+        )
+        loss = loss + frame_loss / target.shape[1]
+        epes.append(metrics["epe"])
+    return loss, float(np.mean(epes))
+
+
 def batch_loss(
     model: StereoAnyVideo,
     teacher: StereoAnyVideo | None,
@@ -359,6 +385,7 @@ def batch_loss(
     motion_flow_control: str,
     motion_increment_target: str,
     privileged_transport_distillation: str,
+    material_radiance_commutation: str,
     temporal_aux_scope: str,
     disparity_tail_weight: float,
     range_aux_scope: str,
@@ -394,22 +421,82 @@ def batch_loss(
         iters=train_iters,
         test_mode=False,
     )
-    loss = predictions.new_zeros(())
-    final_epes = []
-    for frame_index in range(images.shape[1]):
-        frame_loss, metrics = sequence_loss(
-            predictions[:, frame_index],
-            target[:, frame_index, 0],
-            valid[:, frame_index],
-        )
-        loss = loss + frame_loss / images.shape[1]
-        final_epes.append(metrics["epe"])
+    loss, clean_epe = supervised_sequence_loss(predictions, target, valid)
+    final_epes = [clean_epe]
     mask = valid[:, :, 0].bool()
     refinement_predictions = [
         prediction.permute(1, 0, 2, 3, 4)[:, :, 0]
         for prediction in predictions
     ]
     final_prediction = refinement_predictions[-1]
+    commutation_loss = final_prediction.new_zeros(())
+    counterfactual_epe = clean_epe
+    counterfactual_discrepancy = final_prediction.new_zeros(())
+    counterfactual_support = final_prediction.new_zeros(())
+    if material_radiance_commutation != "none":
+        counterfactual_images = clean_images.clone()
+        if material_radiance_commutation != "paired_clean":
+            if motion_model is None:
+                raise RuntimeError(
+                    "Material radiance commutation needs a motion model"
+                )
+            center = clean_images.shape[1] // 2
+            source = center - 1 if radiance_seed % 2 else center + 1
+            normalized_left = clean_images[:, :, 0] / 255.0
+            target_to_source = estimate_motion_flow(
+                motion_model,
+                normalized_left[:, center],
+                normalized_left[:, source],
+                motion_flow_updates,
+            )
+            source_to_target = estimate_motion_flow(
+                motion_model,
+                normalized_left[:, source],
+                normalized_left[:, center],
+                motion_flow_updates,
+            )
+            counterfactual_right, renderer = (
+                material_radiance_counterfactual(
+                    normalized_left[:, center],
+                    clean_images[:, center, 1] / 255.0,
+                    normalized_left[:, source],
+                    clean_images[:, source, 1] / 255.0,
+                    target[:, center, 0, 0],
+                    target[:, source, 0, 0],
+                    mask[:, center],
+                    mask[:, source],
+                    target_to_source,
+                    source_to_target,
+                    shuffled=(
+                        material_radiance_commutation == "shuffled"
+                    ),
+                )
+            )
+            counterfactual_images[:, center, 1] = (
+                255.0 * counterfactual_right
+            )
+            counterfactual_support = (
+                renderer["left_support"].float().mean()
+            )
+        counterfactual_predictions = model(
+            counterfactual_images[:, :, 0],
+            counterfactual_images[:, :, 1],
+            iters=train_iters,
+            test_mode=False,
+        )
+        counterfactual_loss, counterfactual_epe = supervised_sequence_loss(
+            counterfactual_predictions, target, valid
+        )
+        loss = 0.5 * (loss + counterfactual_loss)
+        counterfactual_final = counterfactual_predictions[-1].permute(
+            1, 0, 2, 3, 4
+        )[:, :, 0]
+        counterfactual_discrepancy = (
+            counterfactual_final - final_prediction
+        ).abs()[mask].mean()
+        if material_radiance_commutation in ("correct", "shuffled"):
+            commutation_loss = counterfactual_discrepancy
+            loss = loss + commutation_loss
     projection_loss = final_prediction.new_zeros(())
     distill_loss = final_prediction.new_zeros(())
     temporal_delta_loss = final_prediction.new_zeros(())
@@ -564,6 +651,14 @@ def batch_loss(
         "privileged_transport_distill_loss": float(
             privileged_distill_loss.detach()
         ),
+        "material_radiance_commutation_loss": float(
+            commutation_loss.detach()
+        ),
+        "counterfactual_epe": counterfactual_epe,
+        "counterfactual_prediction_discrepancy": float(
+            counterfactual_discrepancy.detach()
+        ),
+        "counterfactual_support": float(counterfactual_support.detach()),
         "disparity_tail_loss": float(disparity_tail_loss.detach()),
         "photometric_hard_loss": float(photometric_hard_loss.detach()),
         "surface_gradient_loss": float(surface_gradient_loss.detach()),
@@ -1128,6 +1223,29 @@ def main() -> None:
             raise ValueError(
                 "Privileged transport distillation requires sample_len=5"
             )
+    if args.material_radiance_commutation != "none":
+        incompatible = (
+            args.radiometric_aug_strength != 0
+            or bool(args.surface_radiance_strengths)
+            or args.trajectory_projection_weight != 0
+            or args.full_teacher_distill_weight != 0
+            or args.temporal_delta_weight != 0
+            or args.motion_aligned_temporal_weight != 0
+            or args.privileged_transport_distillation != "none"
+            or args.disparity_tail_weight != 0
+            or args.photometric_hard_weight != 0
+            or args.surface_gradient_weight != 0
+            or args.surface_curvature_weight != 0
+        )
+        if incompatible:
+            raise ValueError(
+                "Material radiance commutation replaces all other "
+                "training objectives"
+            )
+        if args.sample_len != 5:
+            raise ValueError(
+                "Material radiance commutation requires sample_len=5"
+            )
     seed_everything(args.seed)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "config.json").write_text(
@@ -1151,6 +1269,8 @@ def main() -> None:
         args.motion_aligned_temporal_weight > 0
         or args.privileged_transport_distillation
         in ("correct", "identity", "shuffled")
+        or args.material_radiance_commutation
+        in ("augmentation", "correct", "shuffled")
     ):
         motion_model = raft_small(
             weights=Raft_Small_Weights.DEFAULT,
@@ -1245,6 +1365,7 @@ def main() -> None:
                 args.motion_flow_control,
                 args.motion_increment_target,
                 args.privileged_transport_distillation,
+                args.material_radiance_commutation,
                 args.temporal_aux_scope,
                 args.disparity_tail_weight,
                 args.range_aux_scope,
