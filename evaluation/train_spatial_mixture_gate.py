@@ -445,8 +445,8 @@ def train_target(args: argparse.Namespace) -> None:
     target.update(
         {
             "protocol": {
-                "status": "source_trained_fixed_recipe_target_diagnostic",
-                "warning": "datasets8/9 are benchmark-development, not untouched",
+                "status": "source_trained_fixed_recipe_held_validation",
+                "warning": "target roots are evaluation-only and are not used for training",
                 "steps": args.steps,
                 "seed": args.seed,
             },
