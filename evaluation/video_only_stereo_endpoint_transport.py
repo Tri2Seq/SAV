@@ -40,6 +40,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vertical_threshold", type=float, default=1.0)
     parser.add_argument("--agreement_threshold", type=float, default=2.0)
     parser.add_argument("--blend", type=float, default=0.75)
+    parser.add_argument("--save_diagnostics", action="store_true")
     return parser.parse_args()
 
 
@@ -63,10 +64,23 @@ def transport(
     left_flows: dict[tuple[int, int], torch.Tensor],
     right_flows: dict[tuple[int, int], torch.Tensor],
     args: argparse.Namespace,
-) -> tuple[torch.Tensor, list[dict[str, float]]]:
+) -> tuple[
+    torch.Tensor,
+    list[dict[str, float]],
+    list[dict[str, np.ndarray]],
+]:
     frames, _, height, width = current.shape
     output = [current[0]]
     diagnostics = [{"coverage": 0.0, "mean_confidence": 0.0}]
+    zero = np.zeros((height, width), dtype=np.float16)
+    evidence = [
+        {
+            "confidence": zero,
+            "left_cycle": zero,
+            "right_cycle": zero,
+            "vertical_error": zero,
+        }
+    ]
     anchor = anchor[:1]
 
     for target in range(1, frames):
@@ -131,7 +145,18 @@ def transport(
                 ),
             }
         )
-    return torch.stack(output), diagnostics
+        evidence.append(
+            {
+                "confidence": confidence[0, 0].cpu().numpy().astype(np.float16),
+                "left_cycle": left_cycle[0, 0].cpu().numpy().astype(np.float16),
+                "right_cycle": right_cycle[0, 0].cpu().numpy().astype(np.float16),
+                "vertical_error": vertical_error[0, 0]
+                .cpu()
+                .numpy()
+                .astype(np.float16),
+            }
+        )
+    return torch.stack(output), diagnostics, evidence
 
 
 def main() -> None:
@@ -157,7 +182,7 @@ def main() -> None:
     )
     current = torch.from_numpy(current_np)[:, None].cuda()
     anchor = torch.from_numpy(anchor_np)[:, None].cuda()
-    output, diagnostics = transport(
+    output, diagnostics, evidence = transport(
         current, anchor, left_flows, right_flows, args
     )
 
@@ -167,6 +192,12 @@ def main() -> None:
             args.output_dir / f"disparity_{index:05d}.npy",
             disparity.astype(np.float32),
         )
+        if args.save_diagnostics:
+            for name, values in evidence[index].items():
+                np.save(
+                    args.output_dir / f"{name}_{index:05d}.npy",
+                    values,
+                )
     manifest = {
         "input_contract": "rectified left/right video and stereo predictions only",
         "mechanism": "independent left/right endpoint transport",
