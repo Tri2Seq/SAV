@@ -123,7 +123,7 @@ class DPTHead(nn.Module):
             nn.Identity(),
         )
     
-    def forward(self, out_features, patch_h, patch_w):
+    def forward(self, out_features, patch_h, patch_w, return_features=False):
         out = []
         for i, x in enumerate(out_features):
             if self.use_clstoken:
@@ -154,6 +154,8 @@ class DPTHead(nn.Module):
         
         out = self.scratch.output_conv1(path_1)
         out = F.interpolate(out, (int(patch_h * 14), int(patch_w * 14)), mode="bilinear", align_corners=True)
+        if return_features:
+            return out
         out = self.scratch.output_conv2(out)
         
         return out

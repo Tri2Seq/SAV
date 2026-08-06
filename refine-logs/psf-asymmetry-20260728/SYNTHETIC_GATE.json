@@ -1,0 +1,57 @@
+{
+  "synthetic_hard_gate_pass": false,
+  "failed_stage": "asymmetric_cross_descriptor_recovery",
+  "completed_cases": [
+    {
+      "case": "asym_left_1.0",
+      "sha256": "2acd76c26015aeb297eb429af4f3137083c325664723f3a7f6df5c65239aff40",
+      "result": "no_effect_saturated",
+      "sav_to_zncc_modal_action": "none",
+      "zncc_to_sav_modal_action": "right-0.5",
+      "target_gains_points": [0.0, 0.0]
+    },
+    {
+      "case": "asym_right_1.0",
+      "sha256": "361a884d6331e6aa1671fd750f28b5c0e1741552c3739cede48a42e7eddb77dc",
+      "result": "no_effect_saturated",
+      "sav_to_zncc_modal_action": "none",
+      "zncc_to_sav_modal_action": "none",
+      "target_gains_points": [0.0, 0.0]
+    },
+    {
+      "case": "asym_left_2.0",
+      "sha256": "6a03a70e1f41e46cde68ef07cb99c8c6021da54d8a06ff652676e0af8a826f05",
+      "result": "one_direction_only",
+      "sav_to_zncc_modal_action": "right-1.0",
+      "sav_to_zncc_top1_gain_range_points": [12.6760, 15.1250],
+      "zncc_to_sav_modal_action": "right-1.5",
+      "zncc_to_sav_top1_gain_range_points": [0.4617, 0.6148]
+    },
+    {
+      "case": "asym_right_2.0",
+      "sha256": "c358247605ec3b9c72fa80c0b78922da9fe8cadf40af8964976525f47907a4a8",
+      "result": "one_direction_only",
+      "sav_to_zncc_modal_action": "left-1.0",
+      "sav_to_zncc_top1_gain_range_points": [10.8775, 14.2679],
+      "zncc_to_sav_modal_action": "left-1.0",
+      "zncc_to_sav_top1_gain_range_points": [0.3189, 0.3750]
+    }
+  ],
+  "failed_requirements": [
+    "all asymmetric magnitudes pass in both descriptor directions",
+    "cross-descriptor top1 gain at least 3 points",
+    "cross-descriptor pairwise gain at least 2 points",
+    "selected sigma within 0.5 pixel for every direction"
+  ],
+  "cancelled": [
+    "symmetric synthetic cases",
+    "noise attribution cases",
+    "resolution-degradation attribution cases",
+    "raw coherent-frequency diagnostic",
+    "real d1/d2/d5 screen",
+    "complete frozen SAV gate",
+    "training"
+  ],
+  "claim_limit": "Rejects only the frozen global isotropic Gaussian equalization screen, not the existence of physical PSF or MTF asymmetry.",
+  "next_direction": "full_offline_vggt_frozen_epipolar_screen"
+}

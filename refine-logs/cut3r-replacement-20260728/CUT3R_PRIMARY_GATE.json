@@ -1,0 +1,158 @@
+{
+  "status": "single-seed development engineering screen",
+  "vda_sentinel": {
+    "observed_epe": 3.313620607058207,
+    "archived_epe": 3.426924,
+    "relative_error_pct": 3.3062709573306273,
+    "pass": false
+  },
+  "full": {
+    "macro": {
+      "vda": {
+        "epe_px": 3.313620607058207,
+        "bad2_pct": 44.71283706650852,
+        "mae_mm": 2.4886705319086713,
+        "absrel": 0.041680197293559706,
+        "dtce_mm": 0.8743115156366114
+      },
+      "vda_wide": {
+        "epe_px": 3.130314415693283,
+        "bad2_pct": 43.305172664411764,
+        "mae_mm": 2.300930007298787,
+        "absrel": 0.03873640935247143,
+        "dtce_mm": 0.83609294054801
+      },
+      "stateful": {
+        "epe_px": 3.7114190101623534,
+        "bad2_pct": 46.500875633507455,
+        "mae_mm": 2.743655288219452,
+        "absrel": 0.04765477428833644,
+        "dtce_mm": 0.8507559770031978
+      },
+      "reset_history": {
+        "epe_px": 3.5987861593564348,
+        "bad2_pct": 45.795482353006435,
+        "mae_mm": 2.6259027322133384,
+        "absrel": 0.04547971778859695,
+        "dtce_mm": 0.8564428885777792
+      },
+      "vda_step150": {
+        "epe_px": 3.729950628678004,
+        "bad2_pct": 45.531444447223215,
+        "mae_mm": 2.6912793993949884,
+        "absrel": 0.046538756166895234,
+        "dtce_mm": 0.8821821296424197
+      },
+      "stateful_step150": {
+        "epe_px": 3.7913395702838897,
+        "bad2_pct": 45.805084458057884,
+        "mae_mm": 2.759529771407445,
+        "absrel": 0.048162706568837164,
+        "dtce_mm": 0.8799636797946796
+      }
+    },
+    "primary": {
+      "vda_epe_gain_pct": -12.004947164343811,
+      "vda_epe_gain_at_least_7pct": false,
+      "vda_improved_sequences": [],
+      "vda_direction_pass": false,
+      "bad2_direction_pass": false,
+      "mae_direction_pass": false,
+      "step150_direction_pass": false,
+      "bootstrap_ci_excludes_zero": false,
+      "wide_epe_gain_pct": -18.563777221732238,
+      "wide_epe_gain_at_least_5pct": false,
+      "wide_improved_sequences": [],
+      "wide_direction_pass": false
+    },
+    "primary_pass": false,
+    "mechanism": "not evaluated before the primary gate passes",
+    "mechanism_pass": null,
+    "bootstrap": {
+      "replicates": 10000,
+      "unit": "paired sequence/five-frame block",
+      "gain_pct_mean": -12.30423361919147,
+      "gain_pct_ci95": [
+        -27.707339165384198,
+        -1.717623096038413
+      ],
+      "positive_probability": 0.0002
+    }
+  },
+  "valid_roi": {
+    "macro": {
+      "vda": {
+        "epe_px": 3.2659523705641433,
+        "bad2_pct": 44.375832882952295,
+        "mae_mm": 2.4508309821287795,
+        "absrel": 0.04099816891054312,
+        "dtce_mm": 0.8741099829213662
+      },
+      "vda_wide": {
+        "epe_px": 3.086179131269455,
+        "bad2_pct": 42.9402442028101,
+        "mae_mm": 2.2682753284772237,
+        "absrel": 0.038133308632920186,
+        "dtce_mm": 0.8364893767917364
+      },
+      "stateful": {
+        "epe_px": 3.648839124043782,
+        "bad2_pct": 46.16689482636449,
+        "mae_mm": 2.6942880888779954,
+        "absrel": 0.04677318151419361,
+        "dtce_mm": 0.8502698153780218
+      },
+      "reset_history": {
+        "epe_px": 3.539698483546575,
+        "bad2_pct": 45.44851769821446,
+        "mae_mm": 2.5806881825129193,
+        "absrel": 0.04465806651860476,
+        "dtce_mm": 0.856248641746086
+      },
+      "vda_step150": {
+        "epe_px": 3.690188066164653,
+        "bad2_pct": 45.18522940934193,
+        "mae_mm": 2.6600204944610595,
+        "absrel": 0.04596907105296851,
+        "dtce_mm": 0.8826420035278589
+      },
+      "stateful_step150": {
+        "epe_px": 3.739286837975184,
+        "bad2_pct": 45.456123256268235,
+        "mae_mm": 2.7214283545811973,
+        "absrel": 0.04746445432926218,
+        "dtce_mm": 0.8798082700946875
+      }
+    },
+    "primary": {
+      "vda_epe_gain_pct": -11.723586569436128,
+      "vda_epe_gain_at_least_7pct": false,
+      "vda_improved_sequences": [],
+      "vda_direction_pass": false,
+      "bad2_direction_pass": false,
+      "mae_direction_pass": false,
+      "step150_direction_pass": false,
+      "bootstrap_ci_excludes_zero": false,
+      "wide_epe_gain_pct": -18.231605128600723,
+      "wide_epe_gain_at_least_5pct": false,
+      "wide_improved_sequences": [],
+      "wide_direction_pass": false
+    },
+    "primary_pass": false,
+    "mechanism": "not evaluated before the primary gate passes",
+    "mechanism_pass": null,
+    "bootstrap": {
+      "replicates": 10000,
+      "unit": "paired sequence/five-frame block",
+      "gain_pct_mean": -12.01878221048168,
+      "gain_pct_ci95": [
+        -27.838901835158666,
+        -1.1436471900319614
+      ],
+      "positive_probability": 0.0013
+    }
+  },
+  "primary_pass": false,
+  "mechanism_pass": false,
+  "claim_boundary": "Single-seed, three-clip development screen. A pass authorizes further validation; it is not a doctoral contribution."
+}

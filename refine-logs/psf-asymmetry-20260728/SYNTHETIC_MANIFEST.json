@@ -1,0 +1,65 @@
+{
+  "status": "frozen_before_results",
+  "seed": 0,
+  "checkpoint": "checkpoints/StereoAnyVideo_MIX.pth",
+  "checkpoint_sha256": "04a56e5ccc9694429ae1c5f26ff3e926c8e4fb475d06efeb36a10d651422da6a",
+  "source_clip": "d1_k1",
+  "blocks": [[0, 10], [20, 30], [40, 50], [60, 70]],
+  "canvas": [320, 256],
+  "horizontal_shift_pixels": 16,
+  "action_bank": [
+    "none",
+    "left-0.5",
+    "left-1.0",
+    "left-1.5",
+    "left-2.0",
+    "right-0.5",
+    "right-1.0",
+    "right-1.5",
+    "right-2.0"
+  ],
+  "tie_accuracy": 0.0005,
+  "tie_priority": "none_then_smaller_sigma_then_left_then_right",
+  "gaussian": {
+    "domain": "post_resize_srgb_float32_0_1",
+    "channels": "independent_rgb",
+    "radius": "ceil_4_sigma",
+    "normalization": "unit_sum",
+    "padding": "opencv_border_reflect_101",
+    "feature_reextraction": true
+  },
+  "hard_cases": [
+    "asym_left_1.0",
+    "asym_right_1.0",
+    "asym_left_2.0",
+    "asym_right_2.0",
+    "symmetric_1.0",
+    "symmetric_2.0"
+  ],
+  "asymmetric_gate": {
+    "correct_side_both_directions": true,
+    "sigma_error_max_pixels": 0.5,
+    "top1_gain_min_points": 3.0,
+    "pairwise_gain_min_points": 2.0,
+    "wrong_side_retained_gain_max_fraction": 0.2
+  },
+  "symmetric_gate": {
+    "allowed": "none_selected_or_abs_target_top1_gain_below_0.5_points"
+  },
+  "cross_descriptor_modal_action_must_match": true,
+  "noise": {
+    "rng": "independent_per_frame_seed_0",
+    "clamp": [0.0, 1.0]
+  },
+  "forbidden_after_failure": [
+    "real_screen",
+    "new_synthetic_images",
+    "stronger_blur",
+    "texture_filter",
+    "action_bank_change",
+    "threshold_change",
+    "feature_domain_blur",
+    "local_sigma",
+    "anisotropic_kernel"
+  ]
+}

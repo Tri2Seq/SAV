@@ -57,3 +57,24 @@ def inject_vda_attention_lora(
         parent = module.get_submodule(parent_name)
         parent._modules[child_name] = LoRALinear(child, rank=rank, alpha=alpha)
     return [name for name, _ in replacements]
+
+
+def apply_endodav_ssb(module: nn.Module, checkpoint: str) -> list[str]:
+    """Fold EndoDAV's released multiplicative MLP adapters into VDA."""
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    adapted = []
+    with torch.no_grad():
+        for block_index in range(len(module.pretrained.blocks)):
+            for projection in ("fc1", "fc2"):
+                name = f"pretrained.blocks.{block_index}.mlp.{projection}"
+                linear = module.get_submodule(name)
+                input_scale = state[f"{name}.lora_A"].reshape(-1)
+                output_scale = state[f"{name}.lora_B"].reshape(-1)
+                if input_scale.numel() != linear.in_features:
+                    raise ValueError(f"EndoDAV input scale does not match {name}")
+                if output_scale.numel() != linear.out_features:
+                    raise ValueError(f"EndoDAV output scale does not match {name}")
+                multiplier = output_scale[:, None] * input_scale[None, :]
+                linear.weight.mul_(multiplier.to(linear.weight))
+                adapted.append(name)
+    return adapted

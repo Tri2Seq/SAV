@@ -1,0 +1,8 @@
+{
+  "phase": "mechanism_pilot",
+  "round": 5,
+  "status": "three_routes_rejected",
+  "problem_anchor": "PROBLEM_ANCHOR.md",
+  "proposal": "Endo-IGEV spatial base with zero-init VDA temporal-state injection",
+  "data_boundary": "SCARED d1-d5 train; d6/d7 selection; d8/d9 final evaluation only"
+}

@@ -1,0 +1,67 @@
+{
+  "gates": {
+    "bad2_below_and_tce_within_1pct_native": false,
+    "beats_native_and_self_on_at_least_two_sequences": true,
+    "macro_epe_3pct_below_self": true,
+    "macro_epe_5pct_below_native": false,
+    "macro_epe_below_foundation": true
+  },
+  "macro": {
+    "foundation": {
+      "bad1_pct": 21.29055622797459,
+      "bad2_pct": 14.427375510303927,
+      "bad3_pct": 10.356012485502287,
+      "bias": 0.29448294660154106,
+      "epe": 1.2229435926924148,
+      "median_abs_error": 0.6862147331237795,
+      "tce": 0.41456402000039816
+    },
+    "foundation_to_sav": {
+      "bad1_pct": 22.192548441731685,
+      "bad2_pct": 13.999117542725676,
+      "bad3_pct": 7.146386877307669,
+      "bias": -0.061873910180293035,
+      "epe": 0.8710610299060741,
+      "median_abs_error": 0.6672075430552163,
+      "tce": 0.1966396099111686
+    },
+    "sav_native": {
+      "bad1_pct": 22.407994065216432,
+      "bad2_pct": 13.204566122250013,
+      "bad3_pct": 6.8790960308009135,
+      "bias": 0.12104821763932705,
+      "epe": 0.8285117153078317,
+      "median_abs_error": 0.6643982728322346,
+      "tce": 0.14714592214052877
+    },
+    "sav_to_sav": {
+      "bad1_pct": 23.57605568645522,
+      "bad2_pct": 15.44395303046331,
+      "bad3_pct": 9.25242199858961,
+      "bias": 0.12884634816243004,
+      "epe": 0.9370833384493987,
+      "median_abs_error": 0.7655975182851155,
+      "tce": 0.1448400963563472
+    }
+  },
+  "manifest_sha256": "303c4c1948471d7a30501f221821992533cf2f6bf2c32f60cb4f9547f963efcb",
+  "paired_sequences": {
+    "d1_k1": {
+      "beats_both": true,
+      "f2s_vs_native_epe": -0.003154329210519835,
+      "f2s_vs_self_epe": -0.0038593210279941337
+    },
+    "d2_k1": {
+      "beats_both": true,
+      "f2s_vs_native_epe": -0.0001137562096119038,
+      "f2s_vs_self_epe": -0.0009688753634691238
+    },
+    "d5_k2": {
+      "beats_both": false,
+      "f2s_vs_native_epe": 0.130916029214859,
+      "f2s_vs_self_epe": -0.1932387292385105
+    }
+  },
+  "passed": false,
+  "scope": "Failure closes fixed small Foundation checkpoint/32 updates/canonical [d,0]/SAV 12-fine direct composition."
+}

@@ -45,6 +45,8 @@ class AAPC:
         descriptor2=None,
         transport_gate=None,
         candidate_transport=None,
+        normalized_weight=None,
+        raw_gain_weight=None,
     ):
         self.fmap1 = fmap1
         self.fmap2 = fmap2
@@ -57,11 +59,33 @@ class AAPC:
         self.descriptor2 = descriptor2
         self.transport_gate = transport_gate
         self.candidate_transport = candidate_transport
+        self.normalized_weight = normalized_weight
+        self.raw_gain_weight = raw_gain_weight
         self.coords = coords_grid(fmap1.shape[0], fmap1.shape[2], fmap1.shape[3], fmap1.device)
 
     def __call__(self, flow, extra_offset, small_patch=False):
 
         corr = self.correlation(self.fmap1, self.fmap2, flow, small_patch)
+        if self.raw_gain_weight is not None:
+            corr = corr + torch.tanh(10.0 * self.raw_gain_weight) * corr
+        if self.normalized_weight is not None:
+            normalized_corr = self.correlation(
+                self.fmap1,
+                self.fmap2,
+                flow,
+                small_patch,
+                normalize=True,
+            )
+            raw_rms = corr.detach().square().mean(dim=1, keepdim=True).sqrt()
+            normalized_rms = (
+                normalized_corr.detach().square().mean(dim=1, keepdim=True).sqrt()
+            )
+            normalized_corr = normalized_corr * (
+                raw_rms / normalized_rms.clamp_min(1e-6)
+            ).clamp(0.1, 10.0)
+            corr = corr + torch.tanh(
+                10.0 * self.normalized_weight
+            ) * normalized_corr
         if self.invariant1 is not None:
             invariant_corr = self.correlation(
                 self.invariant1,
@@ -130,11 +154,22 @@ class AAPC:
         )
         return discrepancy.repeat(1, 4, 1, 1)
 
-    def correlation(self, left_feature, right_feature, flow, small_patch):
+    def correlation(
+        self,
+        left_feature,
+        right_feature,
+        flow,
+        small_patch,
+        normalize=False,
+    ):
         flow[:, 1:] = 0
         coords = self.coords - flow
         coords = coords.permute(0, 2, 3, 1)
         right_feature = bilinear_sampler(right_feature, coords)
+        if normalize:
+            scale = left_feature.shape[1] ** 0.5
+            left_feature = F.normalize(left_feature, dim=1) * scale
+            right_feature = F.normalize(right_feature, dim=1) * scale
 
         if small_patch:
             psize_list = [(3, 3), (3, 3), (3, 3), (3, 3)]

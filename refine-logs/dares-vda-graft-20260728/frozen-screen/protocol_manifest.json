@@ -1,0 +1,1960 @@
+{
+  "branches": {
+    "assignment_direction": "target_l <- source_assignment[l]",
+    "correct_assignment": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "group_cycle_assignment": [
+      1,
+      2,
+      0,
+      4,
+      5,
+      3,
+      7,
+      8,
+      6,
+      10,
+      11,
+      9
+    ],
+    "names": [
+      "sav_native",
+      "zero_graft",
+      "dares_graft",
+      "group_cycle_control"
+    ],
+    "scale": {
+      "dares_graft": 1,
+      "group_cycle_control": 1,
+      "sav_native": null,
+      "zero_graft": 0
+    }
+  },
+  "canonical_sha256": "b11e98e35404061d6ff5ce0a68363d69edd3b4618f8d91f9e5da188d72ce0f4b",
+  "cohort": {
+    "frames": {
+      "d2_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "6cf83d3b5fe53fdcced39c4cc2686a4e14ae74dc1bf68f95b6d0891c8fd04ed0",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "4513d98c01f2556470c2e615e1d772a416c334faea7ab9f77105f5a30033c34a",
+          "official_row": [
+            "dataset2/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "71639c4383011f228d6f42114c40262dc15bb5d16b735b2ee5f694cc273e0d31"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "cf30f04be6d5a3a1818a14eee3285a5e2e7b98f1290910038730c10f0ba6c123",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "b23baa831e7c13e0be1afa03a6dd79486ec3ce84c404139a4ef328932da128d7",
+          "official_row": [
+            "dataset2/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "9845327c1692846d7ebbcb94152a972f5b1706e5b03b4bb7e0748acb441f2720"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "abdfe9a4e0f750035a3dbebb3d116e45804592ff6a936f25bad859f737be5d4e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "5905f4f4d12c8739919aaa76e87231c972f72722096a50f547e52426162b3db7",
+          "official_row": [
+            "dataset2/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "1343c64e2c41f96d965be8627770d20bcce769dbb72bfd4c0d3e4a18a7110380"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "7d42723ebae3f0a74fdc6aa5c93839d2850525082914e8b2ddd43a9031cddcd7",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "006d5fa4439854c385dd6da6c4861a5a1a30744048bf67e5342f2e64df30320f",
+          "official_row": [
+            "dataset2/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "e0716e5dc0f57f7421ceb4b8de5fa7261a0fc1edf5ea49046ea2701ebf7d8ef9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "ebe47b1a46e5acbfa4b230bd22d3c54ea98fa750cda64c2065b4e83f0ed2afa1",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "a4a311e5b7144d6724098bde79a7963ffeb47bdf3df4e439096cf83397c4cd46",
+          "official_row": [
+            "dataset2/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "d0004da5b9e9bf1a2ce4c63d261f22c385cd2950cb4b4cfc86e3913ed667b7b6"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "474f3e5a5e0fe26b2fdeffd4ab1e93fea3a44e4276c402cf2877da1e0ed1f741",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "57bf2f3113ce903b85a867401f253c9f7572748d191e94227d059228c5d4c220",
+          "official_row": [
+            "dataset2/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "6cf1d534b628b143cba2cb15859c678ea7e93ea8e46ba9946643341d722740a8"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "a32139ef7dfef7e66a02570e68949285132ed2d112c61a699bc4aaca0e975445",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "c6d3af3828f49c65e878c46eba89baf867ab055ef96f50c68613a838be296e0b",
+          "official_row": [
+            "dataset2/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "d1ba8edd9f8f575d1070e49c2faeec69e57e1f59d951c1feb95901de80f2f5fa"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "70408cf8a9bdba92b8ca730c72e8dd5dde61cff60fb46f45c247d6ad4197ec4e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "02c1cc8624773c99574c9a483a034df0a2b8b11b42eb4b91610ab91c285bbecd",
+          "official_row": [
+            "dataset2/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "dbc227527f55b094233cf8de19fe85987250bb73304f9d5c3752259511a19f37"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "74ef9f0069b172e9d43a2707eb6b1e0958d1a33b5de09c02a5409ae3d8d83676",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "a7fe5a0bfc6e0e5a56f0814627393db3b5a2a5ba7bcbe49369a94d01d962731e",
+          "official_row": [
+            "dataset2/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "59bc276feff98b0e8dceb70e5689bfe710d12f8ef5a491caa635bfcdaa885a76"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "450ac0164d6ee60bd8b89a97f7d721c959406b13a0a331f3a5343bb39c6d7b43",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "611a981722cbd16abf17140b5d8ddeb846b384f082ec2bc1c950b35c3f4183de",
+          "official_row": [
+            "dataset2/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "ea0c031b4915a0997f03af4d131fa716feaefb49aad00f80fc7df7e0f0e1be6f"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "2760d505a1fea3791a90479fecabc492fbae543ddd75b5ae4e55e79469fe80c5",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "85c38953b5cc894085998cfba3133ae153a0e851ab0e76d12c12b2e4f693113a",
+          "official_row": [
+            "dataset2/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "fc06f89ab784cf895e0c60988be58b494bb63e677f3405dbfe4eabe1f940e1db"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "dbd816d5e9bcfce61254c45f1e0ccb44cb8250f7692cbd31ebc7f19d6a5cfcc1",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "334691696105b5fa3da468ce08bbf96972e1cf1e9ea931ebd8f98efd1d3ed049",
+          "official_row": [
+            "dataset2/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "d6d8cb9249a09651b1fb679f363198d98812881f0b5838e983097d07ad0caffe"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "848edf2d522ec1b76adc9436a88d3be9e933595a7e599c31fd549612a64da3a2",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "f8c1bf55dbec317257b8be8693980e7e097f0335cb8c39f78591d2b67c121645",
+          "official_row": [
+            "dataset2/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "6398ba1334f939e8579c45829d4febdeabd99b18f491f4cf358799d21ab10c94"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "aa49c76334b10fb5a78dd4d5463186f01727a872646f66a1057cc2645a0965da",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "3acc12311fcddfd70beb8ff06e2b8fec15084a3bde5da435cfe7d4f69b21185b",
+          "official_row": [
+            "dataset2/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "87d88156d465a3cad1446b940132b1ba677e9c08fc7955ddc3cc6bab573280c3"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "47f000ab88c3208e4784edf902b096e4085138df4e39900f8aeb36ccd414a760",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "b7fcbd9bb08e088b494f2387841f85ba7790cba517533d391a7308d65e9b8588",
+          "official_row": [
+            "dataset2/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "ad94e3309a94c018f4887837a4daf48a7ae82e69b1cb3699347bd5711473d760"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "e73fdfc706f8077818d1a4a1d8584b3b9dbb45a432fbe82890051019b3702b78",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "9f9a349ee32014ae5f5a7e152a6d53df72a2f1c2d8fd229338cd602b7e94faea",
+          "official_row": [
+            "dataset2/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "72ed0d7d31a55946ec39dc940bf7a7f55ad9da60385c6218efa65a40e7409290"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "b9e7c168ddd751186f5222a0bde95e476297d0af866cc482691768ba8e04a0d9",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "ba34da2fb76c667b1e835421d17870fd074526e999caaaf2505044380c6623b2",
+          "official_row": [
+            "dataset2/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "197021ad7836e6f89bbe8bea7f258f40363720c19eaf8e2cabef7f8dbc5464c7"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "04b06e15bea94ebf2572a409c24b23d6f28391c6b7820fc2ecf11542938b673c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "fb0d923d1911eae9f24f9b109409ce1621176b1a792404e2831d03c86271a30f",
+          "official_row": [
+            "dataset2/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "1afdc37b2a71b41365431cfc2624b6d383f2d3059b28abd62bb4111f6538b6da"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "5951f97235e758b67bd79b770530ad2e3a444339d02927f5d38ffabb79f1e36a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "51210b32460b97b26cfe3198c193c8b8a21246e5fa7ef866b7f681e1d45d716b",
+          "official_row": [
+            "dataset2/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "74f9573ed544a44127286b95848427b96619783d0b59f79fe825f855b638d41d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "ebac59e5d06218f28edd070905afe35d7b47dd740678afc20b56ebaebea0cb97",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "d57f97367736b4f3f7e44e8f2a44f273198dff6ea1de4d9d51b090d38d96e23d",
+          "official_row": [
+            "dataset2/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_2/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_2/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "d16b947354c66327d16956673e1847cac1d76b497e961c99f0c23f31999deb9e"
+        }
+      ],
+      "d3_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "e87aa3550c111cdc149f1ea4ebc39e2004831575cc8c2b54d0e726d8ee41083a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "5d181724ba35264868aefd593f65786a547ec0f9c92b9ef127a21493ffd41eb0",
+          "official_row": [
+            "dataset3/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "5da1f8881b3f2a51bdbc4e7e5e40d3caf98593596f5f10b7802e5c99984b248b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "fe9975b635e083d503347da1a7c89de96f560ae082b271c007d0a4367f3f76d5",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "78eaaf99659befd6ba3206a982ea79bdc659d7a1ada68f540ed477066d14bcc8",
+          "official_row": [
+            "dataset3/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "3c4cb3ece9b3812255c4bbd71f0b7adcc0cda3d9166ccb985f8ef80934275d4b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "6c92307692f6e81e8b049eb3c1ef1f6c0fb044c18fd331f79f70094fb21d349b",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "84c7cb67bfb508cddf50569cc7d29fdb060521ec9b40e3fdbfb9c013eb3f7c9b",
+          "official_row": [
+            "dataset3/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "fb00c9f94cd05cdec748531dbd67c2f8dfe24207e23aa59838bc586d6adf382a"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "c9cd6a2b34179d9d46b1695dc5640328a31ee147c5dfc6dda08b97cd605d3a24",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "70bfeefdf92454eb69c3541700b4af0cd541e0f8c4966a43f2eb5bba49b4013c",
+          "official_row": [
+            "dataset3/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "05da440e67ca56bd202708ef5b24561a31771c6714058dac1ecbcf6420df5614"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "5cd2b5673fe54a3fda5d4b5b5c3f493b40a9231b5a4392f8afd02d45223ad421",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "b5169f58579679f7d22db0d1baa2bc2b16d690069c4cd6f35a54a7e4403f0aee",
+          "official_row": [
+            "dataset3/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "04d5c1ea517ad53d256e483df09f9ae96bde27494afa3947d2e3045f5c5a9f2e"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "5e787136a5d7aab49236f7871fa3e78c137b5fe84a16c79381d16ab29c12f152",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "02c54b05ffbe9a31a21129e8fd3119f4b2657255684fa587fa069b770e3f6ddf",
+          "official_row": [
+            "dataset3/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "2f5de635af4d5dfea2116df7a39f7fc3fe56c1ad3307bb29d826dc7fd8e4b725"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "14944e5010eedd041802becaf8d6cde59e2eb04502d925c560ef9aca6484513a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "2663a7d82bef88268aa4dcf4e4d209fe4e7a7b9d30813428f968dfa54eadc395",
+          "official_row": [
+            "dataset3/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "b191ef5be5cf6acf964bb99201a8fdac72a1fb5802e0fb2a1c3938d591b953ec"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "4567272a51b3b9bac1be11838c889d035ed71d263e882dd3b53fc12f670aff0f",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "ab10c8139f567876c62bc75a592db0ad32ae2d14404d3cc4d67c33ed324cb452",
+          "official_row": [
+            "dataset3/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "2f57668d516ff07439d2ee0b5b9395f7391a5d88c23d528c40a0b527e663d432"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "7c446e55464a7d2df96b7006824ab83e900f9bd99a94874210c1c3c02fcc0195",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "7e46ebdba26b50cb3091f1c8e1565bdfbaa866333dcf748797e2cc0245ee4424",
+          "official_row": [
+            "dataset3/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "8bd2861e870d2146cce1fd3f630cd438a08cb0454188193a9a2f091af575d708"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "26a7bf46ffb12098098eba1927e5683c7d22614871d1de284ce5a54b602cd741",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "415c10e157e82ee56a78b48a1a6e688923504ccee4eafb7e42395f9c29267415",
+          "official_row": [
+            "dataset3/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "e21ee186c916d327edeb45b4bd9224feed9fe90fd565b7695317c2552fc71ab7"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "48c00006ccd31afa3e31fc91fe8cf3ee2372c047e34354bb53f606212fae86b4",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "4f61b3bd72f013a1defa4fc3d8b96a43d9d5c4d03fcbc5c9c69a7b8d0550c757",
+          "official_row": [
+            "dataset3/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "be1412413a2ab836c4a321d18e27665aa004aa36fe32fd1d211862ab0d39012b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "dc3dec13cd9605289fbadfba8d3c9450bead435c57299c0bf8ecc62e4d22a759",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "4e8f68149d53159f8a3eea654844bb266ae57850028cb5a8e0e53bf7ff39f283",
+          "official_row": [
+            "dataset3/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "9615f04621d6f25a5998e05415bdbd3f5cd1f45743192c7b51cd0b2d4e91478f"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "0228d812c4704a9ba57460332970d63a523a5470425af66ca0ce6da59194c88c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "955a83d3f81db180c1f5cfab394338818a3582b0394af48865117d5e3d89a0ff",
+          "official_row": [
+            "dataset3/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "2efa65107ab7a403e44ca502bcc9b8d189af9f23e3307c9c7d796aa5c972e079"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "2812d655ba2684cb3d47f498343c33c60ce49c5952734453b6ac5f9c289eaa3c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "07da3b714a84a31e09ada6824d94dd93536f755b8edfc4115d07a4d0767af2f0",
+          "official_row": [
+            "dataset3/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "041e9d06fc25d0b9b591dd9b54b83e6b6b93b86734947d8e74dd75808d7dd42c"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "14687d5034c18b455167327167503d51f66734bdc6bb91489295dfcc2551ec1e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "a171790e6a70b8311d91e39474c62a90d6585b194e35ff6c906b1ee3511a6fa0",
+          "official_row": [
+            "dataset3/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "7e1a73ea44a2372ef95693a3a6ec4c042c2291d12ac5487465c8c6634c13abcf"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "f7aec9b2d5feb52efdcc8ce20a56280ac72a2fc2d8358a65f2602e63eaa5ec81",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "37df3ce3d7a8ff40d9e70f699e43c531ccdf7f9eafaa2a10d8179d8b427acb74",
+          "official_row": [
+            "dataset3/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "03fd02117ebe127c444c5dadec5449661ee77af611012739000ba423e36e4463"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "9e06674cc05359bfcb26162e45ae2bca99d62dee934a69ca99f1315c134327e1",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "e264393e11bf0b4435bdb6d0ad13edc4c28cf8052329b7a4b0bf406c0a479b5e",
+          "official_row": [
+            "dataset3/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "2c749d0f2c81aa397e6d4eaf97d2f1aa55df92a1e496333ea0bff292f0eda746"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "1ddda51d678df19a03558f578cc5aa7efa8a54b00adbfbffb9bbed380f1f0db6",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "073d2aef3353fd8652f067fbe3b3af395f7e9282491477ad8e2de009f62be649",
+          "official_row": [
+            "dataset3/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "5e0e75c6e5858f893f3000211509706ca5bb51c738b81b7991bf8cf4323ad2f2"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "c14c8d787cd09df34d1270c49419a1d28e95d5522d7cc441c96c40efb075476d",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "4f58605b897d80b5fed03fb11276df5a184011dc7f20c624f76d31b687465b36",
+          "official_row": [
+            "dataset3/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "9477cf10f3899afbbc2141897df09463822ef6f1f2c70569b1fb6285c3e86eef"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "ca263be0bfb83aa8246476d8908b61641208e8303f1bbe662f413e3fd77f8eb1",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "2823058f33f2b1107270596f432a701e37dd2a385fe03ac99ba8b574fe729b85",
+          "official_row": [
+            "dataset3/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_3/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_3/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "236d3c81d776356fe71360790279679c40defd38f87cd7c8f31e8557c69d7740"
+        }
+      ],
+      "d4_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "135908831bee652eb253f6a46cb975fc72a932034f933cce52a6b2924958cae6",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "e3377fb7c332e4329aeb1c0e5e8f1aa65aafe37e7bcabc4d5a28d212de847200",
+          "official_row": [
+            "dataset4/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "278dcbb1b24f9a278935efc44029f3d1b7e08317e5ca2a5de42e18aa307a7424"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "af82971920638f6f4494365340d3c167fac00a53374d3080384b1951568ca871",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "1a945132b2beb6ab44eff61a8a8ff71e5de6524b7b8bdd69a1a4140558ab9a57",
+          "official_row": [
+            "dataset4/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "4f70ba960b09a76f14083ded8e3aab8ead20e70cdfaf031435b11b649355f728"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "7e2d77f9230a5fdcab5afcb6773cfa22755f9c692b50be16a5218bb411cbf7ac",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "f70fb5e4b81f5a6fae72f5efb3c6c4fc43ab6f1f060ac1bcefdb022ca5272ac4",
+          "official_row": [
+            "dataset4/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "abc41ff301d30384971d056785f3a66854261906993e34f2057d100cce20bcc1"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "4f89e0a59c6954f061ed2555c4a0e1db043a8790ebbf4b53bf4e43cabc8aa38d",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "8714ae58eae5ad0755aefa7a2736f78251e2cae5e6e7b8233a6e4c8bd67f2adc",
+          "official_row": [
+            "dataset4/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "4db739dcfd0e96fa2621c38a29f193017ccb3c093d5b7d005260f30b8f4c794e"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "3226e47871459f519ad1fea5d3f77cacd0ca9ad6d2145d7babe03bab4b28b11e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "95ec1465a8f65067dcbb3a8eafd74ca9e8e2defd07149ed9637305f485a92b19",
+          "official_row": [
+            "dataset4/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "a40d876d5437a0a304f3794f91498cfffeb840be7a2ce3fb2746f21712a70122"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "7155ddf6993abdb3a26c8d6cc51ec008c330dad89044c58f6fa78aee15765837",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "384166e6b4703dc7f47b14fbdd98c9303eedd3f7dd9d2ebfa53d2acc50456bf9",
+          "official_row": [
+            "dataset4/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "f08af5127e953009b2cd439ebb1d3047b3c66c9e8a3d9ac81013652d85c99885"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "a38260b9532dd92a38131e08837a2e3cc1553ee26b76eea9ebf1cbeb591d578b",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "bcf1eb599c13d799a501adbbb10ef384662aed54a6fd194bedc8bca8d70c5cea",
+          "official_row": [
+            "dataset4/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "bf452f2f804580a9d1121326e524603409626974d96b2a0d0a94645b30d0704d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "f5b398a7f2a9cc3f547d7a0ad18e16aefc3f3d2dbe18da842d1dbffd0d0b3d79",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "45bbbf4ddcd766a786a83aa71ba00caab71e62334c6b3952a082792aaa117935",
+          "official_row": [
+            "dataset4/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "b9553ec1011c1f9e684f6deb03479b117b701748cea18320d1acb8621c7080b4"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "8bdc9dcfcf5a40e66c56f3975176ec38cdaf93464ad8f7884df3d28aab135fc5",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "215c617997f9ee087a65b4c554bdaf9b52221e31b15a65db4ed7a3114c3e1e70",
+          "official_row": [
+            "dataset4/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "abe22aa1d7dda4d505ab4c21776a8ce9053c541589a816afdaa8827e8e1ab1ab"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "6520b0de6df5895f0cd7075efe2e26b072937e09cb7acc043ede7bbb9dbd2b43",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "2956292643141dbd33467dc3d5a198ef3fe522bc290ce9084824e0b3a870c59e",
+          "official_row": [
+            "dataset4/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "bc4c800301ae9316157f554ae124b86ab5ba8a81148df441c8aeaf36c977619a"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "88e9eae3c9e1bcdf298f23718aacb3871254155033375021be86c85f5cfc1fbb",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "a1d8df173be02e95251f28081589056de44ae90c5108ab1276bea445547182b9",
+          "official_row": [
+            "dataset4/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "d286e816f0dcd004aeec1f1d9aa208477e5ffc0baa7ff651ddb0839489e1f0c3"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "5ccce2269ef28ab4692e9522d97870d9fccd7d18fa5e28d4870d5f324b57254b",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "d600900b0a7e66a5509b6409bb4cc924ded252c73a37a3fd5188a18df80b1e8a",
+          "official_row": [
+            "dataset4/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "d52c4726236db4afb092153b553dc93d55b745a016558d71d3b58b18b6537588"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "bfdebb620eeb99bd651dcaa1318b796cecdac84aa9c4ebaa540358e055688287",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "c0bf1891ef693ee35ce371ad16ece54f8f12830c222734c7948486fe929024ea",
+          "official_row": [
+            "dataset4/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "db094c8f7fada653d71ea89b345beadd1811e68d459106be520aec11458bd2ae"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "1f4a8f6c5771289ffad11bcc06455296baeb9a0197e6d56e490515d07844b8ff",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "bb457ae253f8b6acdef7999c8d6320b0b25520f91c709238a79571426fa6334c",
+          "official_row": [
+            "dataset4/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "c389ebd44d480dbe301d011d1708c225b266afc295857452a5e17fe98cac3184"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "0b1a77ac7ada6e3226ca80e5a43010723a25a9a57bc5b9a84af2c0e98ac0b4aa",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "22ccc7eae3880ca7f5e1eec04eb2d6dbc230f26f85bac92cbae1fb9fc52a45fd",
+          "official_row": [
+            "dataset4/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "6395434c99a5a6547ea12737a7c2e8136fd3d55ecad775e7d874f63aa1801fa9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "2d78146dfecb14eb3c851e48542e6570fbde5924b74aabbc5915732f27c6c6a1",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "b4892a81a8bf23296cb3a222612d564676c3381a82c10076ce750c5577786410",
+          "official_row": [
+            "dataset4/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "6beea545856ac2892b37083c873a8f62c420b046de3998cb1719fd08a282c6c2"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "6c9406ef703f0f77ab4542a4f5dfe7196ae4e30505a12e832a520402483b2f70",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "4d8a617cf61eb8e505eccf2d9be8604a0ae5e924779f833428c98c69b75112de",
+          "official_row": [
+            "dataset4/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "fc9dd0d286a76b129711552f10538926fc8acaa31515b67db592550845b7e3ed"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "8845cdfed7ca96476779a590cc15b8878325cd81ac2d675dee08b8325594a5d8",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "0878c75db20e6845e295f35c2ab69fa409b264ec3475f78670c45764ccc2d288",
+          "official_row": [
+            "dataset4/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "4dcdeba180848ce7cc33f845877d5663a9ac871955214a0518f2f86a17d5959b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "1179b0d2e21ba0e732c4dff4e6aa091c3b83a2f6953f7c0936d85cdbafc1ec06",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "d44e21fc8c682d387f5dc441ad765e17843442a3967da5229f3a96695d5121c0",
+          "official_row": [
+            "dataset4/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "808cbc1aafd92107b3c1ab36bb13a93550c9d4b685f739ec76db722b7bed76aa"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "ec694fba23b0715a21bdb68b24c8512e31ad04191a370c6bbfb3142d85d76788",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "edbd0ac10f45b2e31cd5f4b9827159b3bb7a49ea2edd54db17bccaf2647d4f62",
+          "official_row": [
+            "dataset4/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_4/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_4/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "531fa31bad68a00a0d75004dafa92ba029f6b2993b171e9d17662681ac349890"
+        }
+      ],
+      "d5_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "515bb1b4a8dfdf2a6379ea47f167192b8ccc7b7de35bc1d5742890367a8ba576",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "336b8976b90f81df7a1797c1210df2f7b54342272549c04ec175ec33d106c12a",
+          "official_row": [
+            "dataset5/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "dea14b473189ce3410cc0978a68993dfd516840bf5310fc2f2ad2e394891795d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "cda6e0983a6ca1c2cd37e6d8fd968827ff3c91df650d6e6500c6c980eb1413e9",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "7277a2d5fa6d0c3f9adef1cb3d527fba1360257fd1a46dfcee673b06cf0d280a",
+          "official_row": [
+            "dataset5/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "40bfa6582f893c9cba8aa91b16e2cc8fceebb60a0d693fdeed5565057aa43f3f"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "16cd5bf7bc715d4c080daca74e8e9e2c2f96d554e890636e92a69e95f91e7a31",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "c33bf99ece2af0a7043a980caf798dfbe6e81228cb9a3a79afb200240c0d738c",
+          "official_row": [
+            "dataset5/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "0365fabb195006acf4af8d2629fb74825f37f208f9ff0ef93aa9a3566f96d07d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "2213a5a77bb7d11d3f9bb95a47c509ed8a201a4f7a1041368932098bf1a10730",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "4a746eb1e138ce215bb4b2e9d8cceb5dc01c81aa8cad5fc5e23126c463659446",
+          "official_row": [
+            "dataset5/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "56159216d70b50b921145050a7fd06bbdc72cde98774441a1c45b2eb4ea9f75d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "ca077d0b01f59aa1d442034e0c1b89cfe55f6fb2bb2c8fde884d431f1ff49f14",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "27813f98e36ddb9060c0e2ff221096b3f208f1ff1d1696b2f49b1bf0b73626d5",
+          "official_row": [
+            "dataset5/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "137d248825d4de78b412aaa31bedeb9c759c8aac69c51b03b06d5508dbc295e9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "f6b5289757bd84779caf4334cd756fba6817d57a432aa10cb90d329dd2f22ced",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "4b36bd61c954125889f301d1d46830db827395dde04cc5432dc03926161f1c68",
+          "official_row": [
+            "dataset5/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "4e9e8b5d2e08c5f3b038e91f199515b2f8957fe052a6b8c0dba8ddac824fbccf"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "6be3b53698746341ebe119df199e9e320d7a4aa4251938e8db86b01d19c14fb3",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "3c70013a47d5701b1ee10c71f233b66f8f089e93d2235f682e75bd1aefcc762c",
+          "official_row": [
+            "dataset5/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "b44cb9188f604960bab6d3ea34d0bda6e5bf63014c56d76e7533133297f5d68f"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "3f7bfd464b76c92317a856668be134c97a33229c414e56988d0ca3b5e3cdf3ed",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "a51b73be609f04bb0783ca40325d8911db440f5840a25d7dd2aecab13282bd75",
+          "official_row": [
+            "dataset5/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "1cf17ec4927a68ebbbc24bef998aad20bc482f747cec15c53f9c88a3f3656899"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "7e3dddb2547c823054410286fff9f500dc890a973a197f911cfd4403034d102a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "dd12cb28cfcf33f35851f423d393630d039ad0e34e82278fd7d2f3beee626b50",
+          "official_row": [
+            "dataset5/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "04ccf38c9851264696a7a6958b0c698c0af1f6b1e08dbe33fe404c3a51693374"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "bca9f878cb97dc8a3a0a8e7551988f30196b9cbff997be6341d878f1fb11ee06",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "3742ecd88ef50a8e03afb080c359fe24accae72308e220084eeb5a30f717d2f9",
+          "official_row": [
+            "dataset5/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "a77cccbffc0908143aade2fbe0c90f6fe451f431bb44785b7cb82eccb23c725c"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "a1bc1ab00233490eab06c0021f55c7ef57bae00ac5cc9a16e258adf2dd85a09e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "6a52f7694c9239965eadb85b8a792572202e37a03965124fb8db04ff4373f99c",
+          "official_row": [
+            "dataset5/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "ee51ec926634742617327971f40817a74342a44168856e3d2b57d85be4f786a1"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "758df1f7fa50e807440ee66277c131666ca8b9e980ba40876fa9ef51adf7295f",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "231976b75987332e39511c3f710d3cd678a2d97348a154a540a70291d08c495b",
+          "official_row": [
+            "dataset5/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "db0eed82f849182546ee1f8e7729ba9b112a8a7b3a04262983fe7b090d5c177a"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "417532a8a4ccdcc4245075c0d0ce38505b2e2209376418e0061db7e25a1ad436",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "28bd678a698a292fceafd6fb504426242f012e192ed63e1f057c92e9a475050b",
+          "official_row": [
+            "dataset5/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "5151d9c8c5ed5d3d85ed54428f2f5c485a03b65c0c29d98f4f623bbd606a68b5"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "700e8bb93342a99712e12593a10e1244bcb3b7cd4bb7840c2709fe0f725bd896",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "42036d037eccaa2302772e0bb1d4e566fca6575eddd9bd3a491a105f9bef8398",
+          "official_row": [
+            "dataset5/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "a08a3f5791544bb0962260c1ad386d5d182f6d21a25efe0c21e06e8c3dee7e0e"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "4317465b5fd331482e8545c81bb487217c971a8583a8a659aa20cf3f16c332b0",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "8d3e55d91286238ada9182589624f30d30d7ce7fa8f84f7500cd4a5f579aaab1",
+          "official_row": [
+            "dataset5/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "557cb0be7a7eb79a78fc9a4dc9b4a00a5f0ea9ef37b898ce74f0fdecbdeed4be"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "8cb85edc76a3bc1c63988e9f6df411f31ce19a2385b8dc0f6337141e8815aeed",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "873e76afa1d11e1abbebcf47dad0db506e2dc1b531c1e3f67d59e23445e41ded",
+          "official_row": [
+            "dataset5/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "0a960e75291c8b908df0f76e540c4d92d8b952357e566f6d9c880fee2f3edcfe"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "2cbcaacd70e9b9f23693f5edf400f54580be3a2b968c089b6cfa282ce3491feb",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "cdacd9d5ecee9a306e4ef9416bb1fc71e46792490ce029978c7d25525d7efc17",
+          "official_row": [
+            "dataset5/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "97125eb26e5a565aa1123882bf93a0533c5fb06493379bd644b06d61d6fbcfed"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "a0496f1d8040419645682406a5cdb0adc4d2b472f53828a692c8c260ebc53b4a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "d25a086db2d128e1f638658db1191fee825feb20a43614f31b59932c17fe41da",
+          "official_row": [
+            "dataset5/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "3b010cd0defbff4e54161cbb6bc15805c328886283b39fe102e6e2f329830166"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "19b2e837089495856924ac2aef5304b4071bc9b76718f190057c714507890c0a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "86bf4a1987f85ea6db45e3774f70308102e985bd1dc2aeaa5e212cd571c5a718",
+          "official_row": [
+            "dataset5/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "c7517b2ac0648ff79b8f22ee69ed28cb0d3ee4fd0ed38a84a04948d53f30fc86"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "9d2ec33d3cf5245bda1d2a347dfa852ba44b78c1082c11d9e2d04343b9a89dd3",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "2ca33b74caf7acd96a6dfc25e003326a4d5ced9ca94becdfb95b5dba57309b9c",
+          "official_row": [
+            "dataset5/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_5/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_5/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "2cf2bcc3d4d126d26f1b130dffe08de39a33ba98449211b373a52de3a044669d"
+        }
+      ],
+      "d6_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "b7b0136763e45f3681132da9cef02773058c704667514d9c591bd47c5f43fee0",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "3e986f1b48f59463114c57dae53768f614a0484e0758014c8864bf24930324e4",
+          "official_row": [
+            "dataset6/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "35755b8a598864b10148a0544e9d42e0c3e6c4fc512bd11daf37f07188db0b07"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "6d315e48b221b7bec10800f3682a682cdd9d7bc8aaa7e74a10db287b45e2ec14",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "e5b26d4b2b3459d19918a5f90b556e30b1c3b2a8f6cea9e6ddb41c131d88bde0",
+          "official_row": [
+            "dataset6/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "47b7a94a755bfa34d528e58b159deb1a9580277cae9d752308f68526d6e1e9e4"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "a46ff9f6dbb116857a8821eaa6f3062b45e902007cf2c0c1ef0df620dec50b3a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "2766ab017861dababfa703ab6d4c0c6f251c9514551f436bd45fde0ffedb85be",
+          "official_row": [
+            "dataset6/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "d80279b05ca3e1722f875ab638ba72db87367c5fdf3aacd990b699b9c706d918"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "b767255807b6cbc97f3b24a47825a62965b4b1ce63415fcf3f77bf59733aab24",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "4617270758c1bea0c3667bcef54c135db10e074087058a88a470ce6de20d9a6a",
+          "official_row": [
+            "dataset6/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "a5b8586df6b70cd79bc66e043611db6284024198d64eadf20ccee80a6139bbaf"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "2e5bc4a02dd02168106b27414d4e1f017de5d869195ad0e2aa8acec00e56081b",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "ae985424ffd53564e4d675a52a919ca01cb654648e58fcc7b05ae598e39063d9",
+          "official_row": [
+            "dataset6/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "84c217b6dd67cd528181554a1cd7a2079f35fe38eb7d9554677273b5fb84cfd8"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "53accd752c6cfdf837b2e7f578b977016bc406b1396a7b9cb559e9777819014d",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "03e291859052b08e61b593ec4f3b426085914ea309cd3c026ca3ccbcdb2dda85",
+          "official_row": [
+            "dataset6/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "a41a91177cec7d107b172bab45516f344b48003a3619b0fd81b3a56a4c1a1640"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "33baea9e584c729e35ed50bb3dc4da79082b63334da28da6bbfcf55279240970",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "1bab24d988fb9e58c4d32bb25d7642cd0ec7a1b0637696d0fb0830a56ccced4d",
+          "official_row": [
+            "dataset6/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "bac4f1975af5f72eb7f919a784d45f9030c96ec6599a41dbffa909fddb72b1d8"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "a728a811aa6b004b7705418c3056ae6ac6512ac0e651c33a8bb2cabd1689ccea",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "2d024aada806ee630c86d4f52b4e2ad65a27dddd25ea993c1f6c6f3a90875463",
+          "official_row": [
+            "dataset6/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "26abecadec792cdc4420150339b249c9b99e38315e245ec79d7c069698341a46"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "c3cd1aee837d09ef3019880d16155283323191e9039257d870ba73b99af37feb",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "12f6a53359fea797b51e407ef40c9c5eaa0575472f878f5e32dbf0165d786c46",
+          "official_row": [
+            "dataset6/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "4ca06698bdb825085ce15734e5f146e86a7ffed8f00d38a7f136efd032bf5a53"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "c9a9fecd29e46cc78a7daff3a342df981005f9241c9d80f8af49d65e0073bf80",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "e3a24de1c80efc16fcbb7d125c7a4384f6a01289c1a0b33b0f1ed71b9a1c64dc",
+          "official_row": [
+            "dataset6/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "3568a80bf2a966bd811be4144542df34d475b63883f0dd0296c26fcd0b75eab3"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "10857036f945c2807bf6840e9607c4da1052eb0318ac628657ff9c4020fcaea2",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "5e777c6f85027215730adec4d58194631086b42c1f97b9d4c6465bd40cd4031f",
+          "official_row": [
+            "dataset6/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "e9dcc9af8f13dc23b689f2dc5b954d646e44f48f9f0b541745c5e64bd7d3cfe9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "3df3170aa9b9e7200a89e92de13aedc00d5c5ea01a30dfd2175fce30e0521c1c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "d5498344c531dda9f6b0a0b47b9900205b09255575db122d0ce8cbecf1f2cbdf",
+          "official_row": [
+            "dataset6/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "ad1dad51d0e70928664c6ed6ddd6de5f84e8bb2b3ee607cb54b6feb9883fbd5a"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "daae3bf749007553c68e42bdac9dcf4a8352584f18110f8e67928e2accfdd352",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "13aeba59068f296b509e7d03f4873a2c724170edfc2e8d96a6a76cd4eb9d3226",
+          "official_row": [
+            "dataset6/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "a7176a1dcb805437fdbb2728ae7bd0e4b07f52bff2a595709f5810aeab47f836"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "87b037769a88e334d72cf9f239873b1fa3cc5c723c7f00dfc6378d047a422cbf",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "ce0367a1784b26beb95cc93e74a9eb6279e62234cce44cfd1877630841f36a62",
+          "official_row": [
+            "dataset6/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "77320a3470153030910d4a90bac2b60856b54d8f7a017ae37da85c5d19246311"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "8d15c5ad38f3820efc16516b0e6e4b9ceb0f2b9f982dce7bc5c5debacd3261cc",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "7ad5ae90d4ff8e193aeaa8d792f2e5b5d9277421b790b911535841addcd5cf5e",
+          "official_row": [
+            "dataset6/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "a8c76e2c08b8ca4610e63e5aa1b3b562b771153327d631faf57cf05c0af2013b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "8ac2411afd4c9ad3d2d6e8c33cbd87324416fe1b51aa78504457d3b74093d11a",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "449056c9d2e74b1fa7f7d17b60776da4351fb5c488c14002b2bddf8e31e84e5f",
+          "official_row": [
+            "dataset6/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "d1a18efaad9b5901176a4520199b7ac02472e92a13c3411a2477b0ec9c4630f8"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "3580456eb5a2be4af2862a06033cf8db45536c3b0fddc48f8c52f5e8181fe644",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "301dbfdc7b9e1bbc89cc5988c5b415bad426470f9159210933dfee4888ab85c8",
+          "official_row": [
+            "dataset6/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "ddbe8d7e9f37dc5ac23f4d1a7f889fe7a2752595838bc8a0b726db7a7d8bc43a"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "95cc131c0489532f90b87e2b7ec3ff52434a0fd60dfc756b4ad1f771b8bc9c56",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "27a75f7761d11e20f4cd1868c4cbb8fa50775d52f8f16f8a8503f9b53ec1b114",
+          "official_row": [
+            "dataset6/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "b5cea33351a1c4e6457b6701ff523973a486169b95b76475b5be2b992cd8f2e0"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "712c7a0ac537855292818659ac078dc0f496dd4f830525e463e5606c38906112",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "7a4d667e310891a44cb0ba4b888dcd1c44ddde6a0c40889880ea70952fc80866",
+          "official_row": [
+            "dataset6/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "116bd903a8f13c9f954320993822a836f0f47be701470fd81e504f296a4a338f"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "b0d09e1df27c23f4fd9af30c4b847bcc5e821da09bec2b7408965b6b48a1ee28",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "b1c3b84cbdbed9c112ea59054a86d7b36fabd72ca800afb5ff812c35282bd01a",
+          "official_row": [
+            "dataset6/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_6/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_6/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "714a3c36d216eaa33a6e8c6d3826dbf65a743fab4f44bd25b8d5a1e334882e9e"
+        }
+      ],
+      "d7_k3": [
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000001.png",
+          "gt_sha256": "837e6ee22da9d9636782307aa1e764e1fb038e9c6f2730ce6111e833204272d9",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000001.png",
+          "left_sha256": "45e7e1967237598233d29e8071a2fa0189dda05477000d78606f809db0a4b41b",
+          "official_row": [
+            "dataset7/keyframe3",
+            2,
+            "l"
+          ],
+          "processed_index": 1,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000002.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000001.png",
+          "right_sha256": "091253a182c092b63d31d5d10f2b7a903f99a1299abecd07f059da5f04466f3e"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000002.png",
+          "gt_sha256": "5d846e2b8cd06fd4b9131010c4d663f321c500e5eb4af7724e4b125dc63fe16e",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000002.png",
+          "left_sha256": "c90ef999b4caba18d0fb3944b20f656da9ead26a27261bba4688d71504d9f52a",
+          "official_row": [
+            "dataset7/keyframe3",
+            3,
+            "l"
+          ],
+          "processed_index": 2,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000003.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000002.png",
+          "right_sha256": "352dc9e5221b88ba6de34627e496bfcbb599c1a966f0ccf52ffb612093843dc9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000003.png",
+          "gt_sha256": "e67d9083fe19d0d613e6eaba78ec9799fa511561ef9d2a49d28c127c38f44d2c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000003.png",
+          "left_sha256": "149ce15e0e8b20c2600fe0f52301c7ffdde098f500653923f2cabb260f40eb08",
+          "official_row": [
+            "dataset7/keyframe3",
+            4,
+            "l"
+          ],
+          "processed_index": 3,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000004.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000003.png",
+          "right_sha256": "e0dc84146d88c4a7d45bebebc1de123bd2291bf2b4c9a0490b8ccc34a21bf3ed"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000004.png",
+          "gt_sha256": "e2cd70c319abc923d43ba057b96572d47add84d2a2a532f477eb9a3204143ef2",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000004.png",
+          "left_sha256": "dbda85bcfbd5de63056c583e91373d435ba544882b165c051a2969dc1dab6b0d",
+          "official_row": [
+            "dataset7/keyframe3",
+            5,
+            "l"
+          ],
+          "processed_index": 4,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000005.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000004.png",
+          "right_sha256": "067f7d11f00ad3cf60cd094310875736d980d92c7b582e955d8df5504d4ebcda"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000005.png",
+          "gt_sha256": "7bc3cd3acfcfa07963ec8f6d603a96f52f3d53bd52cb2df77578df1f2472ed75",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000005.png",
+          "left_sha256": "dec4995475c2a71703a0441dbce574f6840e2dc1f20fc0600add35678afb2b18",
+          "official_row": [
+            "dataset7/keyframe3",
+            6,
+            "l"
+          ],
+          "processed_index": 5,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000006.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000005.png",
+          "right_sha256": "dc6a8c78e8d0bc3450276ad3a00aa9a50085b085587f49b7b262317c2b45baaa"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000006.png",
+          "gt_sha256": "3e8f397e567206e0ec15a885cce3ce216a4ea64d7725d3399edfef14e4ae93d3",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000006.png",
+          "left_sha256": "dfd3eae5a8931e33b3c7bd2109f4057338e4ee0965dc57a193bf328a5f448332",
+          "official_row": [
+            "dataset7/keyframe3",
+            7,
+            "l"
+          ],
+          "processed_index": 6,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000007.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000006.png",
+          "right_sha256": "6e06215336f16196ea10728cada14d92b23db1d2d428a3d9ca8a22fd2416c2ea"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000007.png",
+          "gt_sha256": "6006e9048c7e305066acaf1b399bc4b847890ec9e1c51a40c084625732fec418",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000007.png",
+          "left_sha256": "e962e573ee25ad8ea4771d651e926f280f9316afe7db00cad56e385fe48cded3",
+          "official_row": [
+            "dataset7/keyframe3",
+            8,
+            "l"
+          ],
+          "processed_index": 7,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000008.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000007.png",
+          "right_sha256": "9c37147691ee83de4c9c583e5b57d92cc19ef137612179e06d4545cce62d25ec"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000008.png",
+          "gt_sha256": "2c146eed2169390d2f62b530309b5314e4d9a551199a5cd09a0faa9e14c910d5",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000008.png",
+          "left_sha256": "884f61513e2dc7b8e240b296ed05c10a2a9c686a1e816fad3028ccd19ad55bcd",
+          "official_row": [
+            "dataset7/keyframe3",
+            9,
+            "l"
+          ],
+          "processed_index": 8,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000009.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000008.png",
+          "right_sha256": "c8064f81998e3c629623321c169d0ba90ab9c6e6d222443182c91c06fe08789d"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000009.png",
+          "gt_sha256": "5843449a10fc61e9446ebce2bf5c6d5e386276b52d2fc13ca8b3d4853881e1cb",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000009.png",
+          "left_sha256": "782823e1dc19f1c3e902a075b106238d47372ff87d30080c666ec0603733556c",
+          "official_row": [
+            "dataset7/keyframe3",
+            10,
+            "l"
+          ],
+          "processed_index": 9,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000010.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000009.png",
+          "right_sha256": "4f731a318e112337dba5ac19f5686418e713f31774732ebe8c02cc6429181855"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000010.png",
+          "gt_sha256": "26202c31b3ce4f51bdb0b07d6bf2ffed26cbef8c13ec0524cb3ef891c33e35ed",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000010.png",
+          "left_sha256": "ba8bc390a36608bc3d35cc6b12bdb7e4a2f02ef38b1270c81b2e3ae4ae87418f",
+          "official_row": [
+            "dataset7/keyframe3",
+            11,
+            "l"
+          ],
+          "processed_index": 10,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000011.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000010.png",
+          "right_sha256": "ee2ba872ffb9a85a1d1509384fb9773bc21a1b8b603217f6b995b92aee8b7f41"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000011.png",
+          "gt_sha256": "d249a86761dc1bd3b9ed9355d26fff9afb787decffe5bc28bb0e9630e05814fc",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000011.png",
+          "left_sha256": "a8bb29672e746840452c082292af9e911942125f5adbf62576a371ff14b4d88a",
+          "official_row": [
+            "dataset7/keyframe3",
+            12,
+            "l"
+          ],
+          "processed_index": 11,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000012.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000011.png",
+          "right_sha256": "178f87762266f756f3841883293c99142997e5afac23a7ca37f7649942493f34"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000012.png",
+          "gt_sha256": "505b89c772997f3459bd060505883db443c4ef555cb49e382ae880e6232cdc18",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000012.png",
+          "left_sha256": "041b35c0a971c1cb729048a869f147f4435fa4bb4bd311fb57bd92bb0e231e2c",
+          "official_row": [
+            "dataset7/keyframe3",
+            13,
+            "l"
+          ],
+          "processed_index": 12,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000013.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000012.png",
+          "right_sha256": "b406860923db6e772057e18ba8387f14376dcde1a4d62ea7caee2da52d50075b"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000013.png",
+          "gt_sha256": "f02e6942ce0cefae4d1d92f3c3a931cb70667caaa48a22e09a44acb568a1a46c",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000013.png",
+          "left_sha256": "d989762c235206d60784734c0a9a162fe55aca4bc9f7e571d926a707c459befd",
+          "official_row": [
+            "dataset7/keyframe3",
+            14,
+            "l"
+          ],
+          "processed_index": 13,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000014.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000013.png",
+          "right_sha256": "159bda8770cce2d269b7f85620f070208e14fd119a84fb44443a914edc10ae31"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000014.png",
+          "gt_sha256": "e8fd2994f50a7d38631ed357eeebda2f8e99d17add2a5b148d893e34c53c8966",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000014.png",
+          "left_sha256": "6a97a81b368a73bd713dc65f305337be361632c80165fb3e273a7dc4e1b06c65",
+          "official_row": [
+            "dataset7/keyframe3",
+            15,
+            "l"
+          ],
+          "processed_index": 14,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000015.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000014.png",
+          "right_sha256": "1596d5d5b9cfc5e153d2d77b3eb683199404d82a08b73288c12b7a44b33216f9"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000015.png",
+          "gt_sha256": "d1c7692486f515c1822110b02771251153b67b3311863912d7a5d2c9feaedee2",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000015.png",
+          "left_sha256": "f28da256e2252b587719f1e39e45f0b1c56e2a240cb22e0454371a3428fb0cbf",
+          "official_row": [
+            "dataset7/keyframe3",
+            16,
+            "l"
+          ],
+          "processed_index": 15,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000016.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000015.png",
+          "right_sha256": "cf599cd078cb891a6561f3042dbce1791e8480347d68d77e771c5ddac72c70c1"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000016.png",
+          "gt_sha256": "c847815c345614d8fd3953333bb26406c0abc7e371a91e8d8759909b04c3716f",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000016.png",
+          "left_sha256": "8a90aab7a16769fb235c47390035823c7ac36b38e2c969d2b91fb3e11ca01d1d",
+          "official_row": [
+            "dataset7/keyframe3",
+            17,
+            "l"
+          ],
+          "processed_index": 16,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000017.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000016.png",
+          "right_sha256": "3b5336b833e04a2b287bfe4f8969cf9590e87d636b4d5a2a16fab4171a050b62"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000017.png",
+          "gt_sha256": "e461b301b603f8bfa56739f06d6b6cf7b09962759014a8786a5dc8016fa49bba",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000017.png",
+          "left_sha256": "6c38d941548719ba63f538ac0e145f1daf092cd174e290da89cf433decb1f86c",
+          "official_row": [
+            "dataset7/keyframe3",
+            18,
+            "l"
+          ],
+          "processed_index": 17,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000018.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000017.png",
+          "right_sha256": "d03a642e9eb57543e1d0d8d22cc3f74d0f12a9a3d9def26d670d1b9b6ec66c55"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000018.png",
+          "gt_sha256": "6e6c0692ceec2b2742a12be4cece2797260eeeab07e015a143e79c6429bb45e8",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000018.png",
+          "left_sha256": "74ce3791b941389e7e47a265ca0c54fd9a15ff7b4745e427c6619975cd6a67b0",
+          "official_row": [
+            "dataset7/keyframe3",
+            19,
+            "l"
+          ],
+          "processed_index": 18,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000019.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000018.png",
+          "right_sha256": "3c68e7ba977c2a8dbea07a71fe5df10e7216a5880ed272062eaa304cbf2d4462"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000019.png",
+          "gt_sha256": "ad3ae1adbb1663522bd846d41c45cd24171f1223d543ecb11f0cfd062e0cefca",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000019.png",
+          "left_sha256": "1f19abc5f3f6fd5465e43735e477d8f4280b1c07d884724cb5a5046b7d85fe86",
+          "official_row": [
+            "dataset7/keyframe3",
+            20,
+            "l"
+          ],
+          "processed_index": 19,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000020.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000019.png",
+          "right_sha256": "95daf9c3adc93ddf74adeb07083020f69ce4260097f3e04b55ab28a3a15d6f85"
+        },
+        {
+          "gt": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/disparity/000020.png",
+          "gt_sha256": "6768d1afeb60ea85b5133ae482171c1cbcb9a3cc7cd0319d1b0461e2518c1067",
+          "left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/left_rectified/000020.png",
+          "left_sha256": "d3481e0eb75b3fd2ddb9369c42b1136645a9958775d9d375c9f143195e92f295",
+          "official_row": [
+            "dataset7/keyframe3",
+            21,
+            "l"
+          ],
+          "processed_index": 20,
+          "raw_left": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared/dataset_7/keyframe_3/Image_L/0000000021.png",
+          "right": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed/dataset_7/keyframe_3/data/right_rectified/000020.png",
+          "right_sha256": "f4cfdfa7c333f16889e4b5ca0280ba5c7760c5169fbd3ab4f74145a2ebe5911b"
+        }
+      ]
+    },
+    "official_raw_frame_ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "processed_index_rule": "processed_index = raw_frame_id - 1",
+    "scope": "balanced prefix of all six DARES validation folders; train-folder-disjoint; not external generalization",
+    "sequences": [
+      "d2_k3",
+      "d3_k3",
+      "d4_k3",
+      "d5_k3",
+      "d6_k3",
+      "d7_k3"
+    ]
+  },
+  "forbidden": [
+    "test-folder confirmation",
+    "training",
+    "multiplier/layer/QV search",
+    "additional controls",
+    "d8/d9 access",
+    "post-failure rescue"
+  ],
+  "gates": {
+    "macro_bad2_tce": "dares bad2 < native bad2 and dares TCE <= 1.02*native",
+    "macro_epe": "dares <= 0.95 * native",
+    "macro_specificity": "dares EPE <= 0.97*group_cycle",
+    "per_sequence_native": "at least 4/6 dares EPE <= 0.98*native",
+    "per_sequence_specificity": "at least 4/6 dares EPE <= 0.98*group_cycle",
+    "per_sequence_tce": "all 6 dares TCE <= 1.05*native"
+  },
+  "gt": {
+    "decode": "native uint16 / 128",
+    "resize": "masked bilinear to 256x320 align_corners=False; multiply by 320/native_width",
+    "valid": "support>0.999 and GT>0; nonfinite prediction on valid fails"
+  },
+  "inference": {
+    "image_size": [
+      256,
+      320
+    ],
+    "nonoverlap_windows_per_sequence": 4,
+    "output": "abs(released signed disparity)",
+    "precision": "FP32; autocast disabled",
+    "sav_iters": 12,
+    "window_size": 5
+  },
+  "metrics": {
+    "aggregation": "equal frames within window; equal windows within sequence; equal sequences within macro",
+    "bad1_bad2_bad3": "percentage absolute error > 1/2/3 px",
+    "bias": "mean signed disparity error",
+    "epe": "mean absolute disparity error",
+    "median_abs_error": "median absolute disparity error",
+    "tce": "mean absolute predicted-vs-GT disparity change; adjacent pairs only within each T=5 window"
+  },
+  "name": "DARES-to-VDA exact LoRA graft frozen screen",
+  "sources": {
+    "commits": {
+      "dares": "51dbeb4dda09f86f409d9e3c8865d8c3a6c13d6d",
+      "stereoanyvideo": "176f064d37fcacc1af348442328e8491b87f580e"
+    },
+    "immutable_sha256": {
+      "dares_checkpoint": "7cc3e4f01198f078457582dc7847668bf98c0f52f50d6fd794227c6989175dd4",
+      "sav_checkpoint": "04a56e5ccc9694429ae1c5f26ff3e926c8e4fb475d06efeb36a10d651422da6a",
+      "test_split": "ac74f330b6d02077e6a8ca224d28b1394083efd9ea2111b2148630033bc93f76",
+      "train_split": "1c3b5fe3558ac8502dbc8916ee61f7d81441f2a989c3973d681c115eb1a66055",
+      "val_split": "5b9bb701556d874fbf62a5a27c76527356e53897bdc8587050fa8c0b912db5e0",
+      "vda_checkpoint": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609"
+    },
+    "source_sha256": {
+      "corr": "be33e7dfd4ea1f5c19f58522afaf0143fb40cc5d6231500c45311327a7e6527d",
+      "extractor": "f21d1a9f24fcdc51e751c768e69dac2a88a4553ccd0f96381aa45fa0ef9ad895",
+      "graft": "d3e66e048b4841286ee7b44a8189deeca9cc733ed530ef843f9ad11df5ab2126",
+      "probe": "af23ad1196a722fe80fee0a242c5cf1a45c2ee8784ec8199c57b381739dec0c7",
+      "sav_core": "55676b320ffad15676865fad3e24262e3b025f365da39a8803d426e073988cef",
+      "vda": "846a23ff0c1f171718ec51718f4a9def4d717c23f7667c137b56b5877d37708b",
+      "vda_dino": "d22df8d0da44c8525ebed898fd9c33b3acfcda919a84d577cc2a08bfd3d50ac1",
+      "vda_head": "2d34c7b576fe1e4dc4990f01fd302711ca16be0ca0b20f8c04b1cb4484949320"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,11 @@
+train/dataset1/keyframe1
+train/dataset1/keyframe2
+train/dataset1/keyframe3
+train/dataset2/keyframe1
+train/dataset2/keyframe2
+train/dataset2/keyframe3
+train/dataset2/keyframe4
+train/dataset3/keyframe1
+train/dataset3/keyframe2
+train/dataset3/keyframe3
+train/dataset3/keyframe4

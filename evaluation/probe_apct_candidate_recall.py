@@ -104,7 +104,7 @@ def candidate_scores(
     right: torch.Tensor,
     center_full: torch.Tensor,
     offsets: torch.Tensor,
-) -> torch.Tensor:
+) -> tuple[torch.Tensor, torch.Tensor]:
     frames, _, height, width = left.shape
     image_height, image_width = center_full.shape[-2:]
     center = F.interpolate(
@@ -136,7 +136,12 @@ def candidate_scores(
         padding_mode="zeros",
         align_corners=True,
     ).unflatten(0, (frames, offsets.numel()))
-    return (left[:, None] * sampled).sum(dim=2)
+    raw = (left[:, None] * sampled).sum(dim=2)
+    normalized = (
+        F.normalize(left, dim=1)[:, None]
+        * F.normalize(sampled, dim=2)
+    ).sum(dim=2)
+    return raw, normalized
 
 
 @torch.inference_mode()
@@ -544,8 +549,11 @@ def main() -> None:
         device="cuda",
         dtype=torch.float32,
     )
-    scores = candidate_scores(
+    scores, normalized_scores = candidate_scores(
         fmap_left, fmap_right, center, offsets
+    )
+    normalized_result = summarize(
+        normalized_scores, center, ground_truth, valid, offsets
     )
     result = {
         "clip": args.clip,
@@ -562,6 +570,7 @@ def main() -> None:
             offsets,
             scores,
         ),
+        "normalized_candidate_ranking": normalized_result,
         **summarize(
             scores, center, ground_truth, valid, offsets
         ),

@@ -1,0 +1,7 @@
+train/dataset8/keyframe0
+train/dataset8/keyframe1
+train/dataset8/keyframe2
+train/dataset9/keyframe0
+train/dataset9/keyframe1
+train/dataset9/keyframe2
+train/dataset9/keyframe3

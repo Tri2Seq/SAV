@@ -1,0 +1,111 @@
+{
+  "frozen_at": "2026-07-28T15:54:46+08:00",
+  "status": "protocol-corrected, branch-locked, partially revealed validation",
+  "supersedes": {
+    "file": "PIVOT_CONFIRMATION_ADDENDUM.json",
+    "reason": "The original ten-video protocol is unexecutable because d6k5 and d7k5 each contain one frame."
+  },
+  "disclosure": {
+    "d6_status": "Partially revealed by the failed run; rerun is a reproducibility audit, not fresh evidence.",
+    "d7_status": "Not reached by the failed run; gates are nevertheless post-selection.",
+    "k5_status": "Excluded from every video metric because static-frame repetition would fabricate temporal input.",
+    "claim_status": "Claim A rejected; Claim B remains partial even if all corrected gates pass."
+  },
+  "frozen_checkpoints": {
+    "vda": {
+      "path": "checkpoints/backbone_replacement_pilot/vda/model_000200.pth",
+      "sha256": "61396eec0833d2800e7cdc2447d8905146c62ed8b090ae38b487517c374f2b9b"
+    },
+    "ordered": {
+      "path": "checkpoints/backbone_replacement_pilot/ordered/model_000200.pth",
+      "sha256": "eb641d201103ca7449a0e0f7cc1dafe0d801ba74b58e755f897cf40cc0238b92"
+    },
+    "no_history": {
+      "path": "checkpoints/backbone_replacement_pilot/no_history/model_000200.pth",
+      "sha256": "4002d041e45b2087066a7ccaa6f3a2bff11ed99f2b3620774f5be83eddde02f2"
+    },
+    "singleton": {
+      "path": "checkpoints/backbone_replacement_pilot/singleton/model_000200.pth",
+      "sha256": "80c0285bc73b8c51a38d07cc505ac47be453dc7e3200527fec81930a79790b52"
+    }
+  },
+  "frozen_code": {
+    "evaluation/evaluate_backbone_pilot.py": "b00d2b4661ef4a79c2c626011cf0165457c319266af1315e4c7db02a0b941bb5",
+    "evaluation/verify_backbone_d6_reproduction.py": "fc148434bbba3931f54fd44425ba66a9220ccec7001172a23cc45841c3e125d7",
+    "evaluation/analyze_backbone_pivot_corrected.py": "ce8a82606b7c05b1fd45858aa5d84fcb19c78dacb3b75b92b50e07c011aa3ea5",
+    "models/core/streamvggt_features.py": "c86ffbdf0ced24b9fa9be3d1a0903afb20a1182ab9789b13155b2b80d3b59124"
+  },
+  "audit_records": {
+    "protocol_failure_sha256": "6303f3da2bd1d8a70c614aa84020bc342710986c73b7e5b28d65b5997b9d00a5",
+    "review_sha256": "813c4ade202e8fafb323a83b4d08dceb8ff93fdf68c5c6725250b6262510c84b"
+  },
+  "evaluation": {
+    "d6_audit": [
+      "d6k1",
+      "d6k2",
+      "d6k3",
+      "d6k4"
+    ],
+    "d7_validation": [
+      "d7k1",
+      "d7k2",
+      "d7k3",
+      "d7k4"
+    ],
+    "branches": [
+      "vda",
+      "ordered",
+      "no_history",
+      "singleton"
+    ],
+    "frames_per_sequence": 20,
+    "input_size": [
+      256,
+      320
+    ],
+    "window_size": 5,
+    "iters": 20,
+    "aggregation": "equal-sequence macro mean",
+    "execution_order": [
+      "Rerun all four d6 branches.",
+      "Require every disclosed EPE to reproduce when rounded to five decimal places.",
+      "Only after reproduction passes, open all four d7 branches once.",
+      "Apply the frozen combined and d7-only gates."
+    ]
+  },
+  "combined_gate": {
+    "no_history_vs_vda_macro_epe_reduction_min_pct": 5.0,
+    "no_history_improved_videos_min": 5,
+    "d6_macro_epe_direction": "improve",
+    "d7_macro_epe_direction": "improve",
+    "macro_bad2_direction": "improve",
+    "macro_depth_mae_direction": "improve",
+    "no_history_lower_epe_than": [
+      "ordered",
+      "singleton"
+    ],
+    "bootstrap_ci95_lower_bound": "greater than zero"
+  },
+  "d7_gate": {
+    "no_history_vs_vda_macro_epe_reduction_min_pct": 5.0,
+    "no_history_improved_videos_min": 3,
+    "macro_bad2_direction": "improve",
+    "macro_depth_mae_direction": "improve",
+    "no_history_lower_epe_than": [
+      "ordered",
+      "singleton"
+    ],
+    "bootstrap_ci95_lower_bound": "greater than zero"
+  },
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 20260728,
+    "unit": "paired sequence and complete five-frame window",
+    "aggregation": "equal-sequence macro mean",
+    "scope": "evaluation-sampling uncertainty only"
+  },
+  "route": {
+    "pass": "Run seeds 1 and 2 for VDA versus no-history at 200 steps.",
+    "fail": "Close the backbone-transplant pivot without revising gates or substituting static k5 pairs."
+  }
+}

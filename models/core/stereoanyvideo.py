@@ -205,6 +205,30 @@ class StereoAnyVideo(nn.Module):
                 [CandidateRadiometricTransport() for _ in range(3)]
             )
 
+    def enable_normalized_correlation(self):
+        if not hasattr(self, "normalized_correlation_mix"):
+            self.normalized_correlation_mix = nn.Parameter(torch.zeros(3))
+
+    def enable_raw_correlation_gain(self):
+        if not hasattr(self, "raw_correlation_gain"):
+            self.raw_correlation_gain = nn.Parameter(torch.zeros(3))
+
+    def enable_igev_geometry_evidence(self, checkpoint, openstereo_root):
+        from stereoanyvideo.models.core.igev_evidence import FrozenIGEVGeometry
+
+        self.igev_geometry_projection = nn.Conv2d(
+            162,
+            128,
+            kernel_size=1,
+            bias=False,
+        )
+        nn.init.zeros_(self.igev_geometry_projection.weight)
+        object.__setattr__(
+            self,
+            "_igev_geometry",
+            FrozenIGEVGeometry(checkpoint, openstereo_root),
+        )
+
     @torch.jit.ignore
     def no_weight_decay(self):
         return {"time_embed"}
@@ -244,7 +268,20 @@ class StereoAnyVideo(nn.Module):
         N, _, T, H, W = flow.shape
 
         mask = mask.view(N, 1, 27, 1, rate, rate, T, H, W)  # (N, 1, 27, rate, rate, rate, T, H, W) if upsample T
-        mask = torch.softmax(mask, dim=2)
+        upsampling_mode = getattr(self, "upsampling_mode", "native")
+        if upsampling_mode == "spatial_center":
+            spatial_mask = torch.softmax(mask[:, :, 9:18], dim=2)
+            mask = torch.zeros_like(mask)
+            mask[:, :, 9:18] = spatial_mask
+        elif upsampling_mode == "spatial_marginal":
+            temporal_mask = torch.softmax(mask, dim=2)
+            spatial_mask = temporal_mask.view(
+                N, 1, 3, 9, 1, rate, rate, T, H, W
+            ).sum(dim=2)
+            mask = torch.zeros_like(mask)
+            mask[:, :, 9:18] = spatial_mask
+        else:
+            mask = torch.softmax(mask, dim=2)
 
         upsample = unfoldNd.UnfoldNd([3, 3, 3], padding=1)
         flow_upsampled = upsample(rate * flow)
@@ -265,13 +302,19 @@ class StereoAnyVideo(nn.Module):
         return flow
 
     def forward_batch_test(
-        self, batch_dict, iters = 24, flow_init=None,
+        self,
+        batch_dict,
+        iters=24,
+        flow_init=None,
+        return_native_features=False,
+        window_size=20,
     ):
-        kernel_size = 20
+        kernel_size = window_size
         stride = kernel_size // 2
         predictions = defaultdict(list)
 
         disp_preds = []
+        native_feature_preds = defaultdict(list)
         video = batch_dict["stereo_video"]
 
         num_ims = len(video)
@@ -292,6 +335,7 @@ class StereoAnyVideo(nn.Module):
                         flow_init=flow_init_ims,
                         iters=iters,
                         test_mode=True,
+                        return_native_features=return_native_features,
                     )
             else:
                 with autocast(enabled=self.mixed_precision):
@@ -300,26 +344,57 @@ class StereoAnyVideo(nn.Module):
                         right_ims[None].cuda(),
                         iters=iters,
                         test_mode=True,
+                        return_native_features=return_native_features,
                     )
 
+            if return_native_features:
+                disparities_forw, native_features = disparities_forw
             disparities_forw = padder.unpad(disparities_forw[:, 0])[:, None].cpu()
 
             if len(disp_preds) > 0 and len(disparities_forw) >= stride:
-
-                if len(disparities_forw) < kernel_size:
-                    disp_preds.append(disparities_forw[stride // 2 :])
-                else:
-                    disp_preds.append(disparities_forw[stride // 2 : -stride // 2])
-
+                frame_slice = (
+                    slice(stride // 2, None)
+                    if len(disparities_forw) < kernel_size
+                    else slice(stride // 2, -stride // 2)
+                )
             elif len(disp_preds) == 0:
-                disp_preds.append(disparities_forw[: -stride // 2])
+                frame_slice = slice(None, -stride // 2)
+            else:
+                frame_slice = None
+
+            if frame_slice is not None:
+                disp_preds.append(disparities_forw[frame_slice])
+                if return_native_features:
+                    for name, feature in native_features.items():
+                        native_feature_preds[name].append(
+                            feature[frame_slice].cpu()
+                        )
 
         predictions["disparity"] = (torch.cat(disp_preds).squeeze(1).abs())[:, :1]
+        if return_native_features:
+            predictions["native_features"] = {
+                name: torch.cat(features)
+                for name, features in native_feature_preds.items()
+            }
 
         return predictions
 
-    def forward(self, image1, image2, flow_init=None, iters=12, test_mode=False):
+    def forward(
+        self,
+        image1,
+        image2,
+        flow_init=None,
+        iters=12,
+        test_mode=False,
+        return_native_features=False,
+    ):
         b, T, c, h, w = image1.shape
+        igev_geometry = None
+        if hasattr(self, "_igev_geometry"):
+            igev_geometry = self._igev_geometry.build(
+                image1.flatten(0, 1),
+                image2.flatten(0, 1),
+            )
 
         image1 = image1 / 255.0
         image2 = image2 / 255.0
@@ -404,10 +479,29 @@ class StereoAnyVideo(nn.Module):
                 ss_descriptor2 = F.avg_pool2d(descriptor2, 4, stride=4)
 
         # Correlation
+        normalized_mix = getattr(
+            self, "normalized_correlation_mix", (None, None, None)
+        )
+        raw_gain = getattr(self, "raw_correlation_gain", (None, None, None))
         if invariant1 is None:
-            corr_fn = AAPC(fmap1, fmap2)
-            s_corr_fn = AAPC(s_fmap1, s_fmap2)
-            ss_corr_fn = AAPC(ss_fmap1, ss_fmap2)
+            corr_fn = AAPC(
+                fmap1,
+                fmap2,
+                normalized_weight=normalized_mix[0],
+                raw_gain_weight=raw_gain[0],
+            )
+            s_corr_fn = AAPC(
+                s_fmap1,
+                s_fmap2,
+                normalized_weight=normalized_mix[1],
+                raw_gain_weight=raw_gain[1],
+            )
+            ss_corr_fn = AAPC(
+                ss_fmap1,
+                ss_fmap2,
+                normalized_weight=normalized_mix[2],
+                raw_gain_weight=raw_gain[2],
+            )
         else:
             gates = getattr(
                 self,
@@ -429,6 +523,8 @@ class StereoAnyVideo(nn.Module):
                 descriptor2=descriptor2,
                 transport_gate=gates[0],
                 candidate_transport=candidate_transports[0],
+                normalized_weight=normalized_mix[0],
+                raw_gain_weight=raw_gain[0],
             )
             s_corr_fn = AAPC(
                 s_fmap1,
@@ -440,6 +536,8 @@ class StereoAnyVideo(nn.Module):
                 descriptor2=s_descriptor2,
                 transport_gate=gates[1],
                 candidate_transport=candidate_transports[1],
+                normalized_weight=normalized_mix[1],
+                raw_gain_weight=raw_gain[1],
             )
             ss_corr_fn = AAPC(
                 ss_fmap1,
@@ -451,6 +549,8 @@ class StereoAnyVideo(nn.Module):
                 descriptor2=ss_descriptor2,
                 transport_gate=gates[2],
                 candidate_transport=candidate_transports[2],
+                normalized_weight=normalized_mix[2],
+                raw_gain_weight=raw_gain[2],
             )
 
         # cascaded refinement (1/16 + 1/8 + 1/4)
@@ -524,6 +624,14 @@ class StereoAnyVideo(nn.Module):
             flow = flow.detach()
             out_corrs = corr_fn(flow, None, small_patch=small_patch)
             out_corrs = self.corr_mlp(out_corrs.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+            if igev_geometry is not None:
+                igev_evidence = self._igev_geometry.query(
+                    igev_geometry,
+                    flow[:, :1],
+                )
+                out_corrs = out_corrs + self.igev_geometry_projection(
+                    igev_evidence
+                )
             if hasattr(self, "correlation_adapter"):
                 out_corrs = self.correlation_adapter[0](out_corrs)
             with autocast(enabled=self.mixed_precision):
@@ -538,6 +646,13 @@ class StereoAnyVideo(nn.Module):
         flow_up = predictions[-1]
 
         if test_mode:
+            if return_native_features:
+                return flow_up, {
+                    "vda": fmap1_depth_feature.flatten(0, 1).detach(),
+                    "correlation": out_corrs.detach(),
+                    "update": net.detach(),
+                    "coarse_flow": flow.detach(),
+                }
             return flow_up
 
         return predictions

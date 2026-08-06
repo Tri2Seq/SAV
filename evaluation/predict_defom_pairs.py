@@ -23,6 +23,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--left_dir", type=Path, required=True)
     parser.add_argument("--right_dir", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--adapter_checkpoint", type=Path)
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--input_height", type=int, default=512)
     parser.add_argument("--max_frames", type=int, default=0)
@@ -84,6 +85,9 @@ def main() -> None:
     model = DEFOMStereo(model_args(args))
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
     model.load_state_dict(checkpoint.get("model", checkpoint), strict=True)
+    if args.adapter_checkpoint is not None:
+        adapter = torch.load(args.adapter_checkpoint, map_location="cpu")
+        model.load_state_dict(adapter["adapter"], strict=False)
     model.cuda().eval()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "all_outputs_finite_on_gt": true,
+    "checkpoint_hashes": true,
+    "foundation_deterministic_exact": true,
+    "foundation_nonnegative_on_gt": true,
+    "four_branch_t5_fits_a100_40gb": true,
+    "official_config": true,
+    "output_shapes": true,
+    "sign_and_scale_exact": true,
+    "strict_loads": true,
+    "zero_foundation_padding": true
+  },
+  "manifest_sha256": "15a91755e622ab25b8dd6349130c9c8c4f65a8acc7e0caa00c4b5927ae10df32",
+  "measurements": {
+    "branch_times": {
+      "foundation_initializer_seconds": 1.267707722261548,
+      "foundation_refiner_seconds": 0.28973676450550556,
+      "foundation_to_sav_seconds": 1.5574444867670536,
+      "sav_native_seconds": 0.9102180395275354,
+      "sav_to_sav_seconds": 1.183927770704031,
+      "self_refiner_seconds": 0.27370973117649555
+    },
+    "checkpoint_hashes": {
+      "foundation": true,
+      "sav": true
+    },
+    "deterministic_max_abs": 0.0,
+    "foundation_min_gt": 9.613335609436035,
+    "four_branch_elapsed_seconds": 2.742096527479589,
+    "peak_allocated_bytes": 997420544,
+    "shapes": {
+      "foundation": [
+        5,
+        1,
+        256,
+        320
+      ],
+      "foundation_to_sav": [
+        5,
+        1,
+        256,
+        320
+      ],
+      "sav_native": [
+        5,
+        1,
+        256,
+        320
+      ],
+      "sav_to_sav": [
+        5,
+        1,
+        256,
+        320
+      ]
+    },
+    "sign_scale_max_abs": 0.0
+  },
+  "passed": true
+}

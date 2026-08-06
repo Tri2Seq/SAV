@@ -62,6 +62,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--target_expert_root", type=Path)
     parser.add_argument("--held_dataset", type=int)
     parser.add_argument("--steps", type=int, default=1000)
+    parser.add_argument("--learning_rate", type=float, default=1e-3)
     parser.add_argument("--crop_height", type=int, default=256)
     parser.add_argument("--crop_width", type=int, default=384)
     parser.add_argument("--gpu", type=int, default=0)
@@ -80,7 +81,11 @@ def clip_names(root: Path) -> list[str]:
 def frame_paths(data_root: Path, promoted_root: Path, clips: list[str]) -> list[tuple]:
     rows = []
     for clip in clips:
-        dataset, keyframe = clip.split("_")
+        if "_" in clip:
+            dataset, keyframe = clip.split("_")
+        else:
+            dataset, keyframe = clip.split("k")
+            keyframe = "k" + keyframe
         data = (
             data_root
             / f"dataset_{dataset.removeprefix('d')}"
@@ -104,8 +109,12 @@ def frame_paths(data_root: Path, promoted_root: Path, clips: list[str]) -> list[
     return rows
 
 
-def load_gray(path: Path, device: torch.device) -> torch.Tensor:
+def load_gray(
+    path: Path, shape: tuple[int, int], device: torch.device
+) -> torch.Tensor:
     image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
+    if image.shape != shape:
+        image = cv2.resize(image, shape[::-1], interpolation=cv2.INTER_AREA)
     return torch.from_numpy(image).to(device)[None, None]
 
 
@@ -126,13 +135,21 @@ def build_inputs(
 ) -> tuple[
     torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor
 ]:
-    left = load_gray(left_path, device)
-    right = load_gray(right_path, device)
     promoted = torch.from_numpy(np.load(promoted_path).astype(np.float32)).to(device)[None, None]
     expert = torch.from_numpy(np.load(expert_path).astype(np.float32)).to(device)[None, None]
-    target = torch.from_numpy(
-        cv2.imread(str(gt_path), cv2.IMREAD_UNCHANGED).astype(np.float32) / 128.0
-    ).to(device)[None, None]
+    shape = promoted.shape[-2:]
+    left = load_gray(left_path, shape, device)
+    right = load_gray(right_path, shape, device)
+    target = cv2.imread(str(gt_path), cv2.IMREAD_UNCHANGED).astype(np.float32) / 128.0
+    if target.shape != shape:
+        native_width = target.shape[1]
+        target = cv2.resize(target, shape[::-1], interpolation=cv2.INTER_NEAREST)
+        target *= shape[1] / native_width
+    target = torch.from_numpy(target).to(device)[None, None]
+    promoted_finite = torch.isfinite(promoted)
+    expert_finite = torch.isfinite(expert)
+    promoted = torch.nan_to_num(promoted)
+    expert = torch.nan_to_num(expert)
     width = promoted.shape[-1]
     photo = []
     for disparity in (promoted, expert):
@@ -156,9 +173,9 @@ def build_inputs(
     )
     valid = (
         (target > 0)
-        & torch.isfinite(promoted)
+        & promoted_finite
         & (promoted > 0)
-        & torch.isfinite(expert)
+        & expert_finite
         & (expert > 0)
     )
     return features, promoted, expert, target, valid
@@ -246,12 +263,15 @@ def train_model(
     seed: int,
     device: torch.device,
     cache_training_frames: bool = False,
+    learning_rate: float = 1e-3,
 ) -> tuple[nn.Module, list[dict]]:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     model = SpatialMixtureGate().to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=learning_rate, weight_decay=1e-4
+    )
     frames = frame_paths(data_root, promoted_root, clips)
     cached = None
     if cache_training_frames:
@@ -323,6 +343,7 @@ def train_fold(args: argparse.Namespace) -> None:
         args.seed,
         device,
         args.cache_training_frames,
+        args.learning_rate,
     )
     result = evaluate(
         model,
@@ -431,6 +452,7 @@ def train_target(args: argparse.Namespace) -> None:
         args.seed,
         device,
         args.cache_training_frames,
+        args.learning_rate,
     )
     target = evaluate(
         model,

@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "checkpoint_hashes": true,
+    "feature_contract": true,
+    "hook_depth_unchanged_exact": true,
+    "no_cross_call_state_leak_exact": true,
+    "preprocess_diagnostic_recorded": true,
+    "singleton_repeat_exact": true,
+    "strict_loads": true,
+    "t5_fits_a100_40gb": true,
+    "wrapper_direct_exact": true
+  },
+  "manifest_sha256": "5727a86f96b5f865c21fb03c5ca5acaeb385b4f0a42973ffa97f2ac6ef3c9ab2",
+  "measurements": {
+    "checkpoint_hashes": {
+      "sav": true,
+      "vggt": true
+    },
+    "feature_dtype": "torch.float32",
+    "feature_shape": [
+      5,
+      32,
+      64,
+      80
+    ],
+    "feature_std": 1.794558048248291,
+    "hook_depth_max_abs": 0.0,
+    "official_shape": [
+      1,
+      3,
+      420,
+      518
+    ],
+    "preprocess_max_abs": 0.029748082160949707,
+    "preprocess_max_threshold": 0.011764705882352941,
+    "preprocess_mean_abs": 0.0010730470530688763,
+    "preprocess_mean_threshold": 0.00392156862745098,
+    "preprocess_within_diagnostic_threshold": false,
+    "singleton_repeat_max_abs": 0.0,
+    "state_leak_max_abs": 0.0,
+    "t5_elapsed_seconds": 0.25359237007796764,
+    "t5_peak_allocated_bytes": 5386408960,
+    "wrapper_direct_max_abs": 0.0
+  },
+  "passed": true
+}

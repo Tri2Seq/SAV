@@ -28,6 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prediction_glob", default="disparity_*.npy")
     parser.add_argument("--prediction_scale", type=float, default=1.0)
     parser.add_argument("--max_frames", type=int, default=20)
+    parser.add_argument("--match_prediction_index", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     return parser.parse_args()
 
@@ -58,8 +59,17 @@ def main() -> None:
     prediction_paths = sorted(
         args.prediction_dir.glob(args.prediction_glob), key=numeric_key
     )
-    count = min(len(gt_paths), len(prediction_paths), args.max_frames)
-    if count == 0:
+    if args.match_prediction_index:
+        pairs = [
+            (gt_paths[numeric_key(path)], path)
+            for path in prediction_paths
+            if numeric_key(path) < min(len(gt_paths), args.max_frames)
+        ]
+    else:
+        count = min(len(gt_paths), len(prediction_paths), args.max_frames)
+        pairs = list(zip(gt_paths[:count], prediction_paths[:count]))
+    pair_count = len(pairs)
+    if pair_count == 0:
         raise RuntimeError("No paired predictions and SCARED disparities found")
 
     calibration = json.loads((args.keyframe_dir / "stereo_calib.json").read_text())
@@ -69,7 +79,11 @@ def main() -> None:
     depths = []
     gt_depths = []
     masks = []
-    for gt_path, prediction_path in zip(gt_paths[:count], prediction_paths[:count]):
+    frame_indices = []
+    skipped_frame_indices = []
+    valid_gt_pixels = 0
+    valid_prediction_pixels = 0
+    for gt_path, prediction_path in pairs:
         gt_disparity = (
             cv2.imread(str(gt_path), cv2.IMREAD_UNCHANGED).astype(np.float32)
             / SCARED_DISPARITY_SCALE
@@ -87,19 +101,29 @@ def main() -> None:
                 interpolation=cv2.INTER_LINEAR,
             )
             prediction *= gt_disparity.shape[1] / old_width
-        mask = (
-            (gt_disparity > 0)
-            & np.isfinite(prediction)
-            & (prediction > 0)
-        )
+        mask = gt_disparity > 0
+        prediction_valid = np.isfinite(prediction) & (prediction > 0)
+        valid_gt_pixels += int(mask.sum())
+        valid_prediction_pixels += int((mask & prediction_valid).sum())
+        if not prediction_valid[mask].all():
+            raise RuntimeError(
+                f"{prediction_path} is invalid on the common GT mask"
+            )
+        if not mask.any():
+            skipped_frame_indices.append(numeric_key(prediction_path))
+            continue
         gt_depth = depth_to_disparity / np.maximum(gt_disparity, 1e-6)
         depth = depth_to_disparity / np.maximum(prediction, 1e-6)
+        frame_indices.append(numeric_key(prediction_path))
         disparity_rows.append(disparity_metrics(prediction, gt_disparity, mask))
         depth_rows.append(spatial_metrics(depth, gt_depth, mask))
         depths.append(depth)
         gt_depths.append(gt_depth)
         masks.append(mask)
 
+    count = len(disparity_rows)
+    if count == 0:
+        raise RuntimeError("No predictions overlap valid SCARED disparities")
     headline = summarize_range(
         disparity_rows, depth_rows, depths, gt_depths, masks
     )
@@ -109,6 +133,10 @@ def main() -> None:
         bins.append(
             {
                 "offset_range": [start, end],
+                "frame_index_range": [
+                    frame_indices[start],
+                    frame_indices[end - 1],
+                ],
                 **summarize_range(
                     disparity_rows[start:end],
                     depth_rows[start:end],
@@ -124,7 +152,17 @@ def main() -> None:
         "keyframe_id": args.keyframe_dir.name,
         "prediction_dir": str(args.prediction_dir),
         "num_frames": count,
-        "gt_warning": "Headline is restricted to early SCARED offsets.",
+        "num_predictions": pair_count,
+        "frame_indices": frame_indices,
+        "skipped_frame_indices": skipped_frame_indices,
+        "prediction_valid_coverage_pct": (
+            100.0 * valid_prediction_pixels / valid_gt_pixels
+        ),
+        "gt_warning": (
+            "Sparse predictions are matched to GT by frame index."
+            if args.match_prediction_index
+            else "Headline is restricted to early SCARED offsets."
+        ),
         "headline": headline,
         "offset_bins": bins,
         "per_frame_disparity": disparity_rows,

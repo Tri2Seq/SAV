@@ -1,0 +1,39 @@
+{
+  "phase_a_pass": false,
+  "failed_stage": "synthetic_identifiability",
+  "synthetic_result": "phase-a-synthetic.json",
+  "synthetic_result_sha256": "45ea93b01c90a6a70bd2edf559a87fe1adbef73d1d44429a39ea6b4b0848a380",
+  "identity_pass": true,
+  "anchor_jitter_pass": true,
+  "analytic_swap_pass": true,
+  "recovery_pass": false,
+  "recovery": [
+    {
+      "magnitude_pixels": 0.25,
+      "allowed_rmse_pixels": 0.10,
+      "sav_rmse_pixels": [0.2608622954, 0.2608737730],
+      "zncc_rmse_pixels": [0.2608622954, 0.2608737730]
+    },
+    {
+      "magnitude_pixels": 0.5,
+      "allowed_rmse_pixels": 0.15,
+      "sav_rmse_pixels": [0.5217132243, 0.5217591349],
+      "zncc_rmse_pixels": [0.5214913326, 0.5217591349]
+    },
+    {
+      "magnitude_pixels": 1.0,
+      "allowed_rmse_pixels": 0.25,
+      "sav_rmse_pixels": [1.0433814264, 1.0435650707],
+      "zncc_rmse_pixels": [1.0434685266, 1.0475573457]
+    }
+  ],
+  "interpretation": "The frozen quarter-resolution evidence does not identify the registered subpixel residual rotations. SAV returns a zero field for every injection; ZNCC recovers only negligible field magnitude in a subset of cases.",
+  "routing": {
+    "run_real_phase_a": false,
+    "run_phase_b": false,
+    "run_phase_c": false,
+    "run_phase_d": false,
+    "allow_descriptor_or_scale_rescue": false,
+    "next_direction": "binocular_psf_asymmetry"
+  }
+}

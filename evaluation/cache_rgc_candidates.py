@@ -67,6 +67,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_frames", type=int, default=20)
     parser.add_argument("--valid_iters", type=int, default=20)
     parser.add_argument("--max_disparity", type=float, default=384.0)
+    parser.add_argument("--counterfactuals", type=int, default=3)
     return parser.parse_args()
 
 
@@ -289,7 +290,7 @@ def matched_metrics(
 
     return {
         "anchor": summarize(baseline_frames),
-        "anchor_plus_3_oracle": summarize(oracle_frames),
+        f"anchor_plus_{candidates.shape[1] - 1}_oracle": summarize(oracle_frames),
         "recoverable_percent": float(np.mean(recoverable_frames) * 100.0),
     }
 
@@ -314,7 +315,7 @@ def cache_clip(
     raw_modes, _, raw_valid = sparse_modes(
         fmap1,
         fmap2,
-        topk=8,
+        topk=max(8, args.counterfactuals),
         max_disparity_cells=args.max_disparity * feature_size[1] / native_width,
         nms_radius=1,
     )
@@ -331,6 +332,7 @@ def cache_clip(
         raw_valid,
         anchor,
         native_per_cell=native_width / feature_size[1],
+        count=args.counterfactuals,
     )
     candidates = torch.cat((anchor[:, None], alternatives), dim=1)
     candidate_valid = torch.cat(
@@ -394,7 +396,7 @@ def cache_clip(
     print(
         f"{clip}: {output} ({output.stat().st_size / (1024 ** 2):.1f} MiB) "
         f"anchor={metrics['anchor']['epe']:.4f} "
-        f"oracle={metrics['anchor_plus_3_oracle']['epe']:.4f}",
+        f"oracle={metrics[f'anchor_plus_{args.counterfactuals}_oracle']['epe']:.4f}",
         flush=True,
     )
 
@@ -403,6 +405,8 @@ def main() -> None:
     args = parse_args()
     if args.max_frames != 20 or args.valid_iters != 20 or args.input_height != 512:
         raise ValueError("RGC cache is frozen to T=20, iters=20, input_height=512")
+    if args.counterfactuals < 1:
+        raise ValueError("--counterfactuals must be positive")
     checkpoint_sha256 = file_sha256(args.checkpoint)
     if checkpoint_sha256 != RELEASED_CHECKPOINT_SHA256:
         raise ValueError("RGC cache requires the released PPMStereo checkpoint")

@@ -1,0 +1,95 @@
+{
+  "status": "post-opening d6 reproducibility audit",
+  "precision": "rounded to five decimal places",
+  "checks": {
+    "vda": {
+      "d6k1": {
+        "disclosed_epe_px": 0.9086914271116256,
+        "reproduced_epe_px": 0.9086914271116256,
+        "rounded_5dp_equal": true
+      },
+      "d6k2": {
+        "disclosed_epe_px": 1.0413222283124923,
+        "reproduced_epe_px": 1.0413222283124923,
+        "rounded_5dp_equal": true
+      },
+      "d6k3": {
+        "disclosed_epe_px": 1.2327169924974442,
+        "reproduced_epe_px": 1.2327169924974442,
+        "rounded_5dp_equal": true
+      },
+      "d6k4": {
+        "disclosed_epe_px": 1.253591376543045,
+        "reproduced_epe_px": 1.253591376543045,
+        "rounded_5dp_equal": true
+      }
+    },
+    "ordered": {
+      "d6k1": {
+        "disclosed_epe_px": 0.8490875482559204,
+        "reproduced_epe_px": 0.8490875482559204,
+        "rounded_5dp_equal": true
+      },
+      "d6k2": {
+        "disclosed_epe_px": 0.982882958650589,
+        "reproduced_epe_px": 0.982882958650589,
+        "rounded_5dp_equal": true
+      },
+      "d6k3": {
+        "disclosed_epe_px": 1.227853137254715,
+        "reproduced_epe_px": 1.227853137254715,
+        "rounded_5dp_equal": true
+      },
+      "d6k4": {
+        "disclosed_epe_px": 1.2236116886138917,
+        "reproduced_epe_px": 1.2236116886138917,
+        "rounded_5dp_equal": true
+      }
+    },
+    "no_history": {
+      "d6k1": {
+        "disclosed_epe_px": 0.8040039479732514,
+        "reproduced_epe_px": 0.8040039479732514,
+        "rounded_5dp_equal": true
+      },
+      "d6k2": {
+        "disclosed_epe_px": 0.9432026982307434,
+        "reproduced_epe_px": 0.9432026982307434,
+        "rounded_5dp_equal": true
+      },
+      "d6k3": {
+        "disclosed_epe_px": 1.1896456271409988,
+        "reproduced_epe_px": 1.1896456271409988,
+        "rounded_5dp_equal": true
+      },
+      "d6k4": {
+        "disclosed_epe_px": 1.1978136330842972,
+        "reproduced_epe_px": 1.1978136330842972,
+        "rounded_5dp_equal": true
+      }
+    },
+    "singleton": {
+      "d6k1": {
+        "disclosed_epe_px": 0.9353487730026245,
+        "reproduced_epe_px": 0.9353487730026245,
+        "rounded_5dp_equal": true
+      },
+      "d6k2": {
+        "disclosed_epe_px": 1.0371994823217392,
+        "reproduced_epe_px": 1.0371994823217392,
+        "rounded_5dp_equal": true
+      },
+      "d6k3": {
+        "disclosed_epe_px": 1.254514291882515,
+        "reproduced_epe_px": 1.254514291882515,
+        "rounded_5dp_equal": true
+      },
+      "d6k4": {
+        "disclosed_epe_px": 1.2857817232608795,
+        "reproduced_epe_px": 1.2857817232608795,
+        "rounded_5dp_equal": true
+      }
+    }
+  },
+  "reproduction_pass": true
+}

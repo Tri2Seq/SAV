@@ -1,0 +1,45 @@
+{
+  "gates": {
+    "both_positive_on_at_least_two_sequences": false,
+    "full_exceeds_singleton_both_macro_metrics": false,
+    "macro_pairwise_vs_vda_ge_3pp": false,
+    "macro_top1_vs_vda_ge_5pp": false
+  },
+  "macro": {
+    "vda": {
+      "margin": -0.026271523519729573,
+      "pairwise_pct": 66.57144419352214,
+      "top1_pct": 21.68775959809621,
+      "top2_pct": 38.8731362024943
+    },
+    "vggt_full": {
+      "margin": -0.010130586141409973,
+      "pairwise_pct": 51.91645367940267,
+      "top1_pct": 5.140663683414459,
+      "top2_pct": 11.1597261428833
+    },
+    "vggt_singleton": {
+      "margin": -0.00902095704805106,
+      "pairwise_pct": 52.58957894643148,
+      "top1_pct": 5.660136739412944,
+      "top2_pct": 12.278899987538656
+    }
+  },
+  "manifest_sha256": "f954a8860229ca911f9a00f55a27208f15d277584a795b6880905c8267a7ffa1",
+  "passed": false,
+  "scope": "A failure closes only fixed-checkpoint official-preprocess current-tap separate-view no-projector direct VGGT transplant.",
+  "sequence_deltas": {
+    "d1_k1": {
+      "pairwise_vs_vda": -18.005964279174805,
+      "top1_vs_vda": -19.727509379386902
+    },
+    "d2_k1": {
+      "pairwise_vs_vda": -23.934206008911133,
+      "top1_vs_vda": -26.886430382728577
+    },
+    "d5_k2": {
+      "pairwise_vs_vda": -2.024801254272461,
+      "top1_vs_vda": -3.027347981929779
+    }
+  }
+}

@@ -23,6 +23,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--kernel_size", type=int, default=20)
     parser.add_argument("--valid_iters", type=int, default=20)
     parser.add_argument("--anchor_updates_dir", type=Path)
+    parser.add_argument("--reverse", action="store_true")
     return parser.parse_args()
 
 
@@ -71,11 +72,12 @@ def main() -> None:
         different_update_blocks=True,
         use_convex_3d=True,
     )
-    state = torch.load(
+    checkpoint = torch.load(
         args.checkpoint,
         map_location="cpu",
         weights_only=False,
-    )["model"]
+    )
+    state = checkpoint.get("model", checkpoint)
     model.load_state_dict(state, strict=True)
     model = model.cuda().eval()
 
@@ -92,6 +94,8 @@ def main() -> None:
     video = torch.stack(
         [torch.stack(left, dim=0), torch.stack(right, dim=0)], dim=1
     )
+    if args.reverse:
+        video = video.flip(0)
 
     with torch.inference_mode():
         if args.anchor_updates_dir is None:
@@ -116,6 +120,8 @@ def main() -> None:
                     test_mode=False,
                 )
             disparity = padder.unpad(updates[-1, 0]).abs().cpu()
+    if args.reverse:
+        disparity = disparity.flip(0)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for index, prediction in enumerate(disparity):

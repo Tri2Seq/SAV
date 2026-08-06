@@ -15,6 +15,22 @@ from pathlib import Path
 
 DEVICE = 'cuda'
 
+def get_resize(long_side,path):
+    # keep aspect ratio to resize the image, with longer side resized to args.resize
+    # 合并png和jpg文件列表
+    file_list = glob.glob(os.path.join(path, 'left/*.png')) + glob.glob(os.path.join(path, 'left/*.jpg'))
+    # 取第一张
+    first_img_path = file_list[0]
+    img = cv2.imread(first_img_path)
+    ratio = img.shape[1] / img.shape[0] # w/h
+    # ratio = 1280 / 720  # w/h
+    if img.shape[0] > img.shape[1]: # h>w, keep h=long_side, w=long_side*ratio
+        print("using resolution: ", (int(long_side * ratio), long_side))
+        return (int(long_side * ratio), long_side)
+    else: # w>=h, keep w=long_side, h=long_side/ratio
+        # print("using resolution: ", (long_side, int(long_side / ratio)))
+        print("using resolution: ", (int(long_side / ratio), long_side))
+        return (int(long_side/ratio), long_side)
 
 def load_image(imfile):
     img = np.array(Image.open(imfile).convert('RGB')).astype(np.uint8)
@@ -35,6 +51,7 @@ def viz(img, flo):
 
 
 def demo(args):
+    args.resize = get_resize(args.resize, args.path)
     from stereoanyvideo.models.stereoanyvideo_model import StereoAnyVideoModel
     model = StereoAnyVideoModel()
 
@@ -88,7 +105,6 @@ def demo(args):
                 image_right = F.interpolate(image_right[None], size=args.resize, mode="bilinear", align_corners=True)
                 image_left_list.append(image_left[0])
                 image_right_list.append(image_right[0])
-
             video_left = torch.stack(image_left_list, dim=0)
             video_right = torch.stack(image_right_list, dim=0)
 
@@ -150,7 +166,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--model_name', default="stereoanyvideo", help="name to specify model")
     parser.add_argument('--ckpt', default=None, help="checkpoint of stereo model")
-    parser.add_argument('--resize', default=(720, 1280), help="image size input to the model")
+    parser.add_argument('--resize', default=1280, type=int, help="image size input to the model")
     parser.add_argument("--fps", type=int, default=30, help="frame rate for video visualization")
     parser.add_argument('--path', help="dataset for evaluation")
     parser.add_argument("--save_png", action="store_true")
@@ -159,5 +175,5 @@ if __name__ == '__main__':
     parser.add_argument("--kernel_size", type=int, default=20, help="number of frames in each forward pass.")
     parser.add_argument('--output_path', help="directory to save output", default="demo_output")
     args = parser.parse_args()
-
+    
     demo(args)

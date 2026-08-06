@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -21,11 +23,13 @@ from torchvision.models.optical_flow import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from stereoanyvideo.datasets.endo_datasets import SCAREDDataset
+from stereoanyvideo.datasets.endo_datasets import SCAREDDataset, SCARED_ROOT
 from stereoanyvideo.models.core.lora import (
     LoRALinear,
     inject_vda_attention_lora,
 )
+from stereoanyvideo.models.core.dares_graft import apply_dares_graft
+from stereoanyvideo.models.core.vda_head_graft import apply_vda_ac_head
 from stereoanyvideo.models.core.material_radiance import (
     material_radiance_counterfactual,
 )
@@ -39,6 +43,10 @@ from stereoanyvideo.train_utils.losses import sequence_loss
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--vda_checkpoint", type=Path)
+    parser.add_argument("--vda_encoder_checkpoint", type=Path)
+    parser.add_argument("--dares_graft_checkpoint", type=Path)
+    parser.add_argument("--vda_ac_checkpoint", type=Path)
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--save_every", type=int, default=50)
@@ -49,7 +57,84 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--train_iters", type=int, default=6)
     parser.add_argument("--num_workers", type=int, default=2)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--data_root", type=Path, default=Path(SCARED_ROOT))
+    parser.add_argument(
+        "--dataset_ids",
+        type=int,
+        nargs="+",
+        default=list(range(1, 8)),
+    )
     parser.add_argument("--mixed_precision", action="store_true")
+    parser.add_argument(
+        "--depth_backbone",
+        choices=(
+            "vda",
+            "vda_base",
+            "vda_static",
+            "vda_static_fusion",
+            "vda_wide",
+            "streamvggt",
+            "cut3r",
+        ),
+        default="vda",
+    )
+    parser.add_argument(
+        "--vda_base_checkpoint",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/"
+            "weights/video_depth_anything/video_depth_anything_vitb.pth"
+        ),
+    )
+    parser.add_argument(
+        "--vda_static_checkpoint",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/"
+            "weights/depth_anything_v2_vits.pth"
+        ),
+    )
+    parser.add_argument(
+        "--streamvggt_state_mode",
+        choices=("ordered", "no_history", "singleton"),
+        default="ordered",
+    )
+    parser.add_argument(
+        "--streamvggt_source",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/"
+            "StreamVGGT"
+        ),
+    )
+    parser.add_argument(
+        "--streamvggt_checkpoint",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/"
+            "weights/streamvggt/model.safetensors"
+        ),
+    )
+    parser.add_argument(
+        "--cut3r_state_mode",
+        choices=("stateful", "reset_history"),
+        default="stateful",
+    )
+    parser.add_argument(
+        "--cut3r_source",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/CUT3R"
+        ),
+    )
+    parser.add_argument(
+        "--cut3r_checkpoint",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/"
+            "weights/cut3r/cut3r_512_dpt_4_64.pth"
+        ),
+    )
     parser.add_argument("--radiometric_aug_strength", type=float, default=0.0)
     parser.add_argument(
         "--surface_radiance_strengths",
@@ -140,10 +225,13 @@ def parse_args() -> argparse.Namespace:
         "--adaptation_mode",
         choices=(
             "full_core",
+            "full_vda",
             "vda_lora",
             "correlation_adapter",
+            "igev_geometry",
             "spatial_frontend",
             "temporal_recovery",
+            "upsampler",
         ),
         default="full_core",
     )
@@ -151,12 +239,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vda_lora_rank", type=int, default=8)
     parser.add_argument("--vda_lora_alpha", type=float, default=16.0)
     parser.add_argument("--dichromatic_correlation", action="store_true")
+    parser.add_argument("--normalized_correlation", action="store_true")
+    parser.add_argument("--raw_correlation_gain", action="store_true")
+    parser.add_argument("--correlation_evidence_lr", type=float)
+    parser.add_argument("--igev_geometry_checkpoint", type=Path)
+    parser.add_argument("--igev_geometry_lr", type=float)
+    parser.add_argument(
+        "--openstereo_root",
+        type=Path,
+        default=Path(
+            "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/repos/OpenStereo"
+        ),
+    )
     parser.add_argument("--radiometric_transport_gate", action="store_true")
     parser.add_argument(
         "--candidate_radiometric_transport",
         action="store_true",
     )
     parser.add_argument("--one_cycle", action="store_true")
+    parser.add_argument(
+        "--upsampling_mode",
+        choices=("native", "spatial_center", "spatial_marginal"),
+        default="native",
+    )
     parser.add_argument(
         "--split_file",
         type=Path,
@@ -177,6 +282,23 @@ def load_checkpoint(model: StereoAnyVideo, path: Path) -> None:
     if next(iter(state)).startswith("module."):
         state = {key.removeprefix("module."): value for key, value in state.items()}
     model.load_state_dict(state, strict=True)
+
+
+def model_state_sha256(model: StereoAnyVideo) -> str:
+    digest = hashlib.sha256()
+    for name, value in model.state_dict().items():
+        digest.update(name.encode("utf-8"))
+        tensor = value.detach().cpu().contiguous()
+        digest.update(tensor.numpy().tobytes())
+    return digest.hexdigest()
+
+
+def module_state_sha256(module: torch.nn.Module) -> str:
+    digest = hashlib.sha256()
+    for name, value in sorted(module.state_dict().items()):
+        digest.update(name.encode("utf-8"))
+        digest.update(value.detach().cpu().contiguous().numpy().tobytes())
+    return digest.hexdigest()
 
 
 def checkpoint_state(path: Path) -> dict[str, torch.Tensor]:
@@ -264,8 +386,9 @@ def make_loader(args: argparse.Namespace) -> DataLoader:
     }
     dataset = SCAREDDataset(
         aug_params=augmentation,
+        root=args.data_root,
         split="train",
-        dataset_ids=list(range(1, 8)),
+        dataset_ids=args.dataset_ids,
         sample_len=args.sample_len,
         only_first_n_samples=1,
         sequence_keys=read_endodav_split(args.split_file),
@@ -298,6 +421,9 @@ def trainable_parameters(
     vda_lora_rank: int,
     vda_lora_alpha: float,
 ):
+    if adaptation_mode == "full_vda":
+        return list(model.parameters())
+
     if adaptation_mode in ("spatial_frontend", "temporal_recovery"):
         for parameter in model.parameters():
             parameter.requires_grad_(False)
@@ -312,6 +438,12 @@ def trainable_parameters(
             parameter for parameter in model.parameters()
             if parameter.requires_grad
         ]
+    if adaptation_mode == "upsampler":
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+        for parameter in model.update_block.mask3d.parameters():
+            parameter.requires_grad_(True)
+        return list(model.update_block.mask3d.parameters())
 
     if adaptation_mode == "correlation_adapter":
         for parameter in model.parameters():
@@ -322,6 +454,11 @@ def trainable_parameters(
             parameter for parameter in model.parameters()
             if parameter.requires_grad
         ]
+    if adaptation_mode == "igev_geometry":
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+        model.igev_geometry_projection.weight.requires_grad_(True)
+        return list(model.igev_geometry_projection.parameters())
 
     if adaptation_mode == "vda_lora":
         for parameter in model.parameters():
@@ -1185,9 +1322,18 @@ def save_checkpoint(
     step: int,
     output_dir: Path,
 ) -> None:
+    state = model.state_dict()
+    external_keys = [
+        key for key in state
+        if "streamvggt" in key.lower() or "cut3r" in key.lower()
+    ]
+    if external_keys:
+        raise RuntimeError(
+            f"External backbone weights entered SAV checkpoint: {external_keys[:3]}"
+        )
     torch.save(
         {
-            "model": model.state_dict(),
+            "model": state,
             "optimizer": optimizer.state_dict(),
             "total_steps": step,
         },
@@ -1197,6 +1343,8 @@ def save_checkpoint(
 
 def main() -> None:
     args = parse_args()
+    if args.depth_backbone != "vda" and args.adaptation_mode == "vda_lora":
+        raise ValueError("VDA LoRA requires the native VDA backbone")
     if args.radiometric_aug_strength > 0 and args.surface_radiance_strengths:
         raise ValueError(
             "image-plane and surface radiance augmentations are mutually exclusive"
@@ -1255,6 +1403,45 @@ def main() -> None:
     loader = make_loader(args)
     model = StereoAnyVideo(mixed_precision=args.mixed_precision)
     load_checkpoint(model, args.checkpoint)
+    if args.vda_checkpoint is not None:
+        vda_state = torch.load(
+            args.vda_checkpoint,
+            map_location="cpu",
+            weights_only=True,
+        )
+        model.depthnet.depthanything.load_state_dict(vda_state, strict=True)
+    if args.vda_encoder_checkpoint is not None:
+        source = torch.load(
+            args.vda_encoder_checkpoint,
+            map_location="cpu",
+            weights_only=True,
+        )
+        encoder_state = {
+            key.removeprefix("pretrained."): value
+            for key, value in source.items()
+            if key.startswith("pretrained.")
+        }
+        model.depthnet.depthanything.pretrained.load_state_dict(
+            encoder_state,
+            strict=True,
+        )
+        print(f"vda_encoder_tensors={len(encoder_state)}", flush=True)
+    if args.dares_graft_checkpoint is not None:
+        dares_state = torch.load(
+            args.dares_graft_checkpoint,
+            map_location="cpu",
+            weights_only=True,
+        )
+        apply_dares_graft(model, dares_state)
+    if args.vda_ac_checkpoint is not None:
+        ac_state = torch.load(
+            args.vda_ac_checkpoint,
+            map_location="cpu",
+            weights_only=True,
+        )
+        transferred = apply_vda_ac_head(model, ac_state)
+        print(f"vda_ac_head_tensors={len(transferred)}", flush=True)
+    loaded_sav_sha256 = model_state_sha256(model)
     teacher = None
     if (
         args.trajectory_projection_weight > 0
@@ -1288,15 +1475,76 @@ def main() -> None:
             transport_gate=args.radiometric_transport_gate,
             candidate_transport=args.candidate_radiometric_transport,
         )
+    if args.normalized_correlation:
+        model.enable_normalized_correlation()
+    if args.raw_correlation_gain:
+        model.enable_raw_correlation_gain()
+    if args.igev_geometry_checkpoint is not None:
+        model.enable_igev_geometry_evidence(
+            args.igev_geometry_checkpoint,
+            args.openstereo_root,
+        )
+    if args.depth_backbone == "vda_base":
+        model.depthnet.enable_vda_base(args.vda_base_checkpoint)
+    elif args.depth_backbone == "vda_static":
+        model.depthnet.enable_vda_static(args.vda_static_checkpoint)
+    elif args.depth_backbone == "vda_static_fusion":
+        model.depthnet.enable_vda_static_fusion(args.vda_static_checkpoint)
+    elif args.depth_backbone == "vda_wide":
+        model.depthnet.enable_vda_wide()
+    elif args.depth_backbone == "streamvggt":
+        model.depthnet.enable_streamvggt(
+            source_root=args.streamvggt_source,
+            checkpoint=args.streamvggt_checkpoint,
+            state_mode=args.streamvggt_state_mode,
+            device=torch.device("cuda"),
+        )
+    elif args.depth_backbone == "cut3r":
+        model.depthnet.enable_cut3r(
+            source_root=args.cut3r_source,
+            checkpoint=args.cut3r_checkpoint,
+            state_mode=args.cut3r_state_mode,
+            device=torch.device("cuda"),
+        )
+    if args.depth_backbone in ("vda_wide", "cut3r"):
+        attachment_sha256 = module_state_sha256(model.depthnet.conv)
+        (args.output_dir / "attachment_init_sha256.txt").write_text(
+            attachment_sha256 + "\n"
+        )
+        print(f"attachment_init_sha256={attachment_sha256}", flush=True)
     parameters = trainable_parameters(
         model,
         args.adaptation_mode,
         args.vda_lora_rank,
         args.vda_lora_alpha,
     )
+    model.upsampling_mode = args.upsampling_mode
     model.cuda().train()
     model.freeze_bn()
     model.depthnet.depthanything.eval()
+    if args.depth_backbone in ("streamvggt", "cut3r"):
+        optimizer_parameter_ids = {id(parameter) for parameter in parameters}
+        external_parameters = (
+            model.depthnet.streamvggt_parameters()
+            if args.depth_backbone == "streamvggt"
+            else model.depthnet.cut3r_parameters()
+        )
+        overlap = optimizer_parameter_ids.intersection(
+            id(parameter) for parameter in external_parameters
+        )
+        if overlap:
+            raise RuntimeError("External backbone parameters entered the optimizer")
+        if any(
+            "streamvggt" in key.lower() or "cut3r" in key.lower()
+            for key in model.state_dict()
+        ):
+            raise RuntimeError("External backbone weights entered SAV state_dict")
+        if args.depth_backbone == "streamvggt":
+            retained_sav_sha256 = model_state_sha256(model)
+            if retained_sav_sha256 != loaded_sav_sha256:
+                raise RuntimeError(
+                    "Attaching StreamVGGT changed retained SAV tensors"
+                )
     task_direction = None
     if args.task_direction_base is not None:
         if args.adaptation_mode != "full_core":
@@ -1308,8 +1556,50 @@ def main() -> None:
             args.task_direction_base,
             args.task_direction_scope,
         )
+    optimizer_parameters = parameters
+    if args.correlation_evidence_lr is not None:
+        evidence_parameter = (
+            model.normalized_correlation_mix
+            if args.normalized_correlation
+            else model.raw_correlation_gain
+        )
+        optimizer_parameters = [
+            {
+                "params": [
+                    parameter
+                    for parameter in parameters
+                    if parameter is not evidence_parameter
+                ],
+                "lr": args.lr,
+            },
+            {
+                "params": [evidence_parameter],
+                "lr": args.correlation_evidence_lr,
+            },
+        ]
+    elif args.igev_geometry_lr is not None:
+        evidence_parameters = list(
+            model.igev_geometry_projection.parameters()
+        )
+        evidence_parameter_ids = {
+            id(parameter) for parameter in evidence_parameters
+        }
+        optimizer_parameters = [
+            {
+                "params": [
+                    parameter
+                    for parameter in parameters
+                    if id(parameter) not in evidence_parameter_ids
+                ],
+                "lr": args.lr,
+            },
+            {
+                "params": evidence_parameters,
+                "lr": args.igev_geometry_lr,
+            },
+        ]
     optimizer = torch.optim.AdamW(
-        parameters,
+        optimizer_parameters,
         lr=args.lr,
         weight_decay=args.weight_decay,
     )
@@ -1326,7 +1616,8 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=args.mixed_precision)
     print(
         f"trainable_parameters={sum(parameter.numel() for parameter in parameters)} "
-        f"clips={len(loader.dataset)}"
+        f"clips={len(loader.dataset)} "
+        f"sav_state_sha256={loaded_sav_sha256}"
     )
 
     # Keep data order and stochastic radiometric fields independent of optional
@@ -1334,6 +1625,8 @@ def main() -> None:
     seed_everything(args.seed)
     data_iterator = iter(loader)
     for step in range(1, args.steps + 1):
+        step_started = time.perf_counter()
+        torch.cuda.reset_peak_memory_stats()
         try:
             batch = next(data_iterator)
         except StopIteration:
@@ -1403,6 +1696,10 @@ def main() -> None:
                     "loss": float(loss.detach()),
                     "train_epe": epe,
                     "learning_rate": optimizer.param_groups[0]["lr"],
+                    "step_seconds": time.perf_counter() - step_started,
+                    "peak_memory_gib": (
+                        torch.cuda.max_memory_allocated() / 2**30
+                    ),
                     "surface_radiance_strength": surface_strength,
                     "task_direction_coefficient_before": (
                         task_coefficient_before

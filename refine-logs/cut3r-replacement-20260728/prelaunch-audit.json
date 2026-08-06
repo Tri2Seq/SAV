@@ -1,0 +1,149 @@
+{
+  "status": "pass",
+  "versions": {
+    "pillow": "11.3.0",
+    "torch": "2.4.0+cu121",
+    "torchvision": "0.19.0+cu121"
+  },
+  "spatial": {
+    "coordinate_max_abs": 1.1368683772161603e-13,
+    "canvas_valid_fraction": 0.978222668170929,
+    "attachment_valid_fraction": 0.934374988079071,
+    "resized_height": 307,
+    "resized_width": 512,
+    "crop_height": 304,
+    "crop_width": 512
+  },
+  "widened_attachment": {
+    "cpu_fp64_max_abs": 1.3322676295501878e-15,
+    "attachment_sha256": "2f50db67cf285994c949dd9c8947abe89ba24a8b9dd82ef99f421370b2225c32",
+    "independent_parameter_storage": true,
+    "independent_empty_optimizers": true
+  },
+  "preprocessing": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "cases": [
+      {
+        "input_shape": [
+          192,
+          320
+        ],
+        "crop_box": [
+          0,
+          1,
+          512,
+          305
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          193,
+          321
+        ],
+        "crop_box": [
+          0,
+          2,
+          512,
+          306
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          191,
+          319
+        ],
+        "crop_box": [
+          0,
+          1,
+          512,
+          305
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          256,
+          320
+        ],
+        "crop_box": [
+          0,
+          5,
+          512,
+          405
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          255,
+          319
+        ],
+        "crop_box": [
+          0,
+          4,
+          512,
+          404
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          320,
+          192
+        ],
+        "crop_box": [
+          1,
+          0,
+          305,
+          512
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          321,
+          193
+        ],
+        "crop_box": [
+          2,
+          0,
+          306,
+          512
+        ],
+        "max_abs": 0.0
+      },
+      {
+        "input_shape": [
+          319,
+          191
+        ],
+        "crop_box": [
+          1,
+          0,
+          305,
+          512
+        ],
+        "max_abs": 0.0
+      }
+    ]
+  },
+  "model": {
+    "stateful_shape": [
+      1,
+      5,
+      128,
+      192,
+      320
+    ],
+    "first_frame_bit_identical": true,
+    "later_state_intervention_mean_abs": 0.02615225687623024,
+    "independent_call_bit_identical": true,
+    "call_order_isolated": true,
+    "hook_output_max_abs": 0.0,
+    "external_registered_parameter_count": 0,
+    "external_wrapper_state_keys": []
+  }
+}

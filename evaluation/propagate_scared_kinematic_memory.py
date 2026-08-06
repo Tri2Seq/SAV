@@ -30,6 +30,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--anchor_stride", type=int, default=0)
     parser.add_argument("--save_stride", type=int, default=1)
     parser.add_argument("--calibration_scale", type=float)
+    parser.add_argument(
+        "--intrinsics_mode", choices=("calibrated", "canonical"), default="calibrated"
+    )
+    parser.add_argument("--canonical_focal_ratio", type=float, default=0.8)
     return parser.parse_args()
 
 
@@ -88,9 +92,6 @@ def load_poses(path: Path, count: int) -> list[np.ndarray]:
 
 def main() -> None:
     args = parse_args()
-    calibration = json.loads(
-        (args.keyframe_dir / "stereo_calib.json").read_text()
-    )
     anchor_dir = args.anchor_dir or args.prediction_dir
     sample_disparity = np.load(
         anchor_dir / "disparity_00000.npy"
@@ -120,13 +121,22 @@ def main() -> None:
             "calibration_scale does not match prediction/image dimensions: "
             f"manual={args.calibration_scale}, derived=({scale_x}, {scale_y})"
         )
-    projection = matrix(calibration, "P1")
-    rectification = matrix(calibration, "R1")
-    focal_x = projection[0, 0] * scale_x
-    focal_y = projection[1, 1] * scale_y
-    cx = projection[0, 2] * scale_x
-    cy = projection[1, 2] * scale_y
-    depth_to_disparity = -matrix(calibration, "P2")[0, 3] * scale_x
+    if args.intrinsics_mode == "canonical":
+        focal_x = focal_y = args.canonical_focal_ratio * width
+        cx, cy = (width - 1) / 2, (height - 1) / 2
+        depth_to_disparity = focal_x
+        rectification = np.eye(3)
+    else:
+        calibration = json.loads(
+            (args.keyframe_dir / "stereo_calib.json").read_text()
+        )
+        projection = matrix(calibration, "P1")
+        rectification = matrix(calibration, "R1")
+        focal_x = projection[0, 0] * scale_x
+        focal_y = projection[1, 1] * scale_y
+        cx = projection[0, 2] * scale_x
+        cy = projection[1, 2] * scale_y
+        depth_to_disparity = -matrix(calibration, "P2")[0, 3] * scale_x
 
     relative_poses = None
     pose_valid = np.ones(args.max_frames, dtype=bool)
@@ -262,6 +272,8 @@ def main() -> None:
             else None
         ),
         "innovation_scale": args.innovation_scale,
+        "intrinsics_mode": args.intrinsics_mode,
+        "canonical_focal_ratio": args.canonical_focal_ratio,
         "scale_x": scale_x,
         "scale_y": scale_y,
         "focal_x": focal_x,
@@ -303,6 +315,13 @@ def main() -> None:
         current = np.load(
             args.prediction_dir / f"disparity_{current_index:05d}.npy"
         ).astype(np.float32).squeeze()
+        if current.shape != (height, width):
+            current_height, current_width = current.shape
+            current = cv2.resize(
+                current,
+                (width, height),
+                interpolation=cv2.INTER_LINEAR,
+            ) * (width / current_width)
         if not pose_valid[index]:
             output = current.copy()
             coverage = 0.0

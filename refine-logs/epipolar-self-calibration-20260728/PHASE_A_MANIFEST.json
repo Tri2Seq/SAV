@@ -1,0 +1,43 @@
+{
+  "status": "frozen_before_results",
+  "checkpoint": "checkpoints/StereoAnyVideo_MIX.pth",
+  "checkpoint_sha256": "04a56e5ccc9694429ae1c5f26ff3e926c8e4fb475d06efeb36a10d651422da6a",
+  "seed": 0,
+  "clips": ["d1_k1", "d2_k1", "d5_k2"],
+  "blocks": [[0, 10], [20, 30], [40, 50], [60, 70]],
+  "input_height": 256,
+  "dx": {"minimum": -4.0, "maximum": 4.0, "step": 0.25},
+  "dy": {"minimum": -3.0, "maximum": 3.0, "step": 0.25},
+  "horizontal_metrics_offsets": [-4.0, -2.0, -1.0, 0.0, 1.0, 2.0, 4.0],
+  "huber_scale_pixels": 0.5,
+  "minimum_profile_quantile": 0.2,
+  "excluded_disparity_gradient_quantile": 0.9,
+  "chi_square_3dof_99": 11.345,
+  "synthetic": {
+    "horizontal_shift_pixels": 16.0,
+    "vertical_magnitudes_pixels": [0.0, 0.25, 0.5, 1.0],
+    "signs": [-1, 1],
+    "anchor_jitter_pixels": [-1.0, -0.5, 0.0, 0.5, 1.0],
+    "zero_max_median_field_pixels": 0.1,
+    "recovery_rmse_fraction": 0.2,
+    "recovery_rmse_floor_pixels": 0.05
+  },
+  "real_gate": {
+    "cross_descriptor_vector_rmse_max_pixels": 0.25,
+    "top1_gain_min_points_each_sequence": 3.0,
+    "pairwise_gain_min_points_each_sequence": 2.0,
+    "control_retained_gain_max_fraction": 0.2,
+    "field_signal_to_cluster_uncertainty_min": 2.0
+  },
+  "forbidden": [
+    "phase_b",
+    "phase_c",
+    "phase_d",
+    "d8",
+    "d9",
+    "descriptor_sweep",
+    "field_family_sweep",
+    "offset_range_sweep",
+    "threshold_sweep"
+  ]
+}

@@ -254,10 +254,134 @@ class DepthExtractor(nn.Module):
         self.depthanything.load_state_dict(torch.load(f'./models/Video-Depth-Anything/checkpoints/video_depth_anything_{encoder}.pth'))
         self.depthanything.eval()
         self.conv = nn.Conv2d(32, 32, kernel_size=4, stride=4)
+        self.depth_backend = "vda"
+
+    def enable_vda_base(self, checkpoint):
+        module = type(self.depthanything)(
+            encoder="vitb",
+            features=128,
+            out_channels=[96, 192, 384, 768],
+        )
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        module.load_state_dict(state, strict=True)
+        self.depthanything = module.eval()
+        self.depth_backend = "vda_base"
+
+    def _enable_vda_static_head(self, checkpoint, fuse):
+        dpt_module = importlib.import_module(
+            "stereoanyvideo.models.Video-Depth-Anything."
+            "video_depth_anything.dpt"
+        )
+        static_head = dpt_module.DPTHead(
+            384,
+            features=64,
+            out_channels=[48, 96, 192, 384],
+        )
+        source = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        head_state = {
+            key.removeprefix("depth_head."): value
+            for key, value in source.items()
+            if key.startswith("depth_head.")
+        }
+        static_head.load_state_dict(head_state, strict=True)
+        static_head.requires_grad_(False)
+        self.static_head = static_head.eval()
+
+        if fuse:
+            fused = nn.Conv2d(64, 32, kernel_size=4, stride=4)
+            with torch.no_grad():
+                fused.weight.copy_(self.conv.weight.repeat(1, 2, 1, 1) / 2)
+                fused.bias.copy_(self.conv.bias)
+            self.conv = fused
+            self.depth_backend = "vda_static_fusion"
+        else:
+            self.depth_backend = "vda_static"
+
+    def enable_vda_static(self, checkpoint):
+        self._enable_vda_static_head(checkpoint, fuse=False)
+
+    def enable_vda_static_fusion(self, checkpoint):
+        self._enable_vda_static_head(checkpoint, fuse=True)
+
+    def enable_streamvggt(
+        self,
+        source_root,
+        checkpoint,
+        state_mode,
+        device,
+    ):
+        from stereoanyvideo.models.core.streamvggt_features import (
+            StreamVGGTFeatureExtractor,
+        )
+
+        extractor = StreamVGGTFeatureExtractor(
+            source_root=source_root,
+            checkpoint=checkpoint,
+            state_mode=state_mode,
+            device=device,
+        )
+        object.__setattr__(self, "_streamvggt_extractor", extractor)
+        self.depth_backend = "streamvggt"
+
+    def set_streamvggt_state_mode(self, state_mode):
+        if self.depth_backend != "streamvggt":
+            raise RuntimeError("StreamVGGT is not enabled")
+        self._streamvggt_extractor.set_state_mode(state_mode)
+
+    def enable_vda_wide(self):
+        from stereoanyvideo.models.core.cut3r_features import widened_attachment
+
+        self.conv = widened_attachment(self.conv)
+        self.depth_backend = "vda_wide"
+
+    def enable_cut3r(
+        self,
+        source_root,
+        checkpoint,
+        state_mode,
+        device,
+    ):
+        from stereoanyvideo.models.core.cut3r_features import (
+            CUT3RFeatureExtractor,
+            widened_attachment,
+        )
+
+        self.conv = widened_attachment(self.conv)
+        extractor = CUT3RFeatureExtractor(
+            source_root=source_root,
+            checkpoint=checkpoint,
+            state_mode=state_mode,
+            device=device,
+        )
+        object.__setattr__(self, "_cut3r_extractor", extractor)
+        self.depth_backend = "cut3r"
+
+    def set_cut3r_state_mode(self, state_mode):
+        if self.depth_backend != "cut3r":
+            raise RuntimeError("CUT3R is not enabled")
+        self._cut3r_extractor.set_state_mode(state_mode)
+
+    def cut3r_parameters(self):
+        if self.depth_backend != "cut3r":
+            return ()
+        return tuple(self._cut3r_extractor.model.parameters())
+
+    def streamvggt_parameters(self):
+        if self.depth_backend != "streamvggt":
+            return ()
+        return tuple(self._streamvggt_extractor.parameters())
 
     def forward(self, x):
         # Store original height and width
         B, T, C, orig_h, orig_w = x.shape
+
+        if self.depth_backend == "streamvggt":
+            depth_features = self._streamvggt_extractor(x)
+            return self.conv(depth_features.flatten(0, 1)).unflatten(0, (B, T))
+
+        if self.depth_backend == "cut3r":
+            depth_features = self._cut3r_extractor(x)
+            return self.conv(depth_features.flatten(0, 1)).unflatten(0, (B, T))
 
         # Calculate new height and width divisible by 14
         new_h = (orig_h // 14) * 14
@@ -272,7 +396,44 @@ class DepthExtractor(nn.Module):
         ).unflatten(0, (B, T))
 
         # Pass through depthanything
-        depth_features_resized = self.depthanything(resized_input).contiguous()
+        if self.depth_backend in ("vda_static", "vda_static_fusion"):
+            patch_h, patch_w = new_h // 14, new_w // 14
+            features = self.depthanything.pretrained.get_intermediate_layers(
+                resized_input.flatten(0, 1),
+                self.depthanything.intermediate_layer_idx[
+                    self.depthanything.encoder
+                ],
+                return_class_token=True,
+            )
+            spatial = self.static_head(
+                features,
+                patch_h,
+                patch_w,
+                return_features=True,
+            )
+            if self.depth_backend == "vda_static_fusion":
+                temporal = self.depthanything.head(
+                    features,
+                    patch_h,
+                    patch_w,
+                    T,
+                )
+                depth_features_resized = torch.cat(
+                    [temporal, spatial],
+                    dim=1,
+                )
+            else:
+                depth_features_resized = spatial
+        else:
+            depth_features_resized = self.depthanything(
+                resized_input
+            ).contiguous()
+        if self.depth_backend == "vda_base":
+            depth_features_resized = (
+                self.depthanything.head.scratch.output_conv2[:2](
+                    depth_features_resized
+                )
+            )
 
         # Resize depth features back to the original resolution
         depth_features = F.interpolate(
@@ -281,6 +442,24 @@ class DepthExtractor(nn.Module):
             mode='bilinear',
             align_corners=False
         )
+
+        if self.depth_backend == "vda_wide":
+            from stereoanyvideo.models.core.cut3r_features import (
+                cut3r_geometry,
+                spatially_match_vda,
+            )
+
+            geometry = cut3r_geometry(orig_h, orig_w)
+            depth_features, valid = spatially_match_vda(
+                depth_features,
+                geometry,
+            )
+            from stereoanyvideo.models.core.cut3r_features import (
+                attachment_valid_mask,
+            )
+
+            self.last_valid_mask = attachment_valid_mask(valid[:1]).detach()
+            depth_features = depth_features.repeat(1, 4, 1, 1)
 
         # Apply convolution to the depth features
         depth_features = self.conv(depth_features).unflatten(0, (B, T))

@@ -38,9 +38,15 @@ def load_pair(exp, idx, ref="Ground_truth_CT"):
     disp = d.astype(np.float32) / DISP_SCALE
     valid = disp > 0
     if occ is not None:
-        # Colour-coded: yellow non-overlap, blue outside reference, red not
-        # visible in right image. Keep only near-black (fully valid) pixels.
-        valid &= occ.max(axis=2) < 40
+        # The labels replace pixels in an RGB image; unlabelled pixels retain
+        # their original colour. OpenCV loads blue, green, red channel order.
+        blue, green, red = cv2.split(occ)
+        invalid = (
+            ((red > 240) & (green < 20) & (blue < 20))
+            | ((blue > 240) & (green < 20) & (red < 20))
+            | ((red > 240) & (green > 240) & (blue < 20))
+        )
+        valid &= ~invalid
     return L, R, disp, valid
 
 
@@ -72,6 +78,7 @@ def main():
     acc = {m: [{"n": 0, "abs": 0.0, "bad2": 0} for _ in range(nb)]
            for m in ("model", "sgbm")}
     tex_acc = [{"n": 0, "s": 0.0} for _ in range(nb)]
+    overall_rows = []
 
     for exp, idx in items:
         got = load_pair(exp, idx)
@@ -116,6 +123,18 @@ def main():
 
         em = np.abs(pred - disp)
         es = np.abs(ps - disp)
+        metric_valid = valid & np.isfinite(pred)
+        metric_error = em[metric_valid]
+        overall_rows.append({
+            "experiment": exp,
+            "index": idx,
+            "valid_pixels": int(metric_error.size),
+            "epe": float(metric_error.mean()),
+            "rmse": float(np.sqrt(np.mean(metric_error ** 2))),
+            "bad1": float((metric_error > 1).mean() * 100),
+            "bad2": float((metric_error > 2).mean() * 100),
+            "bad3": float((metric_error > 3).mean() * 100),
+        })
         for b in range(nb):
             m = ok & (disc >= edges[b]) & (disc < edges[b + 1])
             if m.sum() >= 20:
@@ -154,7 +173,15 @@ def main():
               f"({hi['sgbm_epe']/max(lo['sgbm_epe'],1e-9):.2f}x)")
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump({"bins": rows}, open(args.out, "w"), indent=2)
+    overall = {
+        key: float(np.mean([row[key] for row in overall_rows]))
+        for key in ("epe", "rmse", "bad1", "bad2", "bad3")
+    }
+    json.dump(
+        {"overall_pair_macro": overall, "per_pair": overall_rows, "bins": rows},
+        open(args.out, "w"),
+        indent=2,
+    )
     print(f"\nWrote {args.out}")
 
 

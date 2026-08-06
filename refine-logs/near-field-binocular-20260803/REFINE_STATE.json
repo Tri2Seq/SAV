@@ -1,0 +1,9 @@
+{
+  "phase": "empirical_gate",
+  "round": 2,
+  "status": "nearfield_gate_rejected",
+  "problem_anchor": "round-0-initial-proposal.md#immutable-problem-anchor",
+  "proposal": "NFEE rejected; surviving branch is RGB foundation-feature large-disparity re-decision",
+  "data_boundary": "SCARED d1-d5 train; d6-d7 selection; d8-d9 sealed final only",
+  "inference_contract": "rectified stereo RGB video only"
+}

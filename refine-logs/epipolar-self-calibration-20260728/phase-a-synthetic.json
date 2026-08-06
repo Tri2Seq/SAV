@@ -1,0 +1,1021 @@
+{
+  "mode": "synthetic",
+  "data_scope": "training images with known synthetic geometry",
+  "input_size": [
+    320,
+    256
+  ],
+  "canvas_intrinsic": [
+    [
+      258.7583312988281,
+      0.0,
+      160.17186737060547
+    ],
+    [
+      0.0,
+      258.7583312988281,
+      129.8061408996582
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "cases": [
+    {
+      "magnitude_pixels": 0.0,
+      "sign": 1,
+      "expected_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.2022060138438865e-21,
+                -3.9203289312270695e-23,
+                -1.6340461267072695e-21
+              ],
+              [
+                -3.920328931226523e-23,
+                3.773308494701454e-19,
+                6.859818665220735e-21
+              ],
+              [
+                -1.634046126707269e-21,
+                6.859818665220827e-21,
+                2.513027232739616e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.0,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.0,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.1510871374186582e-21,
+                3.821225055122308e-23,
+                -1.0404128250625657e-21
+              ],
+              [
+                3.8212250551215653e-23,
+                3.517879064831183e-19,
+                5.5816398397655184e-21
+              ],
+              [
+                -1.0404128250625665e-21,
+                5.5816398397653815e-21,
+                2.267475399917856e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.0,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.0,
+            "second_median_magnitude_pixels": 0.0
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 0.25,
+      "sign": -1,
+      "expected_rotation": [
+        -0.0009195745546298259,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.1983315851232577e-21,
+                6.427102192864378e-23,
+                -1.5943850059616454e-21
+              ],
+              [
+                6.427102192864703e-23,
+                3.775702793376527e-19,
+                6.6093362150763384e-21
+              ],
+              [
+                -1.5943850059616457e-21,
+                6.609336215076286e-21,
+                2.507193658486909e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.2608622953940652,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.25499029837089304,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.1504002295205916e-21,
+                2.7328930475127873e-22,
+                -9.918029662280197e-22
+              ],
+              [
+                2.7328930475128103e-22,
+                3.569829231392544e-19,
+                6.671126306116955e-21
+              ],
+              [
+                -9.918029662280197e-22,
+                6.671126306116998e-21,
+                2.2598696042277097e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.2608622953940652,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.25499029837089304,
+            "second_median_magnitude_pixels": 0.0
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 0.25,
+      "sign": 1,
+      "expected_rotation": [
+        0.000919593687959124,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.2020541353827172e-21,
+                7.578336679377425e-23,
+                -1.626175717149132e-21
+              ],
+              [
+                7.578336679378137e-23,
+                3.8123396061237083e-19,
+                6.2758692461204164e-21
+              ],
+              [
+                -1.6261757171491322e-21,
+                6.275869246120507e-21,
+                2.5212074017995857e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.26087377303666176,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.25499918591649084,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.158109864007673e-21,
+                2.1991526088058173e-22,
+                -1.0532208165497197e-21
+              ],
+              [
+                2.1991526088057364e-22,
+                3.5709484835483983e-19,
+                4.748380200233365e-21
+              ],
+              [
+                -1.05322081654972e-21,
+                4.748380200233245e-21,
+                2.2557437960928562e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.26087377303666176,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.25499918591649084,
+            "second_median_magnitude_pixels": 0.0
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 0.5,
+      "sign": -1,
+      "expected_rotation": [
+        -0.0018391279988394763,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.191898102663566e-21,
+                1.3563359743206825e-22,
+                -1.5153520296050021e-21
+              ],
+              [
+                1.3563359743205992e-22,
+                3.8302083459356315e-19,
+                5.4376761117375366e-21
+              ],
+              [
+                -1.515352029605001e-21,
+                5.4376761117376126e-21,
+                2.4970149276857436e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.5217132242694174,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.5099717110964441,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              -4.150816131444866e-06,
+              -0.00010654120338120011,
+              -1.5328152778376392e-05
+            ],
+            "covariance": [
+              [
+                7.234068786388952e-15,
+                2.331307425016163e-15,
+                -2.9127174745281963e-15
+              ],
+              [
+                2.33130742501617e-15,
+                1.2541595503767092e-12,
+                2.6815077704441974e-14
+              ],
+              [
+                -2.9127174745281943e-15,
+                2.6815077704442078e-14,
+                7.639287324525275e-14
+              ]
+            ],
+            "cost": 19.2263201351411,
+            "residual_median_abs": 0.0014790312091399471,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.5214913325505024,
+            "mean_angular_cosine": 0.036700237049828256,
+            "first_median_magnitude_pixels": 0.5099717110964441,
+            "second_median_magnitude_pixels": 0.030696559143560037
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 0.5,
+      "sign": 1,
+      "expected_rotation": [
+        0.0018392045321656617,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.2023591069391496e-21,
+                5.4004668147859355e-22,
+                -1.5830421451320534e-21
+              ],
+              [
+                5.4004668147858565e-22,
+                3.8497840800826235e-19,
+                5.0491537838930575e-21
+              ],
+              [
+                -1.5830421451320543e-21,
+                5.049153783892983e-21,
+                2.499070057778803e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.521759134938047,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.5100072613328965,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.163822434185311e-21,
+                2.873767173318643e-22,
+                -1.0519707964425529e-21
+              ],
+              [
+                2.8737671733186907e-22,
+                3.691977201715071e-19,
+                3.953793404324291e-21
+              ],
+              [
+                -1.0519707964425529e-21,
+                3.953793404324409e-21,
+                2.273783579528707e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 0.521759134938047,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 0.5100072613328965,
+            "second_median_magnitude_pixels": 0.0
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 1.0,
+      "sign": -1,
+      "expected_rotation": [
+        -0.003678163647568096,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.184566239452779e-21,
+                2.6926422021167966e-22,
+                -1.359876708946342e-21
+              ],
+              [
+                2.6926422021168713e-22,
+                3.930511751111559e-19,
+                5.600674728001436e-21
+              ],
+              [
+                -1.359876708946342e-21,
+                5.600674728001479e-21,
+                2.466006779704506e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 1.0433814264201728,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 1.0199078868945568,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              -1.2926357606550747e-05,
+              -0.0002982725733113953,
+              -4.121037999446407e-05
+            ],
+            "covariance": [
+              [
+                5.4000072247775426e-14,
+                3.773266969188517e-14,
+                -1.7178961004993748e-14
+              ],
+              [
+                3.773266969188528e-14,
+                9.87250876189653e-12,
+                2.152061656762427e-13
+              ],
+              [
+                -1.717896100499375e-14,
+                2.1520616567624128e-13,
+                5.738155240176647e-13
+              ]
+            ],
+            "cost": 54.82268137257874,
+            "residual_median_abs": 0.004311944589204586,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 1.0434685265996553,
+            "mean_angular_cosine": 0.040800748015980645,
+            "first_median_magnitude_pixels": 1.0199078868945568,
+            "second_median_magnitude_pixels": 0.0859012105003579
+          }
+        }
+      }
+    },
+    {
+      "magnitude_pixels": 1.0,
+      "sign": 1,
+      "expected_rotation": [
+        0.0036784697810153724,
+        0.0,
+        0.0
+      ],
+      "descriptors": {
+        "sav": {
+          "fit": {
+            "rotation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "covariance": [
+              [
+                2.1943926038244048e-21,
+                5.08861086533437e-22,
+                -1.4496207607047399e-21
+              ],
+              [
+                5.088610865334229e-22,
+                3.941337266722692e-19,
+                4.8427100849441634e-21
+              ],
+              [
+                -1.4496207607047402e-21,
+                4.842710084944077e-21,
+                2.4792166581843663e-20
+              ]
+            ],
+            "cost": 0.0,
+            "residual_median_abs": 0.0,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 1.0435650706663024,
+            "mean_angular_cosine": NaN,
+            "first_median_magnitude_pixels": 1.0200195580158704,
+            "second_median_magnitude_pixels": 0.0
+          }
+        },
+        "zncc": {
+          "fit": {
+            "rotation": [
+              -1.2224064638746848e-05,
+              -0.00011311458116185737,
+              2.0076866623799933e-05
+            ],
+            "covariance": [
+              [
+                9.574969508730493e-15,
+                5.875381061107358e-16,
+                -4.558329073450118e-15
+              ],
+              [
+                5.875381061107544e-16,
+                1.6818056842957317e-12,
+                1.1090186202157525e-14
+              ],
+              [
+                -4.5583290734501205e-15,
+                1.1090186202157791e-14,
+                1.0287731521930227e-13
+              ]
+            ],
+            "cost": 60.44421957743556,
+            "residual_median_abs": 0.003309050391393953,
+            "matches": 6272,
+            "success": true
+          },
+          "comparison": {
+            "vector_rmse_pixels": 1.0475573457196947,
+            "mean_angular_cosine": -0.10035317674490919,
+            "first_median_magnitude_pixels": 1.0200195580158704,
+            "second_median_magnitude_pixels": 0.03273010246647738
+          }
+        }
+      }
+    }
+  ],
+  "horizontal_anchor_jitter": {
+    "-1.0": {
+      "sav": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.2022060138438865e-21,
+              -3.9203289312270695e-23,
+              -1.6340461267072695e-21
+            ],
+            [
+              -3.920328931226523e-23,
+              3.773308494701454e-19,
+              6.859818665220735e-21
+            ],
+            [
+              -1.634046126707269e-21,
+              6.859818665220827e-21,
+              2.513027232739616e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      },
+      "zncc": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.1510871374186582e-21,
+              3.821225055122308e-23,
+              -1.0404128250625657e-21
+            ],
+            [
+              3.8212250551215653e-23,
+              3.517879064831183e-19,
+              5.5816398397655184e-21
+            ],
+            [
+              -1.0404128250625665e-21,
+              5.5816398397653815e-21,
+              2.267475399917856e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      }
+    },
+    "-0.5": {
+      "sav": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.2022060138438865e-21,
+              -3.9203289312270695e-23,
+              -1.6340461267072695e-21
+            ],
+            [
+              -3.920328931226523e-23,
+              3.773308494701454e-19,
+              6.859818665220735e-21
+            ],
+            [
+              -1.634046126707269e-21,
+              6.859818665220827e-21,
+              2.513027232739616e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      },
+      "zncc": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.1510871374186582e-21,
+              3.821225055122308e-23,
+              -1.0404128250625657e-21
+            ],
+            [
+              3.8212250551215653e-23,
+              3.517879064831183e-19,
+              5.5816398397655184e-21
+            ],
+            [
+              -1.0404128250625665e-21,
+              5.5816398397653815e-21,
+              2.267475399917856e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      }
+    },
+    "0.0": {
+      "sav": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.2022060138438865e-21,
+              -3.9203289312270695e-23,
+              -1.6340461267072695e-21
+            ],
+            [
+              -3.920328931226523e-23,
+              3.773308494701454e-19,
+              6.859818665220735e-21
+            ],
+            [
+              -1.634046126707269e-21,
+              6.859818665220827e-21,
+              2.513027232739616e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      },
+      "zncc": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.1510871374186582e-21,
+              3.821225055122308e-23,
+              -1.0404128250625657e-21
+            ],
+            [
+              3.8212250551215653e-23,
+              3.517879064831183e-19,
+              5.5816398397655184e-21
+            ],
+            [
+              -1.0404128250625665e-21,
+              5.5816398397653815e-21,
+              2.267475399917856e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      }
+    },
+    "0.5": {
+      "sav": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.2022060138438865e-21,
+              -3.9203289312270695e-23,
+              -1.6340461267072695e-21
+            ],
+            [
+              -3.920328931226523e-23,
+              3.773308494701454e-19,
+              6.859818665220735e-21
+            ],
+            [
+              -1.634046126707269e-21,
+              6.859818665220827e-21,
+              2.513027232739616e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      },
+      "zncc": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.1510871374186582e-21,
+              3.821225055122308e-23,
+              -1.0404128250625657e-21
+            ],
+            [
+              3.8212250551215653e-23,
+              3.517879064831183e-19,
+              5.5816398397655184e-21
+            ],
+            [
+              -1.0404128250625665e-21,
+              5.5816398397653815e-21,
+              2.267475399917856e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      }
+    },
+    "1.0": {
+      "sav": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.2022060138438865e-21,
+              -3.9203289312270695e-23,
+              -1.6340461267072695e-21
+            ],
+            [
+              -3.920328931226523e-23,
+              3.773308494701454e-19,
+              6.859818665220735e-21
+            ],
+            [
+              -1.634046126707269e-21,
+              6.859818665220827e-21,
+              2.513027232739616e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      },
+      "zncc": {
+        "fit": {
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "covariance": [
+            [
+              2.1510871374186582e-21,
+              3.821225055122308e-23,
+              -1.0404128250625657e-21
+            ],
+            [
+              3.8212250551215653e-23,
+              3.517879064831183e-19,
+              5.5816398397655184e-21
+            ],
+            [
+              -1.0404128250625665e-21,
+              5.5816398397653815e-21,
+              2.267475399917856e-20
+            ]
+          ],
+          "cost": 0.0,
+          "residual_median_abs": 0.0,
+          "matches": 6272,
+          "success": true
+        },
+        "zero_field_error": {
+          "vector_rmse_pixels": 0.0,
+          "mean_angular_cosine": NaN,
+          "first_median_magnitude_pixels": 0.0,
+          "second_median_magnitude_pixels": 0.0
+        }
+      }
+    }
+  },
+  "analytic_swap": {
+    "expected_inverse_rotation": [
+      -0.0036784697810153724,
+      -0.0,
+      -0.0
+    ],
+    "fit": {
+      "rotation": [
+        -0.0036784697810153923,
+        -7.737832759855955e-18,
+        -8.978740408129046e-19
+      ],
+      "covariance": [
+        [
+          1.0239260914665293e-20,
+          3.737679273641472e-24,
+          -2.6291245086364174e-22
+        ],
+        [
+          3.737679273640443e-24,
+          1.6433318061594046e-18,
+          1.022927320671909e-20
+        ],
+        [
+          -2.629124508636418e-22,
+          1.0229273206719142e-20,
+          1.0833629496558188e-19
+        ]
+      ],
+      "cost": 9.916297122990207e-26,
+      "residual_median_abs": 0.0,
+      "matches": 1280,
+      "success": true
+    },
+    "comparison": {
+      "vector_rmse_pixels": 1.4925790428731605e-14,
+      "mean_angular_cosine": 1.0,
+      "first_median_magnitude_pixels": 1.0199927723880249,
+      "second_median_magnitude_pixels": 1.0199927723880249
+    }
+  }
+}

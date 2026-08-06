@@ -1,0 +1,9 @@
+{
+  "phase": "closed_at_synthetic_gate",
+  "round": 3,
+  "agent_id": "backbone_replacement_review",
+  "last_score": 8.2,
+  "last_verdict": "REFINE",
+  "status": "completed",
+  "timestamp": "2026-07-28T00:00:00+08:00"
+}

@@ -1,0 +1,147 @@
+{
+  "branches": {
+    "vda": {
+      "pixels": 5922,
+      "sequence_mean": {
+        "margin": -0.05166937597095966,
+        "pairwise_pct": 53.10018730163574,
+        "top1_pct": 7.535339951515198,
+        "top2_pct": 16.335891723632812
+      },
+      "windows": [
+        {
+          "end_frame_exclusive": 5,
+          "margin": -0.04858769103884697,
+          "pairwise_pct": 53.14625930786133,
+          "pixels": 2548,
+          "start_frame": 0,
+          "top1_pct": 7.2998433113098145,
+          "top2_pct": 16.130298614501953
+        },
+        {
+          "end_frame_exclusive": 10,
+          "margin": -0.049616895616054535,
+          "pairwise_pct": 52.56234359741211,
+          "pixels": 1457,
+          "start_frame": 5,
+          "top1_pct": 7.755661964416504,
+          "top2_pct": 16.47220230102539
+        },
+        {
+          "end_frame_exclusive": 15,
+          "margin": -0.05457169935107231,
+          "pairwise_pct": 52.5883903503418,
+          "pixels": 1056,
+          "start_frame": 10,
+          "top1_pct": 6.723484992980957,
+          "top2_pct": 15.435606002807617
+        },
+        {
+          "end_frame_exclusive": 20,
+          "margin": -0.05390121787786484,
+          "pairwise_pct": 54.103755950927734,
+          "pixels": 861,
+          "start_frame": 15,
+          "top1_pct": 8.362369537353516,
+          "top2_pct": 17.30545997619629
+        }
+      ]
+    },
+    "vggt_full": {
+      "pixels": 5922,
+      "sequence_mean": {
+        "margin": -0.017752521904185414,
+        "pairwise_pct": 51.07538604736328,
+        "top1_pct": 4.507991969585419,
+        "top2_pct": 9.719796419143677
+      },
+      "windows": [
+        {
+          "end_frame_exclusive": 5,
+          "margin": -0.013253972865641117,
+          "pairwise_pct": 50.92556381225586,
+          "pixels": 2548,
+          "start_frame": 0,
+          "top1_pct": 4.493721008300781,
+          "top2_pct": 9.615385055541992
+        },
+        {
+          "end_frame_exclusive": 10,
+          "margin": -0.01695394702255726,
+          "pairwise_pct": 50.84648895263672,
+          "pixels": 1457,
+          "start_frame": 5,
+          "top1_pct": 3.9807822704315186,
+          "top2_pct": 8.647907257080078
+        },
+        {
+          "end_frame_exclusive": 15,
+          "margin": -0.018586408346891403,
+          "pairwise_pct": 51.30997848510742,
+          "pixels": 1056,
+          "start_frame": 10,
+          "top1_pct": 5.492424011230469,
+          "top2_pct": 10.511363983154297
+        },
+        {
+          "end_frame_exclusive": 20,
+          "margin": -0.02221575938165188,
+          "pairwise_pct": 51.219512939453125,
+          "pixels": 861,
+          "start_frame": 15,
+          "top1_pct": 4.065040588378906,
+          "top2_pct": 10.10452938079834
+        }
+      ]
+    },
+    "vggt_singleton": {
+      "pixels": 5922,
+      "sequence_mean": {
+        "margin": -0.014368806267157197,
+        "pairwise_pct": 51.338937759399414,
+        "top1_pct": 4.957124590873718,
+        "top2_pct": 10.275916814804077
+      },
+      "windows": [
+        {
+          "end_frame_exclusive": 5,
+          "margin": -0.010022982954978943,
+          "pairwise_pct": 51.19047927856445,
+          "pixels": 2548,
+          "start_frame": 0,
+          "top1_pct": 5.1805338859558105,
+          "top2_pct": 10.753532409667969
+        },
+        {
+          "end_frame_exclusive": 10,
+          "margin": -0.012443249113857746,
+          "pairwise_pct": 51.69297409057617,
+          "pixels": 1457,
+          "start_frame": 5,
+          "top1_pct": 5.490734577178955,
+          "top2_pct": 10.98146915435791
+        },
+        {
+          "end_frame_exclusive": 15,
+          "margin": -0.014490440487861633,
+          "pairwise_pct": 51.5625,
+          "pixels": 1056,
+          "start_frame": 10,
+          "top1_pct": 5.208333492279053,
+          "top2_pct": 10.890151977539062
+        },
+        {
+          "end_frame_exclusive": 20,
+          "margin": -0.020518552511930466,
+          "pairwise_pct": 50.90979766845703,
+          "pixels": 861,
+          "start_frame": 15,
+          "top1_pct": 3.9488964080810547,
+          "top2_pct": 8.478513717651367
+        }
+      ]
+    }
+  },
+  "manifest_sha256": "d4084d7fcc3d073c16f5ebaa3349546924cb1fee8f4efbc7bf6a219517250284",
+  "sequence": "d5_k2"
+}

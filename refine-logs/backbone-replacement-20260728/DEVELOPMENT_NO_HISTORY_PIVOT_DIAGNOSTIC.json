@@ -1,0 +1,75 @@
+{
+  "cohort": "development",
+  "macro": {
+    "vda": {
+      "epe_px": 3.42692430416743,
+      "bad2_pct": 45.75959243286069,
+      "mae_mm": 2.580903007586797,
+      "absrel": 0.04344273659711082,
+      "dtce_mm": 0.876124920552237
+    },
+    "ordered": {
+      "epe_px": 3.105800767739614,
+      "bad2_pct": 40.450876859460465,
+      "mae_mm": 2.298990454276403,
+      "absrel": 0.03915127463017901,
+      "dtce_mm": 0.8492365108247388
+    },
+    "no_history": {
+      "epe_px": 3.308040603001913,
+      "bad2_pct": 41.65199940121965,
+      "mae_mm": 2.410585461060206,
+      "absrel": 0.041543293309708434,
+      "dtce_mm": 0.8543229615479184
+    },
+    "singleton": {
+      "epe_px": 3.340104913711548,
+      "bad2_pct": 43.19097238577995,
+      "mae_mm": 2.5573099970817563,
+      "absrel": 0.04318845085799694,
+      "dtce_mm": 0.8501842832356168
+    },
+    "ordered_inference_no_history": {
+      "epe_px": 3.105800767739614,
+      "bad2_pct": 40.450876859460465,
+      "mae_mm": 2.298990454276403,
+      "absrel": 0.03915127463017901,
+      "dtce_mm": 0.8492365108247388
+    }
+  },
+  "accuracy_gate": {
+    "macro_epe_gain_pct": 9.370604890143111,
+    "macro_epe_gain_at_least_5pct": true,
+    "improved_sequences": [
+      "d3k3",
+      "d5k1"
+    ],
+    "required_improved_sequences": 2,
+    "sequence_direction_pass": true,
+    "bad2_direction_pass": true,
+    "mae_direction_pass": true,
+    "step150_epe_gain_pct": 14.160849189918448,
+    "step150_direction_pass": true
+  },
+  "mechanism_gate": {
+    "ordered_beats_trained_no_history": true,
+    "ordered_vs_trained_no_history_epe_gain_pct": 6.113583825989756,
+    "ordered_inference_removal_loss_epe": 0.0,
+    "vda_relative_gain_erased_fraction": 0.0,
+    "at_least_half_gain_erased": false
+  },
+  "accuracy_pass": true,
+  "mechanism_pass": false,
+  "interpretation": "engineering accuracy only",
+  "bootstrap": {
+    "replicates": 2000,
+    "unit": "paired sequence/five-frame block",
+    "epe_gain_pct_mean": 8.078038371695573,
+    "epe_gain_pct_ci95": [
+      -2.465828349975186,
+      19.194686355575232
+    ],
+    "positive_probability": 0.745,
+    "note": "Evaluation sampling uncertainty only; not seed uncertainty."
+  }
+}

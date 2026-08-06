@@ -1,0 +1,14 @@
+{
+  "phase": "result_to_claim_complete",
+  "round": 2,
+  "agent_id": "backbone_replacement_review",
+  "last_score": 9.6,
+  "last_verdict": "PROCEED",
+  "status": "completed_rejected",
+  "timestamp": "2026-07-28T00:00:00+08:00",
+  "final_verdict": {
+    "claim_supported": "no",
+    "confidence": "high",
+    "route": "close_exact_branch"
+  }
+}

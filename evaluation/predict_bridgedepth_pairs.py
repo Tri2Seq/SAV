@@ -56,7 +56,9 @@ def main() -> None:
             left = imageio.imread(left_path)
             right = imageio.imread(right_path)
             native_height, native_width = left.shape[:2]
-            scale = min(1.0, args.max_width / native_width)
+            scale = min(
+                1.0, args.max_width / max(native_height, native_width)
+            )
             if scale < 1.0:
                 left = cv2.resize(
                     left, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR
@@ -64,20 +66,32 @@ def main() -> None:
                 right = cv2.resize(
                     right, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR
                 )
-            sample = {
-                "img1": torch.as_tensor(left)
+            resized_height, resized_width = left.shape[:2]
+            left = (
+                torch.as_tensor(left)
                 .cuda()
                 .float()
                 .permute(2, 0, 1)
-                .unsqueeze(0),
-                "img2": torch.as_tensor(right)
+                .unsqueeze(0)
+            )
+            right = (
+                torch.as_tensor(right)
                 .cuda()
                 .float()
                 .permute(2, 0, 1)
-                .unsqueeze(0),
-            }
+                .unsqueeze(0)
+            )
+            pad_bottom = (-resized_height) % 32
+            pad_right = (-resized_width) % 32
+            left = F.pad(left, (0, pad_right, 0, pad_bottom), mode="replicate")
+            right = F.pad(
+                right, (0, pad_right, 0, pad_bottom), mode="replicate"
+            )
+            sample = {"img1": left, "img2": right}
             disparity = model(sample)["disp_pred"].clamp_min(1e-3)
-            disparity = disparity.unsqueeze(1)
+            disparity = disparity[:, :resized_height, :resized_width].unsqueeze(
+                1
+            )
             disparity = F.interpolate(
                 disparity,
                 size=(native_height, native_width),

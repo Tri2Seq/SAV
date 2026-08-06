@@ -1,0 +1,107 @@
+{
+  "frozen_at": "2026-07-28T15:44:58+08:00",
+  "status": "post-selection confirmation addendum",
+  "repository": {
+    "commit": "176f064d37fcacc1af348442328e8491b87f580e",
+    "branch": "research/material-radiance-commutation",
+    "note": "Integration files are uncommitted and pinned by content hashes."
+  },
+  "selection_disclosure": {
+    "selected_candidate": "StreamVGGT position-matched no-history",
+    "selection_basis": "Best step-200 development EPE after a frozen four-branch tournament",
+    "original_primary_result": "Ordered-cache accuracy and mechanism gates both failed",
+    "claim_status": "Exploratory engineering pivot; not an original preregistration",
+    "confirmation_status": "d6/d7 are branch-locked for this pilot but were used in older unrelated project work and are not globally untouched"
+  },
+  "frozen_checkpoints": {
+    "vda": {
+      "path": "checkpoints/backbone_replacement_pilot/vda/model_000200.pth",
+      "sha256": "61396eec0833d2800e7cdc2447d8905146c62ed8b090ae38b487517c374f2b9b"
+    },
+    "ordered": {
+      "path": "checkpoints/backbone_replacement_pilot/ordered/model_000200.pth",
+      "sha256": "eb641d201103ca7449a0e0f7cc1dafe0d801ba74b58e755f897cf40cc0238b92"
+    },
+    "no_history": {
+      "path": "checkpoints/backbone_replacement_pilot/no_history/model_000200.pth",
+      "sha256": "4002d041e45b2087066a7ccaa6f3a2bff11ed99f2b3620774f5be83eddde02f2"
+    },
+    "singleton": {
+      "path": "checkpoints/backbone_replacement_pilot/singleton/model_000200.pth",
+      "sha256": "80c0285bc73b8c51a38d07cc505ac47be453dc7e3200527fec81930a79790b52"
+    }
+  },
+  "frozen_code": {
+    "evaluation/evaluate_backbone_pilot.py": "198c55fe456ea91cfa497af85eece9f95998e25848988fa67be3714f57e13ed5",
+    "evaluation/analyze_backbone_pivot.py": "5ef682e7d6cd7d0e7e1b68ed5985533c70d2acbbc2496949031ebdb0d0420181",
+    "models/core/streamvggt_features.py": "c86ffbdf0ced24b9fa9be3d1a0903afb20a1182ab9789b13155b2b80d3b59124"
+  },
+  "development_evidence": {
+    "result_to_claim_review_sha256": "787e079546a603447d667851b27f0d4be298fb0b3bd98f85cf3f86217d8aa0a0",
+    "original_gate_sha256": "f9d563cf20c98a44c58718e1b0d563f157c02ded9791a0b70bcde304a37066df",
+    "pivot_diagnostic_sha256": "404ff02710a3ce31d9839c2bb973cb7578b13c6a236eac20394be7d8056f30d1",
+    "vda_step200_sha256": "26719697a82a5bb4435f96a356ed6b9bca768feb62626b424c552ca83254077c",
+    "ordered_step200_sha256": "dd63197a3fbb66a544923886f61e7616151a17942777d3d631a6c3606f049450",
+    "no_history_step200_sha256": "c239ea286d44cecdffa3d4ae764e024f1181db222bb9cdf71b57fa085906c767",
+    "singleton_step200_sha256": "1ce5d82a28da854e2bf96221cf61065fa4092d9d91dc8d77944436086331a271"
+  },
+  "evaluation_protocol": {
+    "cohort": [
+      "d6k1",
+      "d6k2",
+      "d6k3",
+      "d6k4",
+      "d6k5",
+      "d7k1",
+      "d7k2",
+      "d7k3",
+      "d7k4",
+      "d7k5"
+    ],
+    "branches": [
+      "vda",
+      "ordered",
+      "no_history",
+      "singleton"
+    ],
+    "frames_per_sequence": 20,
+    "input_size": [
+      256,
+      320
+    ],
+    "window_size": 5,
+    "iters": 20,
+    "aggregation": "equal-sequence macro mean",
+    "opening": "All four frozen branches evaluated concurrently in one opening"
+  },
+  "confirmation_gate": {
+    "no_history_vs_vda_macro_epe_reduction_min_pct": 5.0,
+    "no_history_improved_keyframes_min": 6,
+    "d6_macro_epe_direction": "improve",
+    "d7_macro_epe_direction": "improve",
+    "macro_bad2_direction": "improve",
+    "macro_depth_mae_direction": "improve",
+    "paired_bootstrap": {
+      "replicates": 2000,
+      "unit": "paired sequence/five-frame block",
+      "epe_gain_ci95_lower_bound": "greater than zero",
+      "scope": "evaluation-sampling uncertainty only"
+    },
+    "secondary_controls": [
+      "no_history macro EPE lower than ordered",
+      "no_history macro EPE lower than singleton"
+    ],
+    "all_conditions_required": true
+  },
+  "post_confirmation_route": {
+    "pass": "Train only VDA and no_history at seeds 1 and 2 for 200 steps",
+    "fail": "Stop this transplant direction at the single-seed screen",
+    "forbidden_claims": [
+      "temporal cache effectiveness",
+      "intrinsic StreamVGGT feature superiority",
+      "seed robustness",
+      "general endoscopic-stereo improvement",
+      "doctoral-level methodological novelty"
+    ]
+  }
+}

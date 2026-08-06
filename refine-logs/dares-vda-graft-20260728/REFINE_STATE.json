@@ -1,0 +1,20 @@
+{
+  "candidate": "DARES-to-VDA exact LoRA graft",
+  "phase": "implementation",
+  "status": "authorized_frozen_screen",
+  "authorized_actions": [
+    "exact merge utility implementation",
+    "unit and protocol tests",
+    "prelaunch audit",
+    "six-sequence frozen validation-prefix score"
+  ],
+  "forbidden_actions": [
+    "training",
+    "official test-folder confirmation",
+    "d8/d9 access",
+    "post-hoc scalar, layer, or Q/V search",
+    "additional controls",
+    "post-failure rescue"
+  ],
+  "updated_at": "2026-07-28"
+}

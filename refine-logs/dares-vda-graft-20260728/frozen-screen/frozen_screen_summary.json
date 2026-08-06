@@ -1,0 +1,105 @@
+{
+  "canonical_sha256": "bf2f321fd6ec46cc1f4bce855d29ad4649f5a0f35a6195e6c3a8ea508b0a26b2",
+  "gates": {
+    "all_sequence_tce_within_5pct_native": true,
+    "at_least_four_sequences_2pct_below_group_cycle": false,
+    "at_least_four_sequences_2pct_below_native": false,
+    "macro_bad2_below_and_tce_within_2pct_native": true,
+    "macro_epe_3pct_below_group_cycle": true,
+    "macro_epe_5pct_below_native": true
+  },
+  "macro": {
+    "dares_graft": {
+      "bad1_pct": 28.58326204381883,
+      "bad2_pct": 13.812493162602188,
+      "bad3_pct": 8.13567318925634,
+      "bias": 0.29181830542511306,
+      "epe": 1.192114594206214,
+      "median_abs_error": 0.7217636108398438,
+      "tce": 0.3236871799454093
+    },
+    "group_cycle_control": {
+      "bad1_pct": 28.849148638546467,
+      "bad2_pct": 15.279161169379949,
+      "bad3_pct": 10.600434146433448,
+      "bias": 0.3506828807464141,
+      "epe": 1.2906662493944168,
+      "median_abs_error": 0.8011488119761149,
+      "tce": 0.3281382791077097
+    },
+    "sav_native": {
+      "bad1_pct": 29.027756501485907,
+      "bad2_pct": 15.240405942033975,
+      "bad3_pct": 10.536437906363672,
+      "bias": 0.33172799434833,
+      "epe": 1.2784945032248893,
+      "median_abs_error": 0.7969982147216798,
+      "tce": 0.3271744034718722
+    },
+    "zero_graft": {
+      "bad1_pct": 29.027756501485907,
+      "bad2_pct": 15.240405942033975,
+      "bad3_pct": 10.536437906363672,
+      "bias": 0.33172799434833,
+      "epe": 1.2784945032248893,
+      "median_abs_error": 0.7969982147216798,
+      "tce": 0.3271744034718722
+    }
+  },
+  "paired_sequences": {
+    "d2_k3": {
+      "control_2pct_gain": false,
+      "correct_vs_control_epe_pct": -0.3549414784323801,
+      "correct_vs_native_epe_pct": -0.38665832754464224,
+      "native_2pct_gain": false,
+      "tce_within_5pct_native": true
+    },
+    "d3_k3": {
+      "control_2pct_gain": false,
+      "correct_vs_control_epe_pct": 3.541942369988682,
+      "correct_vs_native_epe_pct": 2.8057625745701698,
+      "native_2pct_gain": false,
+      "tce_within_5pct_native": true
+    },
+    "d4_k3": {
+      "control_2pct_gain": false,
+      "correct_vs_control_epe_pct": -1.7032231068647485,
+      "correct_vs_native_epe_pct": -2.837629606004266,
+      "native_2pct_gain": true,
+      "tce_within_5pct_native": true
+    },
+    "d5_k3": {
+      "control_2pct_gain": true,
+      "correct_vs_control_epe_pct": -18.62086980768455,
+      "correct_vs_native_epe_pct": -16.393109678430463,
+      "native_2pct_gain": true,
+      "tce_within_5pct_native": true
+    },
+    "d6_k3": {
+      "control_2pct_gain": false,
+      "correct_vs_control_epe_pct": 0.7738603124320287,
+      "correct_vs_native_epe_pct": 1.3297604512005012,
+      "native_2pct_gain": false,
+      "tce_within_5pct_native": true
+    },
+    "d7_k3": {
+      "control_2pct_gain": false,
+      "correct_vs_control_epe_pct": 0.33898082006997843,
+      "correct_vs_native_epe_pct": 0.6142758698738371,
+      "native_2pct_gain": false,
+      "tce_within_5pct_native": true
+    }
+  },
+  "parent_prelaunch_sha256": "6aa4f921b192b347f5b2eb5d934b2e99d1d8e5d0c983f6c1492e3a0861ecc7ea",
+  "passed": false,
+  "protocol_sha256": "b11e98e35404061d6ff5ce0a68363d69edd3b4618f8d91f9e5da188d72ce0f4b",
+  "scope": "Failure closes exact full-strength all-layer correctly ordered DARES Q/V graft; passing authorizes only a separate official-test confirmation protocol.",
+  "score_sha256": {
+    "d2_k3": "d36ff5166dce1d1c49dc362c81f6875a5ab8b92e2a721a168288938d3e624008",
+    "d3_k3": "873053eda9914bb679b9f8ee86225980c4ae90209bd7f7b292214d36bb4ca0d8",
+    "d4_k3": "bc8c744b901fd421423c83f2388a0eb9891b2e0da02deb3ad2338f16f96a1e55",
+    "d5_k3": "54a8a9eb142df17870ca368c857c67749d03e39baf2ef30f3eb81e5e293392b8",
+    "d6_k3": "b6160b59957e743aa4dcb60b67d3f65783d14a53c102de2c4fac1bd4b4e5e867",
+    "d7_k3": "d56dc8a877c26578c8f41efd200cd9f07e6fbe475e9fed0de136bf0a628c71fc"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "frozen_at": "2026-07-28T15:23:01+08:00",
+  "stage": "single-seed 200-step screen",
+  "repository": {
+    "commit": "176f064d37fcacc1af348442328e8491b87f580e",
+    "branch": "research/material-radiance-commutation",
+    "note": "Integration files are uncommitted and pinned by content hashes below."
+  },
+  "artifacts": {
+    "sav_checkpoint": {
+      "path": "checkpoints/StereoAnyVideo_MIX.pth",
+      "sha256": "04a56e5ccc9694429ae1c5f26ff3e926c8e4fb475d06efeb36a10d651422da6a"
+    },
+    "streamvggt_source": {
+      "path": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/StreamVGGT",
+      "commit": "05682bcb05683c4c71522e9cb618fc8ca349063c",
+      "license": "CC-BY-NC-SA-4.0",
+      "aggregator_sha256": "3cf86125bdeb0d54a48c3c39d336bdfd37b0bc3c7388c18e20d390f700b0da20",
+      "attention_sha256": "9e93c86005709195cc54da2cc417c1edcdcd7b32d3ad0b2427c27b8085df917b",
+      "dpt_head_sha256": "1527cfcf1583f3ac3e1da4bc7643d40441ec8b792faad3aee3d828ea62433a12",
+      "license_sha256": "e0eb0aae5e2658b11ad65864bca446e7ed1d59a461ff02395b9e637bf41052e4"
+    },
+    "streamvggt_checkpoint": {
+      "path": "/home/ubuntu/zhixingyuan/develop/sjx/Graduate/external/weights/streamvggt/model.safetensors",
+      "immutable_revision": "f9ba55b1955bc4f34337c51142158a9aa2862c7f",
+      "bytes": 5026367224,
+      "sha256": "0ef9e440589da4f60445b463aec2174321ecc070cfe7939b14150e2bb0a5ed29",
+      "config_sha256": "f83036d0e0d6f773314c3bcbe215abb00d1c7a08264a991813b669fa4fa81fa7"
+    },
+    "training_split": {
+      "path": "splits/scared_video/backbone_pilot_train_d1_d5.txt",
+      "sequences": 16,
+      "sha256": "07eb13d9858ea372037ad60e139f8724fb13dbcc691a43c0f1ba6126d7f0d057"
+    }
+  },
+  "integration_hashes": {
+    "models/core/streamvggt_features.py": "c86ffbdf0ced24b9fa9be3d1a0903afb20a1182ab9789b13155b2b80d3b59124",
+    "models/core/extractor.py": "3b140ae08938d5e340079840ceb516664cb38fae454838db33188b9d189e56a3",
+    "models/stereoanyvideo_model.py": "e8641f97d81feda02d6fd3e80d28c7c99a63b27de84b3648c33bc6d5a592935a",
+    "train_scared_adaptation.py": "2e13882c11c0b6c5d88c0035c5c27502b61fb912af562cd289f2607dec7ea74c",
+    "evaluation/evaluate_backbone_pilot.py": "198c55fe456ea91cfa497af85eece9f95998e25848988fa67be3714f57e13ed5",
+    "evaluation/analyze_backbone_pilot.py": "9c056c36a97c26973bcf2d8870ce4433d9ef317898e6ee1991c31fd76d637ac0",
+    "evaluation/probe_streamvggt_epipolar.py": "4718c9ae942c50e06570ae48e45c9c1d1a049f1c2656f2fcd8e7c5e3a78dfe2b",
+    "evaluation/predict_sav_scared.py": "4d18b735eeca1fa90660d2f0269c874131597a3d66380631025daa84c4da9403"
+  },
+  "branches": {
+    "gpu0": "VDA-S",
+    "gpu1": "StreamVGGT ordered incremental K/V",
+    "gpu2": "StreamVGGT position-matched no-history",
+    "gpu3": "StreamVGGT official singleton"
+  },
+  "no_history_contract": {
+    "use_cache": true,
+    "cache_per_frame": "[None] * 24",
+    "returned_cache": "discarded",
+    "frame_zero_token": "official first-frame token",
+    "later_token": "exact frozen later-frame token copied under no_grad",
+    "concurrency": "single CUDA stream only",
+    "restoration": "bitwise asserted in finally"
+  },
+  "training": {
+    "steps": 200,
+    "save_every": 50,
+    "seed": 0,
+    "sample_len": 5,
+    "crop_size": [192, 320],
+    "batch_size": 1,
+    "train_iters": 6,
+    "learning_rate": 0.00003,
+    "weight_decay": 0.00001,
+    "adaptation_mode": "full_core",
+    "scheduler": "constant",
+    "external_backbone": "frozen, detached, absent from optimizer and SAV checkpoints"
+  },
+  "evaluation": {
+    "development": ["d3k3", "d4k3", "d5k1"],
+    "branch_locked_confirmation": [
+      "d6k1",
+      "d6k2",
+      "d6k3",
+      "d6k4",
+      "d6k5",
+      "d7k1",
+      "d7k2",
+      "d7k3",
+      "d7k4",
+      "d7k5"
+    ],
+    "frames_per_sequence": 20,
+    "input_size": [256, 320],
+    "window_size": 5,
+    "iters": 20,
+    "aggregation": "equal-sequence macro mean",
+    "uncertainty": "2000 paired two-level sequence/five-frame-block bootstrap replicates"
+  },
+  "development_gate": {
+    "ordered_vs_vda_macro_epe_reduction_min_pct": 5.0,
+    "ordered_improved_sequences_min": 2,
+    "ordered_bad2_direction": "improve",
+    "ordered_mae_direction": "improve",
+    "step_150_epe_direction": "improve",
+    "mechanism": [
+      "ordered beats separately trained no-history",
+      "ordered-trained/no-history inference erases at least half of the VDA-relative gain"
+    ]
+  },
+  "confirmation_gate": {
+    "ordered_vs_vda_macro_epe_reduction_min_pct": 5.0,
+    "ordered_improved_sequences_min": 6,
+    "ordered_bad2_direction": "improve",
+    "ordered_mae_direction": "improve",
+    "mechanism": [
+      "ordered beats separately trained no-history",
+      "ordered-trained/no-history inference erases at least half of the VDA-relative gain"
+    ]
+  },
+  "smoke": {
+    "all_backward_and_save": true,
+    "vda": {
+      "step_seconds": 6.2721,
+      "peak_memory_gib": 8.8246,
+      "train_epe": 4.10137
+    },
+    "ordered": {
+      "step_seconds": 5.4735,
+      "peak_memory_gib": 12.3524,
+      "train_epe": 3.67331
+    },
+    "no_history": {
+      "step_seconds": 5.5414,
+      "peak_memory_gib": 12.3524,
+      "train_epe": 3.68829
+    },
+    "singleton": {
+      "step_seconds": 5.4251,
+      "peak_memory_gib": 12.3524,
+      "train_epe": 3.66133
+    },
+    "saved_checkpoint_bytes_each": 227725390,
+    "external_checkpoint_keys": 0
+  },
+  "training_only_probe": {
+    "path": "refine-logs/backbone-replacement-20260728/training_epipolar_probe.json",
+    "sha256": "545107c18cdc2c3a407863f692ff6ba9dccf43a4395f7d7820869d8b533b3878",
+    "ordered_vs_no_history": {
+      "recall_at_1_delta_points": 0.1559,
+      "recall_at_2_delta_points": 0.4652,
+      "margin_delta": 0.0012244
+    },
+    "claim_boundary": "Weak positive cache direction; absolute StreamVGGT recall is below VDA and no raw-feature superiority claim is allowed."
+  }
+}
