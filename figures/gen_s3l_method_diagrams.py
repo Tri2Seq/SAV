@@ -70,7 +70,7 @@ def overall():
 
     box(ax, (4.1, 0.65), 1.55, 0.72, "Stage 1\nstereo geometry", COLORS["stereo"], 8.6)
     box(ax, (6.25, 0.65), 1.55, 0.72, "Stage 2\ntemporal fusion", COLORS["temporal"], 8.6)
-    box(ax, (8.40, 0.65), 1.55, 0.72, "Stage 3\nmono distillation", COLORS["mono"], 8.6)
+    box(ax, (8.40, 0.65), 1.55, 0.72, "Stage 3\nno-stereo distill", COLORS["mono"], 8.6)
     arrow(ax, (5.65, 1.01), (6.25, 1.01), COLORS["neutral"])
     arrow(ax, (7.80, 1.01), (8.40, 1.01), COLORS["neutral"])
     ax.text(6.98, 0.25, r"geometry first  $\rightarrow$  motion second  $\rightarrow$  deployment branch last",
