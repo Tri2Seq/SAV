@@ -28,8 +28,10 @@ done
 for stage in 1 2 3; do
   PYTHONPATH=. python evaluation/evaluate_s3l_temporal_metrics.py \
     --prediction-dir "$prediction_dir/stage${stage}" \
-    --output "$result_dir/d8d9_stage${stage}_temporal.json"
+    --output "$result_dir/d8d9_stage${stage}_temporal.json" &
+  temporal_pids[$stage]=$!
 done
+wait "${temporal_pids[1]}" "${temporal_pids[2]}" "${temporal_pids[3]}"
 
 PYTHONPATH=. CUDA_VISIBLE_DEVICES=0 python evaluation/benchmark_s3l_runtime.py \
   --checkpoint "$checkpoint_dir/epoch_50.pt" \
