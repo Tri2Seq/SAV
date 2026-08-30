@@ -5,3 +5,7 @@ __pycache__/
 splits/s3l_scared_local.json
 predictions/s3l_reproduction_d8d9/
 checkpoints/s3l_reproduction*/
+predictions/s3l*/
+results/s3l_reproduction*/
+third_party/S3L_official/
+third_party/TiO-Depth_official/
