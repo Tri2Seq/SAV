@@ -89,6 +89,14 @@ class DepthMetricAccumulator:
         }
 
 
+def checkpoint_stage(epoch: int) -> tuple[int, str]:
+    if epoch < 20:
+        return 1, "stereo_only"
+    if epoch < 30:
+        return 2, "stereo_temporal"
+    return 3, "monocular_temporal_distilled"
+
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -134,7 +142,7 @@ def main() -> None:
     state = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     model.load_state_dict(state["model"])
     checkpoint_epoch = int(state.get("epoch", 50))
-    model_stage = 2 if checkpoint_epoch < 30 else 3
+    model_stage, output_branch = checkpoint_stage(checkpoint_epoch)
     model.set_training_stage(model_stage)
     per_clip: dict[str, DepthMetricAccumulator] = defaultdict(DepthMetricAccumulator)
     seen_frames: dict[str, set[int]] = defaultdict(set)
@@ -192,7 +200,7 @@ def main() -> None:
             "deduplicated_by_frame_id": True,
             "checkpoint_epoch": checkpoint_epoch,
             "model_stage": model_stage,
-            "output_branch": "stereo_temporal" if model_stage == 2 else "monocular_temporal_distilled",
+            "output_branch": output_branch,
             "selected_clips": sorted(per_clip),
         },
         "macro_equal_clip": macro,

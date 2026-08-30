@@ -15,11 +15,26 @@ from models.s3l.modules import (
     groupwise_correlation_volume,
     normalized_temporal_volume,
 )
-from evaluation.evaluate_s3l_reproduction import DepthMetricAccumulator
+from evaluation.evaluate_s3l_reproduction import DepthMetricAccumulator, checkpoint_stage
 from evaluation.evaluate_s3l_temporal_metrics import _flow
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize(
+    ("epoch", "expected"),
+    (
+        (1, (1, "stereo_only")),
+        (19, (1, "stereo_only")),
+        (20, (2, "stereo_temporal")),
+        (29, (2, "stereo_temporal")),
+        (30, (3, "monocular_temporal_distilled")),
+        (50, (3, "monocular_temporal_distilled")),
+    ),
+)
+def test_checkpoint_stage(epoch: int, expected: tuple[int, str]) -> None:
+    assert checkpoint_stage(epoch) == expected
 
 
 def test_manifest_matches_paper_and_excludes_bad_calibration() -> None:
