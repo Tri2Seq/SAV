@@ -50,3 +50,23 @@ encoder, deformable-convolution backend, pose-head parameterization, historical
 feature warp depth, and half-object-edge construction are centralized in the
 source and evaluated as reproduction choices. These choices can be replaced
 without changing the split or the four paper-level mechanisms above.
+
+## Reproduction commands
+
+The locked three-GPU training command is recorded in the experiment metadata.
+After epochs 19, 29, and 50 are available, the complete fixed evaluation is:
+
+```bash
+scripts/run_s3l_full_evaluation.sh \
+  checkpoints/s3l_reproduction_locked_v2 \
+  results/s3l_reproduction_locked_v2 \
+  predictions/s3l_reproduction_locked_v2 \
+  figures/s3l_reproduction_locked_v2
+```
+
+This command evaluates all 5,907 test frames at each stage, computes temporal
+metrics separately, benchmarks the final student, and produces the stage table,
+training curve, RGB/depth comparison grids, fixed-region crops, and matched-view
+point-cloud figures. The evaluator maps epoch 19 to the stereo-only branch,
+epoch 29 to the stereo-video branch, and epoch 50 to the distilled monocular-video
+branch.
