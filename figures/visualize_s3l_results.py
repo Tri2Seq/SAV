@@ -63,6 +63,77 @@ def clean_axis(axis: plt.Axes) -> None:
         spine.set_visible(False)
 
 
+def fixed_interior_roi(shape: tuple[int, int]) -> tuple[int, int, int, int]:
+    """Return a predeclared interior ROI, independent of prediction error."""
+    height, width = shape
+    roi_width = round(width * 0.22)
+    roi_height = round(height * 0.22)
+    x0 = round(width * 0.39)
+    y0 = round(height * 0.39)
+    return x0, y0, min(x0 + roi_width, width), min(y0 + roi_height, height)
+
+
+def crop(value: np.ndarray, roi: tuple[int, int, int, int]) -> np.ndarray:
+    x0, y0, x1, y1 = roi
+    return value[y0:y1, x0:x1]
+
+
+def save_zoom_comparison(
+    clips: list[dict],
+    prediction_root: Path,
+    reference_root: Path,
+    output: Path,
+    prediction_name: str,
+    reference_name: str,
+) -> None:
+    """Show fixed, non-boundary regions with RGB context and matched errors."""
+    selected = clips[:2]
+    rows = []
+    for clip in selected:
+        frame = round((int(clip["frame_count"]) - 1) * 0.5)
+        rgb, gt, prediction = frame_data(clip, prediction_root, frame)
+        reference = load_prediction(clip, reference_root, frame)
+        rows.append((clip, frame, rgb, gt, reference, prediction))
+    depths = [value for row in rows for value in row[3:]]
+    vmin, vmax = robust_limits(*depths)
+    figure, axes = plt.subplots(len(rows), 7, figsize=(22, 6.2), constrained_layout=True)
+    titles = [
+        "RGB + fixed ROI", "RGB crop", "GT crop", reference_name,
+        prediction_name, f"{reference_name} error", f"{prediction_name} error",
+    ]
+    for row_index, (clip, frame, rgb, gt, reference, prediction) in enumerate(rows):
+        roi = fixed_interior_roi(gt.shape)
+        context = rgb.copy()
+        x0, y0, x1, y1 = roi
+        cv2.rectangle(context, (x0, y0), (x1, y1), (255, 40, 40), max(round(gt.shape[0] / 180), 2))
+        valid = np.isfinite(gt) & (gt > 0)
+        reference_error = np.where(valid, np.abs(reference - gt), np.nan)
+        prediction_error = np.where(valid, np.abs(prediction - gt), np.nan)
+        roi_valid = crop(valid, roi)
+        error_values = np.concatenate((crop(reference_error, roi)[roi_valid], crop(prediction_error, roi)[roi_valid]))
+        error_limit = max(float(np.percentile(error_values, 95)), 1e-6)
+        images = [
+            (context, {}),
+            (crop(rgb, roi), {}),
+            (crop(gt, roi), {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+            (crop(reference, roi), {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+            (crop(prediction, roi), {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+            (crop(reference_error, roi), {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+            (crop(prediction_error, roi), {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+        ]
+        for column, (image, kwargs) in enumerate(images):
+            axes[row_index, column].imshow(image, **kwargs)
+            clean_axis(axes[row_index, column])
+            if row_index == 0:
+                axes[row_index, column].set_title(titles[column], fontsize=12, fontweight="bold")
+        axes[row_index, 0].set_ylabel(
+            f"D{clip['dataset']} K{clip['keyframe']}\nframe {frame}", fontsize=11, fontweight="bold"
+        )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=260, bbox_inches="tight")
+    plt.close(figure)
+
+
 def save_temporal_grid(
     clip: dict,
     prediction_root: Path,
@@ -197,7 +268,9 @@ def point_cloud(
     x = (cols - cx) * z / fx
     y = (rows - cy) * z / fy
     points = np.stack((x, y, z), axis=-1)[valid]
-    colors = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)[::stride, ::stride][valid] / 255.0
+    colors = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)[::stride, ::stride][valid]
+    if colors.max(initial=0) > 1.0:
+        colors = colors / 255.0
     return points, colors
 
 
@@ -215,14 +288,24 @@ def save_point_cloud_comparison(
     native_shape = native_rgb.shape[:2]
     gt_points, gt_colors = point_cloud(gt, rgb, Path(clip["calibration"]), native_shape)
     pred_points, pred_colors = point_cloud(prediction, rgb, Path(clip["calibration"]), native_shape)
-    clouds = [(gt_points, gt_colors, "Ground-truth surface")]
+    clouds = [(gt_points, gt_colors, "Ground-truth surface", None)]
+    valid = np.isfinite(gt) & (gt > 0)
+    error_limit = 1.0
     if reference_root is not None:
         reference = load_prediction(clip, reference_root, frame)
         reference_points, reference_colors = point_cloud(reference, rgb, Path(clip["calibration"]), native_shape)
-        clouds.append((reference_points, reference_colors, reference_name))
-    clouds.append((pred_points, pred_colors, prediction_name))
+        reference_error = np.where(valid, np.abs(reference - gt), np.nan)
+        prediction_error = np.where(valid, np.abs(prediction - gt), np.nan)
+        error_limit = max(float(np.nanpercentile(np.concatenate((reference_error[valid], prediction_error[valid])), 95)), 1e-6)
+        _, reference_error_colors = point_cloud(reference, plt.get_cmap("magma")(np.clip(reference_error / error_limit, 0, 1))[..., :3], Path(clip["calibration"]), native_shape)
+        clouds.append((reference_points, reference_error_colors, f"{reference_name}\nerror-coloured", error_limit))
+        _, pred_error_colors = point_cloud(prediction, plt.get_cmap("magma")(np.clip(prediction_error / error_limit, 0, 1))[..., :3], Path(clip["calibration"]), native_shape)
+        pred_colors = pred_error_colors
+    clouds.append((pred_points, pred_colors, f"{prediction_name}\nerror-coloured" if reference_root is not None else prediction_name, error_limit if reference_root is not None else None))
     figure = plt.figure(figsize=(7 * len(clouds), 6), constrained_layout=True)
-    for index, (points, colors, title) in enumerate(clouds, start=1):
+    gt_lower = np.percentile(gt_points, 1, axis=0)
+    gt_upper = np.percentile(gt_points, 99, axis=0)
+    for index, (points, colors, title, _) in enumerate(clouds, start=1):
         axis = figure.add_subplot(1, len(clouds), index, projection="3d")
         sample = slice(None, None, max(len(points) // 30000, 1))
         axis.scatter(points[sample, 0], points[sample, 2], -points[sample, 1], c=colors[sample], s=0.35)
@@ -231,6 +314,9 @@ def save_point_cloud_comparison(
         axis.set_xlabel("X [mm]")
         axis.set_ylabel("Z [mm]")
         axis.set_zlabel("-Y [mm]")
+        axis.set_xlim(gt_lower[0], gt_upper[0])
+        axis.set_ylim(gt_lower[2], gt_upper[2])
+        axis.set_zlim(-gt_upper[1], -gt_lower[1])
         axis.set_box_aspect((1, 1.4, 0.8))
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, dpi=240, bbox_inches="tight")
@@ -251,6 +337,12 @@ def main() -> None:
         clips, args.prediction_dir, args.output_dir / "cross_clip_grid.png",
         args.prediction_name, args.reference_prediction_dir, args.reference_name,
     )
+    if args.reference_prediction_dir is not None:
+        save_zoom_comparison(
+            clips, args.prediction_dir, args.reference_prediction_dir,
+            args.output_dir / "fixed_interior_zoom.png",
+            args.prediction_name, args.reference_name,
+        )
     for clip in clips[:2]:
         clip_id = f"d{clip['dataset']}k{clip['keyframe']}"
         save_temporal_grid(
