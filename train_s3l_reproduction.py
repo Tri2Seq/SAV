@@ -7,8 +7,10 @@ import argparse
 import copy
 import json
 import os
+import random
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.distributed as dist
 import yaml
@@ -56,6 +58,13 @@ def main() -> None:
     config = yaml.safe_load(args.config.read_text())
     local_rank, world_size, device = initialize_distributed()
     is_main = local_rank == 0
+    train_config = config["training"]
+    random_seed = int(train_config.get("random_seed", 2026))
+    random.seed(random_seed + local_rank)
+    np.random.seed(random_seed + local_rank)
+    torch.manual_seed(random_seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(random_seed)
     dataset = S3LScaredVideoDataset(
         args.manifest,
         "train",
@@ -63,7 +72,11 @@ def main() -> None:
         stride=config["data"]["sequence_stride"],
         image_size=tuple(config["data"]["image_size"]),
     )
-    sampler = DistributedSampler(dataset, shuffle=True) if world_size > 1 else None
+    sampler = (
+        DistributedSampler(dataset, shuffle=True, seed=random_seed)
+        if world_size > 1 else None
+    )
+    loader_generator = torch.Generator().manual_seed(random_seed + local_rank)
     loader = DataLoader(
         dataset,
         batch_size=args.batch_size,
@@ -72,6 +85,7 @@ def main() -> None:
         num_workers=args.workers,
         pin_memory=True,
         drop_last=True,
+        generator=loader_generator,
     )
     model_config = config["model"]
     model = S3LDepthModel(
@@ -82,7 +96,6 @@ def main() -> None:
         disparity_max=model_config["disparity_max"],
         disparity_levels=model_config["disparity_levels"],
     ).to(device)
-    train_config = config["training"]
     weights = S3LLossWeights(**train_config["loss_weights"])
     criterion = S3LSelfSupervisedLoss(
         weights,

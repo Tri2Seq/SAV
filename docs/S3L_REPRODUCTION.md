@@ -22,7 +22,8 @@ Videos*, IEEE TMI 2026, DOI 10.1109/TMI.2026.3659145.
 
 The implementation lives in `models/s3l/`, the losses in
 `losses/s3l_self_supervised.py`, and the training entry point in
-`train_s3l_reproduction.py`.
+`train_s3l_reproduction.py`. The configuration fixes the global training seed,
+distributed sampler seed, and per-rank data-loader generator.
 
 ## Public-code boundary
 

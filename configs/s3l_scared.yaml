@@ -25,6 +25,7 @@ model:
   temporal_hidden_channels: 64
 
 training:
+  random_seed: 2026
   epochs: 50
   optimizer: adam
   learning_rate: 0.0001
