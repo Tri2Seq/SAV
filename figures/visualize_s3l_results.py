@@ -50,6 +50,12 @@ def frame_data(clip: dict, prediction_dir: Path, frame: int) -> tuple[np.ndarray
     return rgb, gt, prediction
 
 
+def load_prediction(clip: dict, prediction_dir: Path, frame: int) -> np.ndarray:
+    return np.load(
+        prediction_dir / f"d{clip['dataset']}k{clip['keyframe']}" / f"{frame:06d}.npy"
+    ).astype(np.float32)
+
+
 def clean_axis(axis: plt.Axes) -> None:
     axis.set_xticks([])
     axis.set_yticks([])
@@ -57,22 +63,55 @@ def clean_axis(axis: plt.Axes) -> None:
         spine.set_visible(False)
 
 
-def save_temporal_grid(clip: dict, prediction_root: Path, output: Path) -> None:
+def save_temporal_grid(
+    clip: dict,
+    prediction_root: Path,
+    output: Path,
+    prediction_name: str,
+    reference_root: Path | None = None,
+    reference_name: str = "Reference",
+) -> None:
     count = int(clip["frame_count"])
     frames = [round((count - 1) * fraction) for fraction in (0.15, 0.325, 0.5, 0.675, 0.85)]
     rows = [frame_data(clip, prediction_root, frame) for frame in frames]
-    vmin, vmax = robust_limits(*(item for row in rows for item in row[1:]))
-    figure, axes = plt.subplots(4, len(frames), figsize=(16, 9), constrained_layout=True)
-    labels = ("RGB", "GT depth", "S3L depth", "Absolute error")
+    references = None if reference_root is None else [load_prediction(clip, reference_root, frame) for frame in frames]
+    depth_maps = [item for row in rows for item in row[1:]]
+    if references is not None:
+        depth_maps.extend(references)
+    vmin, vmax = robust_limits(*depth_maps)
+    row_count = 6 if references is not None else 4
+    figure, axes = plt.subplots(row_count, len(frames), figsize=(16, 2.15 * row_count), constrained_layout=True)
+    labels = ["RGB", "GT depth"]
+    if references is not None:
+        labels.extend((reference_name, prediction_name, f"{reference_name} error", f"{prediction_name} error"))
+    else:
+        labels.extend((prediction_name, "Absolute error"))
     for column, (frame, (rgb, gt, prediction)) in enumerate(zip(frames, rows)):
         valid = np.isfinite(gt) & (gt > 0)
         error = np.where(valid, np.abs(prediction - gt), np.nan)
-        axes[0, column].imshow(rgb)
-        axes[1, column].imshow(gt, cmap="turbo", vmin=vmin, vmax=vmax)
-        axes[2, column].imshow(prediction, cmap="turbo", vmin=vmin, vmax=vmax)
-        axes[3, column].imshow(error, cmap="magma", vmin=0, vmax=np.nanpercentile(error, 95))
+        images: list[tuple[np.ndarray, dict]] = [
+            (rgb, {}),
+            (gt, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+        ]
+        if references is not None:
+            reference = references[column]
+            reference_error = np.where(valid, np.abs(reference - gt), np.nan)
+            error_limit = np.nanpercentile(np.concatenate((reference_error[valid], error[valid])), 95)
+            images.extend((
+                (reference, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (prediction, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (reference_error, {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+                (error, {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+            ))
+        else:
+            images.extend((
+                (prediction, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (error, {"cmap": "magma", "vmin": 0, "vmax": np.nanpercentile(error, 95)}),
+            ))
+        for row_index, (image, kwargs) in enumerate(images):
+            axes[row_index, column].imshow(image, **kwargs)
         axes[0, column].set_title(f"frame {frame}", fontsize=12)
-        for row_index in range(4):
+        for row_index in range(row_count):
             clean_axis(axes[row_index, column])
             if column == 0:
                 axes[row_index, column].set_ylabel(labels[row_index], fontsize=13, fontweight="bold")
@@ -81,25 +120,51 @@ def save_temporal_grid(clip: dict, prediction_root: Path, output: Path) -> None:
     plt.close(figure)
 
 
-def save_cross_clip_grid(clips: list[dict], prediction_root: Path, output: Path) -> None:
+def save_cross_clip_grid(
+    clips: list[dict],
+    prediction_root: Path,
+    output: Path,
+    prediction_name: str,
+    reference_root: Path | None = None,
+    reference_name: str = "Reference",
+) -> None:
     selected = clips[:4]
     rows = []
     for clip in selected:
         frame = round((int(clip["frame_count"]) - 1) * 0.5)
         rows.append((clip, frame, frame_data(clip, prediction_root, frame)))
-    vmin, vmax = robust_limits(*(item for _, _, row in rows for item in row[1:]))
-    figure, axes = plt.subplots(len(rows), 4, figsize=(14, 10), constrained_layout=True)
-    titles = ("RGB", "GT depth", "S3L depth", "Absolute error")
+    references = None if reference_root is None else [load_prediction(clip, reference_root, frame) for clip, frame, _ in rows]
+    depth_maps = [item for _, _, row in rows for item in row[1:]]
+    if references is not None:
+        depth_maps.extend(references)
+    vmin, vmax = robust_limits(*depth_maps)
+    column_count = 6 if references is not None else 4
+    figure, axes = plt.subplots(len(rows), column_count, figsize=(3.4 * column_count, 2.65 * len(rows)), constrained_layout=True)
+    titles = ["RGB", "GT depth"]
+    if references is not None:
+        titles.extend((reference_name, prediction_name, f"{reference_name} error", f"{prediction_name} error"))
+    else:
+        titles.extend((prediction_name, "Absolute error"))
     for row_index, (clip, frame, (rgb, gt, prediction)) in enumerate(rows):
         valid = np.isfinite(gt) & (gt > 0)
         error = np.where(valid, np.abs(prediction - gt), np.nan)
-        images = (rgb, gt, prediction, error)
-        for column, image in enumerate(images):
-            kwargs = {}
-            if column in (1, 2):
-                kwargs = {"cmap": "turbo", "vmin": vmin, "vmax": vmax}
-            elif column == 3:
-                kwargs = {"cmap": "magma", "vmin": 0, "vmax": np.nanpercentile(error, 95)}
+        images: list[tuple[np.ndarray, dict]] = [(rgb, {}), (gt, {"cmap": "turbo", "vmin": vmin, "vmax": vmax})]
+        if references is not None:
+            reference = references[row_index]
+            reference_error = np.where(valid, np.abs(reference - gt), np.nan)
+            error_limit = np.nanpercentile(np.concatenate((reference_error[valid], error[valid])), 95)
+            images.extend((
+                (reference, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (prediction, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (reference_error, {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+                (error, {"cmap": "magma", "vmin": 0, "vmax": error_limit}),
+            ))
+        else:
+            images.extend((
+                (prediction, {"cmap": "turbo", "vmin": vmin, "vmax": vmax}),
+                (error, {"cmap": "magma", "vmin": 0, "vmax": np.nanpercentile(error, 95)}),
+            ))
+        for column, (image, kwargs) in enumerate(images):
             axes[row_index, column].imshow(image, **kwargs)
             clean_axis(axes[row_index, column])
             if row_index == 0:
@@ -136,18 +201,29 @@ def point_cloud(
     return points, colors
 
 
-def save_point_cloud_comparison(clip: dict, prediction_root: Path, output: Path) -> None:
+def save_point_cloud_comparison(
+    clip: dict,
+    prediction_root: Path,
+    output: Path,
+    prediction_name: str,
+    reference_root: Path | None = None,
+    reference_name: str = "Reference",
+) -> None:
     frame = round((int(clip["frame_count"]) - 1) * 0.5)
     rgb, gt, prediction = frame_data(clip, prediction_root, frame)
     native_rgb = read_rgb(Path(clip["clip_root"]) / "data" / "left_rectified" / f"{frame:06d}.png")
     native_shape = native_rgb.shape[:2]
     gt_points, gt_colors = point_cloud(gt, rgb, Path(clip["calibration"]), native_shape)
     pred_points, pred_colors = point_cloud(prediction, rgb, Path(clip["calibration"]), native_shape)
-    figure = plt.figure(figsize=(14, 6), constrained_layout=True)
-    for index, (points, colors, title) in enumerate(
-        ((gt_points, gt_colors, "Ground-truth surface"), (pred_points, pred_colors, "S3L reconstructed surface")), start=1
-    ):
-        axis = figure.add_subplot(1, 2, index, projection="3d")
+    clouds = [(gt_points, gt_colors, "Ground-truth surface")]
+    if reference_root is not None:
+        reference = load_prediction(clip, reference_root, frame)
+        reference_points, reference_colors = point_cloud(reference, rgb, Path(clip["calibration"]), native_shape)
+        clouds.append((reference_points, reference_colors, reference_name))
+    clouds.append((pred_points, pred_colors, prediction_name))
+    figure = plt.figure(figsize=(7 * len(clouds), 6), constrained_layout=True)
+    for index, (points, colors, title) in enumerate(clouds, start=1):
+        axis = figure.add_subplot(1, len(clouds), index, projection="3d")
         sample = slice(None, None, max(len(points) // 30000, 1))
         axis.scatter(points[sample, 0], points[sample, 2], -points[sample, 1], c=colors[sample], s=0.35)
         axis.view_init(elev=24, azim=-72)
@@ -165,14 +241,26 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=Path("splits/s3l_scared_local.json"))
     parser.add_argument("--prediction-dir", type=Path, required=True)
+    parser.add_argument("--prediction-name", default="S3L stage-3 mono-temporal")
+    parser.add_argument("--reference-prediction-dir", type=Path)
+    parser.add_argument("--reference-name", default="S3L stage-2 stereo-temporal")
     parser.add_argument("--output-dir", type=Path, default=Path("figures/s3l_results"))
     args = parser.parse_args()
     clips = json.loads(args.manifest.read_text())["test"]
-    save_cross_clip_grid(clips, args.prediction_dir, args.output_dir / "cross_clip_grid.png")
+    save_cross_clip_grid(
+        clips, args.prediction_dir, args.output_dir / "cross_clip_grid.png",
+        args.prediction_name, args.reference_prediction_dir, args.reference_name,
+    )
     for clip in clips[:2]:
         clip_id = f"d{clip['dataset']}k{clip['keyframe']}"
-        save_temporal_grid(clip, args.prediction_dir, args.output_dir / f"{clip_id}_temporal.png")
-    save_point_cloud_comparison(clips[0], args.prediction_dir, args.output_dir / "point_cloud_comparison.png")
+        save_temporal_grid(
+            clip, args.prediction_dir, args.output_dir / f"{clip_id}_temporal.png",
+            args.prediction_name, args.reference_prediction_dir, args.reference_name,
+        )
+    save_point_cloud_comparison(
+        clips[0], args.prediction_dir, args.output_dir / "point_cloud_comparison.png",
+        args.prediction_name, args.reference_prediction_dir, args.reference_name,
+    )
 
 
 if __name__ == "__main__":
