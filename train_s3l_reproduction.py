@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -96,12 +97,14 @@ def main() -> None:
     )
     start_epoch = 1
     global_step = 0
+    resume_teacher_state = None
     if args.resume:
         state = torch.load(args.resume, map_location="cpu", weights_only=False)
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         start_epoch = int(state["epoch"]) + 1
         global_step = int(state.get("global_step", 0))
+        resume_teacher_state = state.get("teacher_model")
     if world_size > 1:
         model = DistributedDataParallel(model, device_ids=[local_rank], find_unused_parameters=True)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
@@ -109,11 +112,21 @@ def main() -> None:
     log_path = args.output / "training.jsonl"
 
     final_epoch = args.epochs or train_config["epochs"]
+    teacher_model: S3LDepthModel | None = None
     for epoch in range(start_epoch, final_epoch + 1):
         if sampler is not None:
             sampler.set_epoch(epoch)
         raw_model = model.module if isinstance(model, DistributedDataParallel) else model
-        raw_model.set_training_stage(training_stage(epoch))
+        stage = training_stage(epoch)
+        if stage == 3 and teacher_model is None:
+            teacher_model = copy.deepcopy(raw_model).to(device)
+            if resume_teacher_state is not None:
+                teacher_model.load_state_dict(resume_teacher_state)
+            teacher_model.set_training_stage(2)
+            teacher_model.eval()
+            for parameter in teacher_model.parameters():
+                parameter.requires_grad = False
+        raw_model.set_training_stage(stage)
         set_learning_rate(optimizer, train_config["learning_rate"], epoch, train_config["halve_learning_rate_at"])
         model.train()
         for step, batch in enumerate(loader, start=1):
@@ -125,8 +138,14 @@ def main() -> None:
             focal_baseline = batch["focal_baseline"].to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
+                teacher_output = None
+                if teacher_model is not None:
+                    with torch.no_grad():
+                        teacher_output = teacher_model(left, right, intrinsics, focal_baseline)
                 output = model(left, right, intrinsics, focal_baseline)
-                loss, terms = criterion(output, left, right, intrinsics, epoch)
+                loss, terms = criterion(
+                    output, left, right, intrinsics, epoch, teacher=teacher_output
+                )
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 10.0)
@@ -145,7 +164,9 @@ def main() -> None:
                 with log_path.open("a") as handle:
                     handle.write(json.dumps(record) + "\n")
                 print(record, flush=True)
-        if is_main and (epoch % args.save_every == 0 or epoch == final_epoch):
+        if is_main and (
+            epoch % args.save_every == 0 or epoch in {19, 29} or epoch == final_epoch
+        ):
             torch.save(
                 {
                     "model": raw_model.state_dict(),
@@ -153,6 +174,7 @@ def main() -> None:
                     "epoch": epoch,
                     "global_step": global_step,
                     "config": config,
+                    "teacher_model": None if teacher_model is None else teacher_model.state_dict(),
                 },
                 args.output / f"epoch_{epoch:02d}.pt",
             )

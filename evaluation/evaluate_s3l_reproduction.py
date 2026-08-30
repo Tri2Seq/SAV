@@ -115,6 +115,9 @@ def main() -> None:
     ).cuda().eval()
     state = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     model.load_state_dict(state["model"])
+    checkpoint_epoch = int(state.get("epoch", 50))
+    model_stage = 2 if checkpoint_epoch < 30 else 3
+    model.set_training_stage(model_stage)
     per_clip: dict[str, DepthMetricAccumulator] = defaultdict(DepthMetricAccumulator)
     seen_frames: dict[str, set[int]] = defaultdict(set)
     recurrent_state = None
@@ -163,7 +166,14 @@ def main() -> None:
         raise RuntimeError(f"Frame coverage mismatch: evaluated {evaluated_frames}, expected {expected_frames}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({
-        "protocol": {"frames": evaluated_frames, "clips": len(per_clip), "deduplicated_by_frame_id": True},
+        "protocol": {
+            "frames": evaluated_frames,
+            "clips": len(per_clip),
+            "deduplicated_by_frame_id": True,
+            "checkpoint_epoch": checkpoint_epoch,
+            "model_stage": model_stage,
+            "output_branch": "stereo_temporal" if model_stage == 2 else "monocular_temporal_distilled",
+        },
         "macro_equal_clip": macro,
         "pooled_valid_pixel": pooled,
         "per_clip": clip_means,

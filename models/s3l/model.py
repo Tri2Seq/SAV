@@ -171,13 +171,17 @@ class S3LDepthModel(nn.Module):
         hidden4: torch.Tensor | None,
         output_size: tuple[int, int],
         temporal_enabled: bool,
+        stereo_enabled: bool = True,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, torch.Tensor]]:
         l2, l4, l8 = left
         r2, r4, r8 = right
         p2, p4, p8 = previous
         l8p, r8p, p8p = self.lateral8(l8), self.lateral8(r8), self.lateral8(p8)
         p4p = self.lateral4(p4)
-        out8 = self.dscf8(l8p, r8p, p4p, p8p, temporal_enabled=temporal_enabled)
+        out8 = self.dscf8(
+            l8p, r8p, p4p, p8p,
+            temporal_enabled=temporal_enabled, stereo_enabled=stereo_enabled,
+        )
         state8 = self.mssa8(
             out8.features, l8p, p4p, p8p, hidden8, out8.spatial_attention,
             temporal_enabled=temporal_enabled,
@@ -186,12 +190,18 @@ class S3LDepthModel(nn.Module):
         l4p = self.merge4(torch.cat((self.lateral4(l4), F.interpolate(state8.features, l4.shape[-2:], mode="bilinear", align_corners=False)), dim=1))
         r4p = self.merge4(torch.cat((self.lateral4(r4), F.interpolate(r8p, r4.shape[-2:], mode="bilinear", align_corners=False)), dim=1))
         p4p = self.lateral4(p4)
-        out4 = self.dscf4(l4p, r4p, p4p, p8p, temporal_enabled=temporal_enabled)
+        out4 = self.dscf4(
+            l4p, r4p, p4p, p8p,
+            temporal_enabled=temporal_enabled, stereo_enabled=stereo_enabled,
+        )
         state4 = self.mssa4(
             out4.features, self.lateral4(l4), p4p, p8p, hidden4,
             out4.spatial_attention, state8.hidden, temporal_enabled=temporal_enabled,
         )
-        final = self.dscf_final(state4.features, r4p, p4p, p8p, temporal_enabled=temporal_enabled)
+        final = self.dscf_final(
+            state4.features, r4p, p4p, p8p,
+            temporal_enabled=temporal_enabled, stereo_enabled=stereo_enabled,
+        )
 
         fine = self.merge2(torch.cat((self.lateral2(l2), F.interpolate(final.features, l2.shape[-2:], mode="bilinear", align_corners=False)), dim=1))
         logits = self.stereo_head(fine)
@@ -217,9 +227,12 @@ class S3LDepthModel(nn.Module):
             raise ValueError("Left and right video shapes disagree")
         full_size = left.shape[-2:]
         left_features_flat = self.encoder(left_flat)
-        right_features_flat = self.encoder(right_flat)
         left_features = [value.unflatten(0, (batch, time)) for value in left_features_flat]
-        right_features = [value.unflatten(0, (batch, time)) for value in right_features_flat]
+        if self.training_stage == 3:
+            right_features = left_features
+        else:
+            right_features_flat = self.encoder(right_flat)
+            right_features = [value.unflatten(0, (batch, time)) for value in right_features_flat]
 
         stereo_logits, auxiliary_stereo_logits, mono_logits, transforms = [], [], [], []
         diagnostics: dict[str, list[torch.Tensor]] = {key: [] for key in ("stereo_cost", "temporal_cost", "fused_cost", "spatial_attention")}
@@ -229,9 +242,9 @@ class S3LDepthModel(nn.Module):
         for index in range(time):
             current_left = tuple(value[:, index] for value in left_features)
             current_right = tuple(value[:, index] for value in right_features)
-            mono = self.mono_head(current_left[0])
-            mono = F.interpolate(mono, full_size, mode="bilinear", align_corners=False)
-            _, _, current_mono_depth = self.distribution(mono, focal_baseline)
+            mono_seed = self.mono_head(current_left[0])
+            mono_seed = F.interpolate(mono_seed, full_size, mode="bilinear", align_corners=False)
+            _, _, current_mono_depth = self.distribution(mono_seed, focal_baseline)
             if index == 0 or self.training_stage == 1:
                 source_from_target = torch.eye(4, device=left.device, dtype=left.dtype).expand(batch, 4, 4).clone()
                 warped_previous = current_left
@@ -240,18 +253,32 @@ class S3LDepthModel(nn.Module):
             else:
                 source_from_target = self.pose(left[:, index], left[:, index - 1])
                 warped_previous = self._warp_history(previous_features, current_mono_depth, intrinsics, source_from_target, full_size)
-            logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
-                current_left, current_right, warped_previous, hidden8, hidden4, full_size, temporal_enabled
-            )
-            if temporal_enabled:
+            if self.training_stage == 3:
+                # The final stage follows the paper's monocular-video path:
+                # stereo evidence is absent, while temporal DSCF evidence and
+                # MSSA state remain active in the shared decoder.
+                logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
+                    current_left, current_left, warped_previous, hidden8, hidden4,
+                    full_size, temporal_enabled=True, stereo_enabled=False,
+                )
+                auxiliary_logits = logits.detach()
+                mono = logits
+            else:
+                logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
+                    current_left, current_right, warped_previous, hidden8, hidden4,
+                    full_size, temporal_enabled, stereo_enabled=True,
+                )
+                mono = mono_seed
+            if temporal_enabled and self.training_stage != 3:
                 # The stage-1 stereo path is the fixed geometric teacher used by
                 # the temporal and monocular stages. It shares weights but does
                 # not carry history or recurrent state.
                 with torch.no_grad():
                     auxiliary_logits, _, _, _ = self._decode_frame(
-                        current_left, current_right, current_left, None, None, full_size, False
+                        current_left, current_right, current_left, None, None,
+                        full_size, False, stereo_enabled=True,
                     )
-            else:
+            elif self.training_stage != 3:
                 auxiliary_logits = logits
             stereo_logits.append(logits)
             auxiliary_stereo_logits.append(auxiliary_logits)
@@ -301,9 +328,9 @@ class S3LDepthModel(nn.Module):
             raise ValueError("forward_step expects matching [B,3,H,W] stereo images")
         full_size = left.shape[-2:]
         current_left = self.encoder(left)
-        current_right = self.encoder(right)
-        mono = F.interpolate(self.mono_head(current_left[0]), full_size, mode="bilinear", align_corners=False)
-        _, _, mono_depth = self.distribution(mono, focal_baseline)
+        current_right = current_left if self.training_stage == 3 else self.encoder(right)
+        mono_seed = F.interpolate(self.mono_head(current_left[0]), full_size, mode="bilinear", align_corners=False)
+        _, _, mono_depth = self.distribution(mono_seed, focal_baseline)
         temporal_enabled = self.training_stage >= 2
         if state is None or not temporal_enabled:
             source_from_target = torch.eye(4, device=left.device, dtype=left.dtype).expand(left.shape[0], 4, 4).clone()
@@ -315,14 +342,25 @@ class S3LDepthModel(nn.Module):
                 state.previous_features, mono_depth, intrinsics, source_from_target, full_size
             )
             hidden8, hidden4 = state.hidden8, state.hidden4
-        logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
-            current_left, current_right, warped_previous, hidden8, hidden4, full_size, temporal_enabled
-        )
-        if temporal_enabled:
-            auxiliary_logits, _, _, _ = self._decode_frame(
-                current_left, current_right, current_left, None, None, full_size, False
+        if self.training_stage == 3:
+            logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
+                current_left, current_left, warped_previous, hidden8, hidden4,
+                full_size, temporal_enabled=True, stereo_enabled=False,
             )
+            auxiliary_logits = logits
+            mono = logits
         else:
+            logits, hidden8, hidden4, frame_diagnostics = self._decode_frame(
+                current_left, current_right, warped_previous, hidden8, hidden4,
+                full_size, temporal_enabled, stereo_enabled=True,
+            )
+            mono = mono_seed
+        if temporal_enabled and self.training_stage != 3:
+            auxiliary_logits, _, _, _ = self._decode_frame(
+                current_left, current_right, current_left, None, None,
+                full_size, False, stereo_enabled=True,
+            )
+        elif self.training_stage != 3:
             auxiliary_logits = logits
         stereo_prob, stereo_disp, stereo_depth = self.distribution(logits, focal_baseline)
         auxiliary_prob, auxiliary_disp, auxiliary_depth = self.distribution(auxiliary_logits, focal_baseline)
@@ -373,9 +411,17 @@ class S3LDepthModel(nn.Module):
                 for parameter in module.parameters():
                     parameter.requires_grad = False
         elif stage == 3:
-            # Preserve the stereo-temporal teacher while fitting the monocular
-            # probability-volume branch in the final distillation stage.
+            # The training loop snapshots the epoch-29 stereo-temporal model as
+            # teacher. The student freezes its encoder and motion estimator and
+            # adapts the shared decoder to the no-stereo temporal path.
             for parameter in self.parameters():
                 parameter.requires_grad = False
-            for parameter in self.mono_head.parameters():
-                parameter.requires_grad = True
+            trainable_modules = (
+                self.lateral2, self.lateral4, self.lateral8,
+                self.dscf8, self.mssa8, self.merge4,
+                self.dscf4, self.mssa4, self.dscf_final,
+                self.merge2, self.stereo_head, self.mono_head,
+            )
+            for module in trainable_modules:
+                for parameter in module.parameters():
+                    parameter.requires_grad = True

@@ -67,6 +67,12 @@ def test_dscf_and_mssa_contracts() -> None:
         torch.randn(1, 16, 4, 6), temporal_enabled=False,
     )
     assert torch.count_nonzero(stereo_only.temporal_cost) == 0
+    mono_temporal = dscf(
+        current, torch.randn_like(current), torch.randn_like(current),
+        torch.randn(1, 16, 4, 6), temporal_enabled=True, stereo_enabled=False,
+    )
+    assert torch.count_nonzero(mono_temporal.stereo_cost) == 0
+    assert torch.count_nonzero(mono_temporal.temporal_cost) > 0
     bypassed = mssa(
         stereo_only.features, current, current, current, None,
         stereo_only.spatial_attention, temporal_enabled=False,
@@ -91,10 +97,16 @@ def test_tiny_model_and_three_stage_losses_are_finite() -> None:
     k = torch.tensor([[[80.0, 0.0, 47.5], [0.0, 80.0, 31.5], [0.0, 0.0, 1.0]]])
     fb = torch.tensor([4.0])
     criterion = S3LSelfSupervisedLoss()
+    model.set_training_stage(2)
+    with torch.no_grad():
+        teacher = model(left, right, k, fb)
     for epoch, stage in ((1, 1), (20, 2), (30, 3)):
         model.set_training_stage(stage)
         output = model(left, right, k, fb)
-        loss, terms = criterion(output, left, right, k, epoch)
+        loss, terms = criterion(
+            output, left, right, k, epoch,
+            teacher=teacher if stage == 3 else None,
+        )
         assert torch.isfinite(loss)
         assert int(terms["stage"]) == stage
         assert output.stereo_probability.shape == (1, 2, 49, 64, 96)
@@ -112,7 +124,26 @@ def test_tiny_model_and_three_stage_losses_are_finite() -> None:
         else:
             trainable = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
             assert trainable
-            assert all(name.startswith("mono_head.") for name in trainable)
+            assert not any(name.startswith("encoder.") for name in trainable)
+            assert not any(name.startswith("pose.") for name in trainable)
+            assert any(name.startswith("dscf8.") for name in trainable)
+
+
+def test_stage3_monocular_path_is_independent_of_right_image() -> None:
+    torch.manual_seed(7)
+    model = S3LDepthModel(
+        feature_channels=(8, 16, 24), decoder_channels=16,
+        hidden_channels=16, cost_groups=4,
+    ).eval()
+    model.set_training_stage(3)
+    left = torch.rand(1, 2, 3, 32, 48)
+    right = torch.rand_like(left)
+    k = torch.tensor([[[40.0, 0.0, 23.5], [0.0, 40.0, 15.5], [0.0, 0.0, 1.0]]])
+    fb = torch.tensor([2.0])
+    with torch.no_grad():
+        first = model(left, right, k, fb).mono_depth
+        second = model(left, torch.rand_like(right), k, fb).mono_depth
+    assert torch.equal(first, second)
 
 
 def test_streaming_forward_matches_batched_causal_forward() -> None:

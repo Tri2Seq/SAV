@@ -14,8 +14,9 @@ Videos*, IEEE TMI 2026, DOI 10.1109/TMI.2026.3659145.
 3. **Siamese probability-volume prediction** uses 49 inverse-depth/disparity
    hypotheses spanning 2--164 and supports stereo and monocular outputs.
 4. **Three-stage self-supervision** trains stereo reconstruction first, enables
-   temporal pose/reprojection at epoch 20, and enables hybrid-volume monocular
-   distillation at epoch 30.
+   temporal pose/reprojection at epoch 20, freezes the epoch-29
+   stereo-temporal teacher, and adapts the shared DSCF/MSSA decoder to the
+   no-stereo monocular-video path from epoch 30.
 
 The implementation lives in `models/s3l/`, the losses in
 `losses/s3l_self_supervised.py`, and the training entry point in
@@ -70,8 +71,12 @@ torchrun --standalone --nproc_per_node=3 train_s3l_reproduction.py \
   --output checkpoints/s3l_reproduction
 
 python evaluation/evaluate_s3l_reproduction.py \
+  --checkpoint checkpoints/s3l_reproduction/epoch_29.pt \
+  --output results/s3l_reproduction/scared_d8_d9_stereo_temporal.json
+
+python evaluation/evaluate_s3l_reproduction.py \
   --checkpoint checkpoints/s3l_reproduction/epoch_50.pt \
-  --output results/s3l_reproduction/scared_d8_d9.json
+  --output results/s3l_reproduction/scared_d8_d9_mono_temporal.json
 ```
 
 Evaluation records equal-weight clip macro and valid-pixel pooled metrics in

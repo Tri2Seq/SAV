@@ -178,19 +178,25 @@ class S3LSelfSupervisedLoss(nn.Module):
             "stereo_guidance": guidance,
         }
 
-    def distillation_stage(self, output: S3LModelOutput) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+    def distillation_stage(
+        self,
+        output: S3LModelOutput,
+        teacher: S3LModelOutput,
+    ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         edge = half_object_edge_mask(
-            output.auxiliary_stereo_disparity.detach().flatten(0, 1), self.half_edge_threshold
+            teacher.auxiliary_stereo_disparity.detach().flatten(0, 1), self.half_edge_threshold
         )
         edge = edge.unflatten(0, output.stereo_disparity.shape[:2])
-        stereo_teacher = output.auxiliary_stereo_probability.detach()
-        temporal_teacher = output.stereo_probability.detach()
+        stereo_teacher = teacher.auxiliary_stereo_probability.detach()
+        temporal_teacher = teacher.stereo_probability.detach()
         hybrid = (1.0 - edge) * stereo_teacher + edge * temporal_teacher
         student_log = F.log_softmax(output.mono_logits / self.temperature, dim=2)
-        teacher = (hybrid / self.temperature).clamp_min(1e-8)
-        teacher = teacher / teacher.sum(dim=2, keepdim=True)
-        kl = F.kl_div(student_log, teacher, reduction="none").sum(dim=2).mean() * self.temperature**2
-        depth_mse = F.mse_loss(output.mono_depth, output.stereo_depth.detach())
+        teacher_distribution = (hybrid / self.temperature).clamp_min(1e-8)
+        teacher_distribution = teacher_distribution / teacher_distribution.sum(dim=2, keepdim=True)
+        kl = F.kl_div(
+            student_log, teacher_distribution, reduction="none"
+        ).sum(dim=2).mean() * self.temperature**2
+        depth_mse = F.mse_loss(output.mono_depth, teacher.stereo_depth.detach())
         total = kl + self.weights.monocular_distillation * depth_mse
         return total, {"monocular_kl": kl, "monocular_depth_mse": depth_mse}
 
@@ -201,6 +207,7 @@ class S3LSelfSupervisedLoss(nn.Module):
         right: torch.Tensor,
         intrinsics: torch.Tensor,
         epoch: int,
+        teacher: S3LModelOutput | None = None,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         if epoch < 20:
             total, terms = self.stereo_stage(output, left, right)
@@ -209,7 +216,9 @@ class S3LSelfSupervisedLoss(nn.Module):
             total, terms = self.temporal_stage(output, left, intrinsics)
             stage = 2
         else:
-            total, terms = self.distillation_stage(output)
+            if teacher is None:
+                raise ValueError("Stage 3 requires the frozen epoch-29 stereo-temporal teacher")
+            total, terms = self.distillation_stage(output, teacher)
             stage = 3
         terms["total"] = total
         terms["stage"] = torch.tensor(float(stage), device=total.device)

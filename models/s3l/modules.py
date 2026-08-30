@@ -140,16 +140,24 @@ class DSCF(nn.Module):
         previous_mid: torch.Tensor,
         previous_coarse: torch.Tensor,
         temporal_enabled: bool = True,
+        stereo_enabled: bool = True,
     ) -> DSCFOutput:
         target_size = current_left.shape[-2:]
         groups = [current_left, current_right, previous_mid, previous_coarse]
         groups = [F.interpolate(value, target_size, mode="bilinear", align_corners=False) for value in groups]
         groups = [attention(value) for attention, value in zip(self.channel_attention, groups)]
-        spatial = self.spatial_attention(0.5 * (groups[0] + groups[1]))
+        spatial_source = 0.5 * (groups[0] + groups[1]) if stereo_enabled else groups[0]
+        spatial = self.spatial_attention(spatial_source)
         groups = [value * spatial for value in groups]
         reference = groups[0]
-        right = self.align[0](reference, groups[1])
-        stereo_cost = groupwise_correlation_volume(reference, right, self.disparities, self.groups)
+        if stereo_enabled:
+            right = self.align[0](reference, groups[1])
+            stereo_cost = groupwise_correlation_volume(reference, right, self.disparities, self.groups)
+        else:
+            stereo_cost = reference.new_zeros(
+                reference.shape[0], self.groups, self.disparities,
+                reference.shape[2], reference.shape[3],
+            )
         if temporal_enabled:
             prev_mid = self.align[1](reference, groups[2])
             prev_coarse = self.align[2](reference, groups[3])
