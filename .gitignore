@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+
+# Machine-specific S3L artifacts.
+splits/s3l_scared_local.json
+predictions/s3l_reproduction_d8d9/
+checkpoints/s3l_reproduction*/
