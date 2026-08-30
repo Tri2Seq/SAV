@@ -20,8 +20,9 @@ from .modules import ConvNormAct, DSCF, DisparityDistribution, MSSA
 class GlobalLocalBlock(nn.Module):
     """Lightweight local/global fusion used as the FIT-compatible encoder block."""
 
-    def __init__(self, channels: int, heads: int = 4) -> None:
+    def __init__(self, channels: int, heads: int = 4, global_grid: tuple[int, int] = (16, 20)) -> None:
         super().__init__()
+        self.global_grid = global_grid
         self.local = nn.Sequential(
             nn.Conv2d(channels, channels, 3, padding=2, dilation=2, groups=channels, bias=False),
             nn.GroupNorm(min(8, channels), channels),
@@ -34,7 +35,8 @@ class GlobalLocalBlock(nn.Module):
 
     def forward(self, value: torch.Tensor) -> torch.Tensor:
         local = self.local(value)
-        pooled = F.avg_pool2d(value, 2, 2) if min(value.shape[-2:]) >= 8 else value
+        pooled_size = tuple(min(size, limit) for size, limit in zip(value.shape[-2:], self.global_grid))
+        pooled = F.adaptive_avg_pool2d(value, pooled_size)
         sequence = pooled.flatten(2).transpose(1, 2)
         sequence = self.norm(sequence)
         global_value = self.attention(sequence, sequence, sequence, need_weights=False)[0]
