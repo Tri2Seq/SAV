@@ -73,6 +73,10 @@ def overall():
     box(ax, (8.40, 0.65), 1.55, 0.72, "Stage 3\nno-stereo distill", COLORS["mono"], 8.6)
     arrow(ax, (5.65, 1.01), (6.25, 1.01), COLORS["neutral"])
     arrow(ax, (7.80, 1.01), (8.40, 1.01), COLORS["neutral"])
+    ax.text(5.95, 1.16, "freeze e19", fontsize=6.9, ha="center", color=COLORS["stereo"])
+    ax.text(8.10, 1.16, "$P_a$", fontsize=7.8, ha="center", color=COLORS["temporal"])
+    arrow(ax, (4.88, 1.39), (8.88, 1.39), COLORS["stereo"], 1.0, "--")
+    ax.text(6.88, 1.55, "$P_s$: frozen stereo teacher", fontsize=7.4, ha="center", color=COLORS["stereo"])
     ax.text(6.98, 0.25, r"geometry first  $\rightarrow$  motion second  $\rightarrow$  deployment branch last",
             ha="center", fontsize=9.3, color=COLORS["neutral"])
 
