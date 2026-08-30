@@ -118,7 +118,9 @@ class S3LSelfSupervisedLoss(nn.Module):
         self.temperature = distillation_temperature
         self.half_edge_threshold = half_edge_threshold
         self.ssim = SSIM()
-        self.register_buffer("disparity_bins", torch.linspace(disparity_min, disparity_max, disparity_levels), persistent=True)
+        endpoints = torch.tensor((disparity_min, disparity_max), dtype=torch.float32).log()
+        disparity_bins = torch.linspace(endpoints[0], endpoints[1], disparity_levels).exp()
+        self.register_buffer("disparity_bins", disparity_bins, persistent=True)
 
     def stereo_stage(self, output: S3LModelOutput, left: torch.Tensor, right: torch.Tensor) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         disparity = output.stereo_disparity.flatten(0, 1)

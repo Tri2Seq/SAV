@@ -11,8 +11,9 @@ Videos*, IEEE TMI 2026, DOI 10.1109/TMI.2026.3659145.
    convolution, and performs stereo-residual progressive 3D coupling.
 2. **MSSA** maintains recurrent state across frames and resolutions using small
    and large receptive-field ConvGRUs modulated by complementary spatial masks.
-3. **Siamese probability-volume prediction** uses 49 inverse-depth/disparity
-   hypotheses spanning 2--164 and supports stereo and monocular outputs.
+3. **Siamese probability-volume prediction** uses 49 geometrically spaced
+   inverse-depth/disparity hypotheses spanning 2--164 and supports stereo and
+   monocular outputs.
 4. **Three-stage self-supervision** trains stereo reconstruction first, freezes
    the epoch-19 stereo teacher and encoder when temporal pose/reprojection is
    enabled at epoch 20, then freezes the epoch-29 temporal teacher. From epoch

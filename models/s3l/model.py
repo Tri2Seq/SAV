@@ -407,8 +407,6 @@ class S3LDepthModel(nn.Module):
             # motion estimator adapt on top of the frozen stereo features.
             for parameter in self.encoder.parameters():
                 parameter.requires_grad = False
-            for parameter in self.mono_head.parameters():
-                parameter.requires_grad = False
         elif stage == 3:
             # The training loop supplies frozen epoch-19 stereo and epoch-29
             # temporal teachers. The student freezes its encoder and motion

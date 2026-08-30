@@ -135,6 +135,11 @@ def test_disparity_distribution_is_metric() -> None:
     probability, disparity, depth = distribution(logits, torch.tensor([80.0, 160.0]))
     assert torch.allclose(probability.sum(1), torch.ones_like(disparity[:, 0]))
     assert torch.allclose(depth[1], 2.0 * depth[0])
+    bins = distribution.bins.flatten()
+    ratios = bins[1:] / bins[:-1]
+    assert bins[0] == pytest.approx(2.0)
+    assert bins[-1] == pytest.approx(164.0)
+    assert torch.allclose(ratios, torch.full_like(ratios, ratios[0]), atol=1e-6, rtol=1e-6)
 
 
 def test_tiny_model_and_three_stage_losses_are_finite() -> None:
@@ -172,6 +177,7 @@ def test_tiny_model_and_three_stage_losses_are_finite() -> None:
             assert all(parameter.requires_grad for parameter in model.pose.parameters())
             assert not any(parameter.requires_grad for parameter in model.encoder.parameters())
             assert any(parameter.requires_grad for parameter in model.dscf8.parameters())
+            assert all(parameter.requires_grad for parameter in model.mono_head.parameters())
         else:
             trainable = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
             assert trainable

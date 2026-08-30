@@ -246,7 +246,11 @@ class DisparityDistribution(nn.Module):
 
     def __init__(self, minimum: float = 2.0, maximum: float = 164.0, levels: int = 49) -> None:
         super().__init__()
-        self.register_buffer("bins", torch.linspace(minimum, maximum, levels).reshape(1, levels, 1, 1), persistent=True)
+        if minimum <= 0 or maximum <= minimum or levels < 2:
+            raise ValueError("Disparity support requires 0 < minimum < maximum and at least two levels")
+        endpoints = torch.tensor((minimum, maximum), dtype=torch.float32).log()
+        bins = torch.linspace(endpoints[0], endpoints[1], levels).exp()
+        self.register_buffer("bins", bins.reshape(1, levels, 1, 1), persistent=True)
 
     def forward(self, logits: torch.Tensor, focal_baseline: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         probability = torch.softmax(logits, dim=1)
