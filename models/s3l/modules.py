@@ -130,7 +130,8 @@ class DSCF(nn.Module):
         self.spatial_attention = SpatialAttention()
         self.align = nn.ModuleList(DeformableAlign(channels) for _ in range(3))
         self.coupling = CoupledCostFusion(groups)
-        self.cost_projection = nn.Sequential(ConvNormAct(groups, channels, 3, dim=3), nn.Conv3d(channels, channels, 1))
+        self.cost_projection = ConvNormAct(groups, groups, 3, dim=3)
+        self.cost_to_feature = nn.Conv2d(groups, channels, 1)
         self.output = nn.Sequential(ConvNormAct(2 * channels, channels), ChannelAttention(channels))
 
     def forward(
@@ -168,7 +169,7 @@ class DSCF(nn.Module):
                 stereo_cost.shape[0], 1, stereo_cost.shape[2], stereo_cost.shape[3], stereo_cost.shape[4]
             )
         fused_cost = self.coupling(stereo_cost, temporal_cost)
-        cost_feature = self.cost_projection(fused_cost).mean(dim=2)
+        cost_feature = self.cost_to_feature(self.cost_projection(fused_cost).mean(dim=2))
         features = self.output(torch.cat((current_left, cost_feature), dim=1))
         return DSCFOutput(features, stereo_cost, temporal_cost, fused_cost, spatial)
 
