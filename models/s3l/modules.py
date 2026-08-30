@@ -80,18 +80,18 @@ def groupwise_correlation_volume(left: torch.Tensor, right: torch.Tensor, dispar
         raise ValueError(f"{channels} channels are not divisible by {groups} groups")
     group_channels = channels // groups
     left_grouped = left.reshape(batch, groups, group_channels, height, width)
-    planes = []
-    for disparity in range(disparities):
-        shifted = _shift_left(right, disparity).reshape(batch, groups, group_channels, height, width)
-        planes.append((left_grouped * shifted).mean(dim=2))
-    return torch.stack(planes, dim=2)
+    windows = F.pad(right, (disparities - 1, 0)).unfold(-1, disparities, 1)
+    windows = windows.flip(-1).permute(0, 1, 4, 2, 3)
+    windows = windows.reshape(batch, groups, group_channels, disparities, height, width)
+    return torch.einsum("bgchw,bgcdhw->bgdhw", left_grouped, windows) / group_channels
 
 
 def normalized_temporal_volume(current: torch.Tensor, previous: torch.Tensor, disparities: int) -> torch.Tensor:
     current = F.normalize(current, dim=1, eps=1e-6)
     previous = F.normalize(previous, dim=1, eps=1e-6)
-    planes = [(current * _shift_left(previous, disparity)).sum(dim=1, keepdim=True) for disparity in range(disparities)]
-    return torch.stack(planes, dim=2)
+    windows = F.pad(previous, (disparities - 1, 0)).unfold(-1, disparities, 1)
+    windows = windows.flip(-1).permute(0, 1, 4, 2, 3)
+    return torch.einsum("bchw,bcdhw->bdhw", current, windows).unsqueeze(1)
 
 
 class CoupledCostFusion(nn.Module):

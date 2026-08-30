@@ -8,7 +8,13 @@ from datasets.scared_s3l import S3LClip, assert_no_excluded_datasets, load_manif
 from losses.s3l_self_supervised import S3LSelfSupervisedLoss
 from models.s3l.geometry import warp_source_to_target
 from models.s3l.model import S3LDepthModel
-from models.s3l.modules import DSCF, DisparityDistribution, MSSA, groupwise_correlation_volume
+from models.s3l.modules import (
+    DSCF,
+    DisparityDistribution,
+    MSSA,
+    groupwise_correlation_volume,
+    normalized_temporal_volume,
+)
 from evaluation.evaluate_s3l_reproduction import DepthMetricAccumulator
 from evaluation.evaluate_s3l_temporal_metrics import _flow
 
@@ -50,6 +56,48 @@ def test_groupwise_stereo_volume_prefers_zero_shift() -> None:
     volume = groupwise_correlation_volume(feature, feature, disparities=4, groups=4)
     assert volume.shape == (1, 4, 4, 6, 10)
     assert volume[:, :, 0].mean() > volume[:, :, 1:].mean()
+
+
+def test_vectorized_stereo_volume_matches_disparity_loop() -> None:
+    torch.manual_seed(11)
+    left = torch.randn(2, 12, 5, 9, dtype=torch.float64)
+    right = torch.randn_like(left)
+    disparities = 6
+    groups = 3
+    group_channels = left.shape[1] // groups
+    left_grouped = left.reshape(2, groups, group_channels, 5, 9)
+    reference = []
+    for disparity in range(disparities):
+        if disparity == 0:
+            shifted = right
+        else:
+            shifted = torch.nn.functional.pad(right[..., :-disparity], (disparity, 0))
+        shifted = shifted.reshape(2, groups, group_channels, 5, 9)
+        reference.append((left_grouped * shifted).mean(dim=2))
+    reference = torch.stack(reference, dim=2)
+    actual = groupwise_correlation_volume(left, right, disparities, groups)
+    assert torch.allclose(actual, reference, atol=1e-12, rtol=1e-12)
+
+
+def test_vectorized_temporal_volume_matches_disparity_loop() -> None:
+    torch.manual_seed(13)
+    current = torch.randn(2, 7, 5, 9, dtype=torch.float64)
+    previous = torch.randn_like(current)
+    disparities = 6
+    current_normalized = torch.nn.functional.normalize(current, dim=1, eps=1e-6)
+    previous_normalized = torch.nn.functional.normalize(previous, dim=1, eps=1e-6)
+    reference = []
+    for disparity in range(disparities):
+        if disparity == 0:
+            shifted = previous_normalized
+        else:
+            shifted = torch.nn.functional.pad(
+                previous_normalized[..., :-disparity], (disparity, 0)
+            )
+        reference.append((current_normalized * shifted).sum(dim=1, keepdim=True))
+    reference = torch.stack(reference, dim=2)
+    actual = normalized_temporal_volume(current, previous, disparities)
+    assert torch.allclose(actual, reference, atol=1e-12, rtol=1e-12)
 
 
 def test_dscf_and_mssa_contracts() -> None:
