@@ -271,16 +271,10 @@ class S3LDepthModel(nn.Module):
                     full_size, temporal_enabled, stereo_enabled=True,
                 )
                 mono = mono_seed
-            if temporal_enabled and self.training_stage != 3:
-                # The stage-1 stereo path is the fixed geometric teacher used by
-                # the temporal and monocular stages. It shares weights but does
-                # not carry history or recurrent state.
-                with torch.no_grad():
-                    auxiliary_logits, _, _, _ = self._decode_frame(
-                        current_left, current_right, current_left, None, None,
-                        full_size, False, stereo_enabled=True,
-                    )
-            elif self.training_stage != 3:
+            if self.training_stage != 3:
+                # Cross-stage guidance is produced by explicit frozen teacher
+                # snapshots in the training loop. Keeping the auxiliary tensor
+                # shape here avoids a second, drifting decoder pass.
                 auxiliary_logits = logits
             stereo_logits.append(logits)
             auxiliary_stereo_logits.append(auxiliary_logits)
@@ -357,12 +351,7 @@ class S3LDepthModel(nn.Module):
                 full_size, temporal_enabled, stereo_enabled=True,
             )
             mono = mono_seed
-        if temporal_enabled and self.training_stage != 3:
-            auxiliary_logits, _, _, _ = self._decode_frame(
-                current_left, current_right, current_left, None, None,
-                full_size, False, stereo_enabled=True,
-            )
-        elif self.training_stage != 3:
+        if self.training_stage != 3:
             auxiliary_logits = logits
         stereo_prob, stereo_disp, stereo_depth = self.distribution(logits, focal_baseline)
         auxiliary_prob, auxiliary_disp, auxiliary_depth = self.distribution(auxiliary_logits, focal_baseline)
@@ -412,10 +401,18 @@ class S3LDepthModel(nn.Module):
             for module in (self.mssa8, self.mssa4):
                 for parameter in module.parameters():
                     parameter.requires_grad = False
+        elif stage == 2:
+            # Figure 5 marks the feature encoder as unoptimized in the
+            # temporal-supervision stage. The decoder, temporal state, and
+            # motion estimator adapt on top of the frozen stereo features.
+            for parameter in self.encoder.parameters():
+                parameter.requires_grad = False
+            for parameter in self.mono_head.parameters():
+                parameter.requires_grad = False
         elif stage == 3:
-            # The training loop snapshots the epoch-29 stereo-temporal model as
-            # teacher. The student freezes its encoder and motion estimator and
-            # adapts the shared decoder to the no-stereo temporal path.
+            # The training loop supplies frozen epoch-19 stereo and epoch-29
+            # temporal teachers. The student freezes its encoder and motion
+            # estimator and adapts the shared decoder to the no-stereo path.
             for parameter in self.parameters():
                 parameter.requires_grad = False
             trainable_modules = (

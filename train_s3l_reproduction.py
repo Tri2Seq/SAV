@@ -97,14 +97,16 @@ def main() -> None:
     )
     start_epoch = 1
     global_step = 0
-    resume_teacher_state = None
+    resume_stereo_teacher_state = None
+    resume_temporal_teacher_state = None
     if args.resume:
         state = torch.load(args.resume, map_location="cpu", weights_only=False)
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         start_epoch = int(state["epoch"]) + 1
         global_step = int(state.get("global_step", 0))
-        resume_teacher_state = state.get("teacher_model")
+        resume_stereo_teacher_state = state.get("stereo_teacher_model")
+        resume_temporal_teacher_state = state.get("temporal_teacher_model")
     if world_size > 1:
         model = DistributedDataParallel(model, device_ids=[local_rank], find_unused_parameters=True)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
@@ -112,19 +114,28 @@ def main() -> None:
     log_path = args.output / "training.jsonl"
 
     final_epoch = args.epochs or train_config["epochs"]
-    teacher_model: S3LDepthModel | None = None
+    stereo_teacher_model: S3LDepthModel | None = None
+    temporal_teacher_model: S3LDepthModel | None = None
     for epoch in range(start_epoch, final_epoch + 1):
         if sampler is not None:
             sampler.set_epoch(epoch)
         raw_model = model.module if isinstance(model, DistributedDataParallel) else model
         stage = training_stage(epoch)
-        if stage == 3 and teacher_model is None:
-            teacher_model = copy.deepcopy(raw_model).to(device)
-            if resume_teacher_state is not None:
-                teacher_model.load_state_dict(resume_teacher_state)
-            teacher_model.set_training_stage(2)
-            teacher_model.eval()
-            for parameter in teacher_model.parameters():
+        if stage >= 2 and stereo_teacher_model is None:
+            stereo_teacher_model = copy.deepcopy(raw_model).to(device)
+            if resume_stereo_teacher_state is not None:
+                stereo_teacher_model.load_state_dict(resume_stereo_teacher_state)
+            stereo_teacher_model.set_training_stage(1)
+            stereo_teacher_model.eval()
+            for parameter in stereo_teacher_model.parameters():
+                parameter.requires_grad = False
+        if stage == 3 and temporal_teacher_model is None:
+            temporal_teacher_model = copy.deepcopy(raw_model).to(device)
+            if resume_temporal_teacher_state is not None:
+                temporal_teacher_model.load_state_dict(resume_temporal_teacher_state)
+            temporal_teacher_model.set_training_stage(2)
+            temporal_teacher_model.eval()
+            for parameter in temporal_teacher_model.parameters():
                 parameter.requires_grad = False
         raw_model.set_training_stage(stage)
         set_learning_rate(optimizer, train_config["learning_rate"], epoch, train_config["halve_learning_rate_at"])
@@ -138,13 +149,27 @@ def main() -> None:
             focal_baseline = batch["focal_baseline"].to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
-                teacher_output = None
-                if teacher_model is not None:
+                stereo_teacher_output = None
+                temporal_teacher_output = None
+                if stereo_teacher_model is not None:
                     with torch.no_grad():
-                        teacher_output = teacher_model(left, right, intrinsics, focal_baseline)
+                        stereo_teacher_output = stereo_teacher_model(
+                            left, right, intrinsics, focal_baseline
+                        )
+                if temporal_teacher_model is not None:
+                    with torch.no_grad():
+                        temporal_teacher_output = temporal_teacher_model(
+                            left, right, intrinsics, focal_baseline
+                        )
                 output = model(left, right, intrinsics, focal_baseline)
                 loss, terms = criterion(
-                    output, left, right, intrinsics, epoch, teacher=teacher_output
+                    output,
+                    left,
+                    right,
+                    intrinsics,
+                    epoch,
+                    stereo_teacher=stereo_teacher_output,
+                    temporal_teacher=temporal_teacher_output,
                 )
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
@@ -174,7 +199,12 @@ def main() -> None:
                     "epoch": epoch,
                     "global_step": global_step,
                     "config": config,
-                    "teacher_model": None if teacher_model is None else teacher_model.state_dict(),
+                    "stereo_teacher_model": (
+                        None if stereo_teacher_model is None else stereo_teacher_model.state_dict()
+                    ),
+                    "temporal_teacher_model": (
+                        None if temporal_teacher_model is None else temporal_teacher_model.state_dict()
+                    ),
                 },
                 args.output / f"epoch_{epoch:02d}.pt",
             )

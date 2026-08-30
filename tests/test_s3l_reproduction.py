@@ -153,7 +153,8 @@ def test_tiny_model_and_three_stage_losses_are_finite() -> None:
         output = model(left, right, k, fb)
         loss, terms = criterion(
             output, left, right, k, epoch,
-            teacher=teacher if stage == 3 else None,
+            stereo_teacher=teacher if stage >= 2 else None,
+            temporal_teacher=teacher if stage == 3 else None,
         )
         assert torch.isfinite(loss)
         assert int(terms["stage"]) == stage
@@ -169,6 +170,8 @@ def test_tiny_model_and_three_stage_losses_are_finite() -> None:
             assert not any(parameter.requires_grad for parameter in model.pose.parameters())
         elif stage == 2:
             assert all(parameter.requires_grad for parameter in model.pose.parameters())
+            assert not any(parameter.requires_grad for parameter in model.encoder.parameters())
+            assert any(parameter.requires_grad for parameter in model.dscf8.parameters())
         else:
             trainable = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
             assert trainable
