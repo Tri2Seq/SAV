@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
@@ -98,12 +98,30 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--prediction-dir", type=Path)
+    parser.add_argument(
+        "--clips", nargs="*", default=None,
+        help="Optional clip IDs (for example d8k0 d8k1) for parallel evaluation",
+    )
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text())
     dataset = S3LScaredVideoDataset(
         args.manifest, "test", sequence_length=1,
         image_size=tuple(config["data"]["image_size"]), include_ground_truth=True,
     )
+    selected_clip_indices = set(range(len(dataset.clips)))
+    if args.clips:
+        requested = set(args.clips)
+        available = {
+            f"d{clip.dataset}k{clip.keyframe}": index
+            for index, clip in enumerate(dataset.clips)
+        }
+        unknown = requested - available.keys()
+        if unknown:
+            raise ValueError(f"Unknown test clips: {sorted(unknown)}")
+        selected_clip_indices = {available[clip] for clip in requested}
+        dataset.samples = [
+            sample for sample in dataset.samples if sample[0] in selected_clip_indices
+        ]
     loader = DataLoader(dataset, batch_size=1, shuffle=False, num_workers=args.workers)
     model = S3LDepthModel(
         feature_channels=tuple(config["model"]["feature_channels"]),
@@ -160,7 +178,9 @@ def main() -> None:
     for accumulator in per_clip.values():
         pooled_accumulator.merge(accumulator)
     pooled = pooled_accumulator.finalize()
-    expected_frames = sum(clip.frame_count for clip in dataset.clips)
+    expected_frames = sum(
+        dataset.clips[index].frame_count for index in selected_clip_indices
+    )
     evaluated_frames = sum(len(frames) for frames in seen_frames.values())
     if evaluated_frames != expected_frames:
         raise RuntimeError(f"Frame coverage mismatch: evaluated {evaluated_frames}, expected {expected_frames}")
@@ -173,10 +193,14 @@ def main() -> None:
             "checkpoint_epoch": checkpoint_epoch,
             "model_stage": model_stage,
             "output_branch": "stereo_temporal" if model_stage == 2 else "monocular_temporal_distilled",
+            "selected_clips": sorted(per_clip),
         },
         "macro_equal_clip": macro,
         "pooled_valid_pixel": pooled,
         "per_clip": clip_means,
+        "sufficient_statistics": {
+            clip: asdict(accumulator) for clip, accumulator in per_clip.items()
+        },
     }, indent=2) + "\n")
     print(json.dumps({"macro_equal_clip": macro, "pooled_valid_pixel": pooled}, indent=2))
 
