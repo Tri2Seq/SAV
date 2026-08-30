@@ -46,6 +46,14 @@ PYTHONPATH=. python figures/plot_s3l_training.py \
   --log "$checkpoint_dir/training.jsonl" \
   --output "$figure_dir/training_curve.pdf"
 
+PYTHONPATH=. python figures/plot_s3l_stage_results.py \
+  --summary "$result_dir/stage_summary.json" \
+  --temporal \
+    "$result_dir/d8d9_stage1_temporal.json" \
+    "$result_dir/d8d9_stage2_temporal.json" \
+    "$result_dir/d8d9_stage3_temporal.json" \
+  --output "$figure_dir/stage_results.pdf"
+
 PYTHONPATH=. python figures/visualize_s3l_results.py \
   --prediction-dir "$prediction_dir/stage3" \
   --reference-prediction-dir "$prediction_dir/stage2" \
