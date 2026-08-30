@@ -77,9 +77,20 @@ def warp_source_to_target(
     source_from_target: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Sample a source-view tensor at pixels corresponding to target geometry."""
-    height, width = target_depth.shape[-2:]
-    points_target = backproject(target_depth, k)
-    points_source = source_from_target @ points_target
-    grid, valid = project(points_source, k, height, width)
-    warped = F.grid_sample(source, grid, mode="bilinear", padding_mode="zeros", align_corners=True)
+    # Camera inversion and projection are numerically unsafe in FP16 at native
+    # resolution: slightly out-of-frame grids can produce NaNs in batched
+    # grid_sample even when depth and pose are finite. Keep geometry in FP32
+    # while the surrounding feature network remains under autocast.
+    with torch.autocast(device_type=source.device.type, enabled=False):
+        source_float = source.float()
+        depth_float = target_depth.float()
+        k_float = k.float()
+        transform_float = source_from_target.float()
+        height, width = depth_float.shape[-2:]
+        points_target = backproject(depth_float, k_float)
+        points_source = transform_float @ points_target
+        grid, valid = project(points_source, k_float, height, width)
+        warped = F.grid_sample(
+            source_float, grid, mode="bilinear", padding_mode="zeros", align_corners=True
+        )
     return warped, valid.to(source.dtype)

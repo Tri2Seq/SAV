@@ -51,6 +51,18 @@ feature warp depth, and half-object-edge construction are centralized in the
 source and evaluated as reproduction choices. These choices can be replaced
 without changing the split or the four paper-level mechanisms above.
 
+## Mixed-precision geometry contract
+
+The encoder, cost fusion, recurrent aggregation, and heads use mixed precision.
+Camera inversion, backprojection, projection, and geometric resampling always
+run in FP32. A native-resolution batch-four regression test enforces this
+boundary. The contract was added after the first epoch-20 transition exposed
+FP16 NaNs in batched geometric resampling; the epoch-19 checkpoint remained
+finite, the invalid optimizer step was discarded, and training resumed from
+that checkpoint. Replaying the exact first batch from all three distributed
+ranks produces finite temporal reconstruction, consistency, guidance, and
+total losses under the FP32 geometry contract.
+
 ## Reproduction commands
 
 The locked three-GPU training command is recorded in the experiment metadata.

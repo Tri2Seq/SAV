@@ -66,6 +66,24 @@ def test_identity_geometry_warp() -> None:
     assert valid.all()
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA autocast regression")
+def test_native_batch_geometry_is_finite_under_autocast() -> None:
+    source = torch.rand(4, 3, 512, 640, device="cuda")
+    depth = torch.linspace(20.0, 170.0, 512 * 640, device="cuda").reshape(1, 1, 512, 640)
+    depth = depth.expand(4, -1, -1, -1)
+    k = torch.tensor(
+        [[[517.5, 0.0, 321.1], [0.0, 517.5, 260.4], [0.0, 0.0, 1.0]]],
+        device="cuda",
+    ).expand(4, -1, -1)
+    transform = torch.eye(4, device="cuda").unsqueeze(0).expand(4, -1, -1)
+    with torch.autocast("cuda", dtype=torch.float16):
+        warped, valid = warp_source_to_target(source, depth, k, transform)
+    assert warped.dtype == torch.float32
+    assert torch.isfinite(warped).all()
+    assert valid.dtype == source.dtype
+    assert valid.float().mean() > 0.99
+
+
 def test_groupwise_stereo_volume_prefers_zero_shift() -> None:
     feature = torch.randn(1, 8, 6, 10)
     volume = groupwise_correlation_volume(feature, feature, disparities=4, groups=4)
