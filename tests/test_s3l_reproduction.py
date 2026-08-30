@@ -197,6 +197,32 @@ def test_stage3_monocular_path_is_independent_of_right_image() -> None:
     assert torch.equal(first, second)
 
 
+def test_cross_stage_losses_require_frozen_teacher_outputs() -> None:
+    torch.manual_seed(17)
+    model = S3LDepthModel(
+        feature_channels=(8, 16, 24), decoder_channels=16,
+        hidden_channels=16, cost_groups=4,
+    ).eval()
+    left = torch.rand(1, 2, 3, 32, 48)
+    right = torch.rand_like(left)
+    k = torch.tensor([[[40.0, 0.0, 23.5], [0.0, 40.0, 15.5], [0.0, 0.0, 1.0]]])
+    fb = torch.tensor([2.0])
+    criterion = S3LSelfSupervisedLoss()
+    model.set_training_stage(2)
+    with torch.no_grad():
+        temporal_output = model(left, right, k, fb)
+    with pytest.raises(ValueError, match="epoch-19 stereo teacher"):
+        criterion(temporal_output, left, right, k, epoch=20)
+    model.set_training_stage(3)
+    with torch.no_grad():
+        monocular_output = model(left, right, k, fb)
+    with pytest.raises(ValueError, match="epoch-29 temporal teachers"):
+        criterion(
+            monocular_output, left, right, k, epoch=30,
+            stereo_teacher=temporal_output,
+        )
+
+
 def test_streaming_forward_matches_batched_causal_forward() -> None:
     torch.manual_seed(3)
     model = S3LDepthModel(
