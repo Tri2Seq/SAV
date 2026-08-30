@@ -49,5 +49,5 @@ PYTHONPATH=. python figures/plot_s3l_training.py \
 PYTHONPATH=. python figures/visualize_s3l_results.py \
   --prediction-dir "$prediction_dir/stage3" \
   --reference-prediction-dir "$prediction_dir/stage2" \
+  --baseline-prediction-dir "$prediction_dir/stage1" \
   --output-dir "$figure_dir"
-
