@@ -121,11 +121,9 @@ class S3LSelfSupervisedLoss(nn.Module):
         self.register_buffer("disparity_bins", torch.linspace(disparity_min, disparity_max, disparity_levels), persistent=True)
 
     def stereo_stage(self, output: S3LModelOutput, left: torch.Tensor, right: torch.Tensor) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
-        batch, time = left.shape[:2]
         disparity = output.stereo_disparity.flatten(0, 1)
-        probability = output.stereo_probability.flatten(0, 1)
         left_flat, right_flat = left.flatten(0, 1), right.flatten(0, 1)
-        reconstruction, valid = discrete_stereo_reconstruction(right_flat, probability, self.disparity_bins.to(right_flat))
+        reconstruction, valid = warp_right_to_left(right_flat, disparity)
         stereo_reconstruction = (photometric_error(left_flat, reconstruction, self.ssim, self.photometric_ssim_weight) * valid).sum() / valid.sum().clamp_min(1.0)
         stereo_smoothness = edge_aware_smoothness(disparity, left_flat)
         total = stereo_reconstruction + self.weights.stereo_smoothness * stereo_smoothness
