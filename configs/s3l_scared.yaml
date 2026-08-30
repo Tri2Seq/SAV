@@ -1,0 +1,45 @@
+experiment: s3l_scared_reproduction
+reference:
+  title: Leveraging Spatiotemporal Cues for Self-Supervised Stereo Depth Estimation in Endoscopic Videos
+  doi: 10.1109/TMI.2026.3659145
+
+data:
+  root: /home/ubuntu/zhixingyuan/develop/sjx/Graduate/data/scared_processed
+  image_size: [512, 640]
+  sequence_length: 2
+  sequence_stride: 1
+  train_datasets: [1, 2, 3, 6, 7]
+  excluded_datasets: [4, 5]
+  test_datasets: [8, 9]
+  expected_train_videos: 19
+  expected_train_frames: 17206
+  expected_test_videos: 8
+  expected_test_frames: 5907
+
+model:
+  disparity_min: 2.0
+  disparity_max: 164.0
+  disparity_levels: 49
+  feature_channels: [32, 64, 96]
+  cost_groups: 8
+  temporal_hidden_channels: 64
+
+training:
+  epochs: 50
+  optimizer: adam
+  learning_rate: 0.0001
+  betas: [0.5, 0.999]
+  halve_learning_rate_at: [20, 30, 40, 45]
+  stage_boundaries:
+    stereo_only: [1, 19]
+    stereo_temporal: [20, 29]
+    stereo_temporal_distillation: [30, 50]
+  loss_weights:
+    stereo_smoothness: 0.0008
+    temporal_smoothness: 0.008
+    temporal_consistency: 0.01
+    stereo_guidance: 0.01
+    monocular_distillation: 0.01
+  photometric_ssim_weight: 0.85
+  distillation_temperature: 1.0
+  half_object_edge_threshold: 0.13

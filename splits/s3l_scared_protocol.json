@@ -1,0 +1,25 @@
+{
+  "reference": "Wang et al., IEEE TMI 2026, DOI 10.1109/TMI.2026.3659145",
+  "train": {
+    "dataset_1": [1, 2, 3],
+    "dataset_2": [1, 2, 3, 4],
+    "dataset_3": [1, 2, 3, 4],
+    "dataset_6": [1, 2, 3, 4],
+    "dataset_7": [1, 2, 3, 4]
+  },
+  "test": {
+    "dataset_8": [0, 1, 2, 3],
+    "dataset_9": [0, 1, 2, 3]
+  },
+  "excluded": {
+    "dataset_4": "severe calibration inaccuracies and temporal misalignment",
+    "dataset_5": "severe calibration inaccuracies and temporal misalignment"
+  },
+  "expected": {
+    "train_videos": 19,
+    "train_frames": 17206,
+    "test_videos": 8,
+    "test_frames": 5907
+  },
+  "public_split_note": "The public S3L group_5.txt omits dataset_9/keyframe_3 (309 frames). The paper-level 5907-frame protocol includes it."
+}
